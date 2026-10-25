@@ -863,6 +863,7 @@ export const useAppStore = create<AppState>((set, get) => ({
       await get().recalculateGoalProgress(task.goalId);
     }
 
+    scheduleAutoPush(100);
     await get().loadAllData();
     get().showToast(`تم إنجاز المهمة بنجاح! (+${xpAmount} XP) ⚡`);
   },
@@ -893,6 +894,7 @@ export const useAppStore = create<AppState>((set, get) => ({
       await get().recalculateGoalProgress(task.goalId);
     }
 
+    scheduleAutoPush(100);
     await get().loadAllData();
     get().showToast(`تم التراجع وإلغاء إنجاز المهمة "${task.title}" ↩️`);
   },
@@ -1008,6 +1010,7 @@ export const useAppStore = create<AppState>((set, get) => ({
       await get().recalculateGoalProgress(task.goalId);
     }
 
+    scheduleAutoPush(100);
     await get().loadAllData();
     get().showToast(`تم حذف المهمة "${taskTitle}" بنجاح 🗑️`);
   },

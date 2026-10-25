@@ -115,7 +115,7 @@ async function upsertWithAutoHealing(
   let payloads = [...records];
   const conflictTarget = pk && !pk.includes(',') ? pk : undefined;
 
-  for (let attempt = 0; attempt < 8; attempt++) {
+  for (let attempt = 0; attempt < 25; attempt++) {
     const { error } = await supabase
       .from(table)
       .upsert(payloads, conflictTarget ? { onConflict: conflictTarget } : undefined);
@@ -126,20 +126,41 @@ async function upsertWithAutoHealing(
     if (
       error.code === '42P01' || 
       error.code === 'PGRST205' || 
-      error.message.includes('schema cache') || 
-      error.message.includes('Could not find the table')
+      error.message.includes('Could not find the table') ||
+      (error.message.includes('schema cache') && !error.message.includes('column'))
     ) {
       return { success: false, isMissingTable: true, error: error.message };
     }
 
-    // 2. Column missing on remote table (PGRST204) - auto-peel and retry!
-    if (error.code === 'PGRST204' || error.message.includes('Could not find the')) {
-      const match = error.message.match(/Could not find the '([^']+)' column/);
+    // 2. Column missing on remote table (PGRST204 or 42703) - auto-peel and retry!
+    if (
+      error.code === 'PGRST204' || 
+      error.code === '42703' || 
+      error.message.includes('Could not find the') || 
+      error.message.includes('does not exist')
+    ) {
+      const match = error.message.match(/Could not find the '([^']+)' column/) ||
+                    error.message.match(/column [^.]+\.([a-zA-Z0-9_]+) does not exist/);
       if (match && match[1]) {
         const missingCol = match[1];
         payloads = payloads.map(p => {
           const clone = { ...p };
           delete clone[missingCol];
+          return clone;
+        });
+        continue;
+      }
+    }
+
+    // 3. Foreign key violation (23503) - detach missing parent relation and retry!
+    if (error.code === '23503' || error.message.includes('foreign key constraint')) {
+      const match = error.message.match(/violates foreign key constraint "([^"]+)"/);
+      if (match && match[1]) {
+        const constraint = match[1];
+        const colMatch = constraint.replace(/^[^_]+_/, '').replace(/_fkey$/, '');
+        payloads = payloads.map(p => {
+          const clone = { ...p };
+          delete clone[colMatch];
           return clone;
         });
         continue;
@@ -591,7 +612,22 @@ export async function pullAllFromSupabase(): Promise<SyncPullResult> {
                 await table.put(merged);
               }
             } else {
-              await table.bulkPut(localRecords);
+              for (const remoteRec of localRecords) {
+                const pkField = mapping.pk.includes(',') ? 'id' : mapping.pk;
+                const recId = remoteRec[pkField] || remoteRec.id;
+                if (recId) {
+                  const existing = await table.get(recId);
+                  if (existing && existing.updatedAt && remoteRec.updatedAt) {
+                    const localTime = new Date(existing.updatedAt).getTime();
+                    const remoteTime = new Date(remoteRec.updatedAt).getTime();
+                    // If local record is strictly newer, do NOT overwrite it with stale remote record!
+                    if (localTime > remoteTime) {
+                      continue;
+                    }
+                  }
+                }
+                await table.put(remoteRec);
+              }
             }
             totalPulled += cleanRows.length;
           }

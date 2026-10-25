@@ -102,10 +102,35 @@ export const SmartToday: React.FC = () => {
     return bestNextAction;
   }, [bestNextAction, dismissedSynthIds]);
 
-  // Truthful Top 3 ranked priorities according to recommendation engine
-  const todayTasks = activeBestNextAction 
-    ? [activeBestNextAction.task, ...activeBestNextAction.alternativeTasks.filter(t => !dismissedSynthIds.includes(t.id))].slice(0, 3)
-    : pendingTasks.slice(0, 3);
+  // Truthful Top 3 ranked priorities according to recommendation engine & real pending tasks
+  const todayTasks = useMemo(() => {
+    const list: Task[] = [];
+    const seenIds = new Set<string>();
+
+    if (activeBestNextAction && !dismissedSynthIds.includes(activeBestNextAction.task.id)) {
+      list.push(activeBestNextAction.task);
+      seenIds.add(activeBestNextAction.task.id);
+    }
+
+    if (activeBestNextAction?.alternativeTasks) {
+      for (const alt of activeBestNextAction.alternativeTasks) {
+        if (!seenIds.has(alt.id) && !dismissedSynthIds.includes(alt.id)) {
+          list.push(alt);
+          seenIds.add(alt.id);
+        }
+      }
+    }
+
+    // Always ensure real pending tasks are populated if fewer than 3
+    for (const pt of pendingTasks) {
+      if (!seenIds.has(pt.id)) {
+        list.push(pt);
+        seenIds.add(pt.id);
+      }
+    }
+
+    return list.slice(0, 3);
+  }, [activeBestNextAction, pendingTasks, dismissedSynthIds]);
 
   // Format today date in Arabic
   const now = new Date();
@@ -179,15 +204,18 @@ export const SmartToday: React.FC = () => {
       if (session) {
         const step = (session.studyDone && !session.reviseDone) ? 'revise' : (!session.studyDone ? 'study' : 'solve');
         await toggleLectureStep(sessionId, step);
+        setDismissedSynthIds(prev => [...prev, taskId]);
         showToast('ممتاز! تم تسجيل إنجاز المحاضرة بنجاح 🎓');
       }
     } else if (taskId.startsWith('synth-quiz-')) {
       const quizId = taskId.replace('synth-quiz-', '');
       await toggleQuizPrepared(quizId);
+      setDismissedSynthIds(prev => [...prev, taskId]);
       showToast('تم تسجيل التحضير للكويز بنجاح 📝');
     } else if (taskId.startsWith('synth-assign-')) {
       const assignId = taskId.replace('synth-assign-', '');
       await toggleAssignmentCompleted(assignId);
+      setDismissedSynthIds(prev => [...prev, taskId]);
       showToast('تم تسجيل إنجاز التكليف بنجاح 📋');
     } else {
       await completeTask(taskId);
@@ -1070,11 +1098,12 @@ export const SmartToday: React.FC = () => {
                   )}
                   <button
                     type="button"
-                    onClick={() => {
+                    onClick={async () => {
                       if (task.id.startsWith('synth-')) {
-                        showToast('تم استبعاد هذا المقترح مؤقتاً ✕');
+                        setDismissedSynthIds(prev => [...prev, task.id]);
+                        showToast('تم استبعاد هذا المقترح من أولويات اليوم ✕');
                       } else {
-                        deleteTask(task.id);
+                        await deleteTask(task.id);
                       }
                     }}
                     className="p-1.5 rounded-xl text-[#8e8e93] hover:text-rose-400 hover:bg-rose-500/15 pressable cursor-pointer transition-colors"
