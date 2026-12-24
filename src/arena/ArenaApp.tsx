@@ -4,7 +4,7 @@ import { describeAuthError, hasCloudSession, signOut } from '../lib/auth';
 import { supabase } from '../lib/supabase';
 import { arenaApi, parseEntryLink } from './api';
 import { ArenaPanel } from './ArenaPanel';
-import { AVATARS, Field, ProfileFields } from './ui';
+import { Field, ProfileFields, randomAvatar } from './ui';
 
 const readEntry = () => parseEntryLink(window.location.hash.includes('join=') ? window.location.hash : '#join=');
 
@@ -14,7 +14,7 @@ const AccountForm: React.FC<{ code: string; onDone: () => void }> = ({ code, onD
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [name, setName] = useState('');
-  const [avatar, setAvatar] = useState(AVATARS[0]);
+  const [avatar, setAvatar] = useState(randomAvatar);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -84,11 +84,15 @@ const AccountForm: React.FC<{ code: string; onDone: () => void }> = ({ code, onD
 export const ArenaApp: React.FC = () => {
   const [signedIn, setSignedIn] = useState<boolean | null>(null);
   const [entry, setEntry] = useState(readEntry);
+  const [linksOpened, setLinksOpened] = useState(0);
 
   useEffect(() => {
     void hasCloudSession().then(setSignedIn);
     // Opening a link while the page is already open changes only the hash.
-    const onHashChange = () => setEntry(readEntry());
+    const onHashChange = () => {
+      setEntry(readEntry());
+      setLinksOpened(n => n + 1);
+    };
     window.addEventListener('hashchange', onHashChange);
     const subscription = supabase?.auth.onAuthStateChange(event => {
       if (event === 'SIGNED_OUT') setSignedIn(false);
@@ -117,8 +121,8 @@ export const ArenaApp: React.FC = () => {
           <Loader2 className="w-8 h-8 text-white animate-spin" />
         </div>
       )}
-      {signedIn === false && <AccountForm code={entry.code} onDone={() => setSignedIn(true)} />}
-      {signedIn && <ArenaPanel entryCode={entry.code} openChallengeId={entry.challengeId} />}
+      {signedIn === false && <AccountForm key={linksOpened} code={entry.code} onDone={() => setSignedIn(true)} />}
+      {signedIn && <ArenaPanel key={linksOpened} entryCode={entry.code} openChallengeId={entry.challengeId} />}
     </main>
   );
 };

@@ -49,7 +49,8 @@ export function describeAuthError(message: string): string {
   if (message.includes('Invalid login credentials')) return 'الإيميل أو كلمة السر غلط';
   if (message.includes('already registered')) return 'الإيميل ده عنده حساب. اختار "عندي حساب"';
   if (message.includes('Email not confirmed')) return 'الحساب لسه محتاج تأكيد';
-  if (message.includes('not authorized') || message.includes('rate limit')) return 'التسجيل واقف دلوقتي. كلّم صاحب الدعوة';
+  if (message.includes('rate limit')) return 'ناس كتير بتدخل دلوقتي. جرّب بعد 5 دقايق';
+  if (message.includes('not authorized')) return 'التسجيل واقف دلوقتي. كلّم صاحب الدعوة';
   if (message.includes('Password should')) return 'كلمة السر ضعيفة. اختار واحدة أطول';
   if (typeof navigator !== 'undefined' && navigator.onLine === false) return 'مفيش نت. اتصل وجرّب تاني';
   return `تعذر الدخول: ${message}`;

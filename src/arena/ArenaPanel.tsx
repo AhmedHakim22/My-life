@@ -4,10 +4,10 @@ import { arenaApi, entryLink, parseEntryLink, type ArenaState } from './api';
 import { challengePhase } from './compliance';
 import { ChallengeDetail, ChallengeTile } from './ChallengeCard';
 import { ChallengeForm } from './ChallengeForm';
-import { AVATARS, Field, ProfileFields, type ArenaContext } from './ui';
+import { Field, ProfileFields, randomAvatar, type ArenaContext } from './ui';
 import './arena.css';
 
-const REFRESH_MS = 60000;
+const REFRESH_MS = 180000;
 
 /** Loads the arena and keeps it fresh while the page is visible. */
 function useArena() {
@@ -67,7 +67,7 @@ function useArena() {
 const EnterForm: React.FC<ArenaContext & { initialCode: string }> = ({ state, busy, run, initialCode }) => {
   const [link, setLink] = useState(initialCode);
   const [name, setName] = useState('');
-  const [avatar, setAvatar] = useState(AVATARS[0]);
+  const [avatar, setAvatar] = useState(randomAvatar);
   return (
     <form
       onSubmit={e => {
@@ -151,10 +151,6 @@ export const ArenaPanel: React.FC<{ entryCode?: string; openChallengeId?: string
   const [picked, setPicked] = useState<'MINE' | 'OPEN' | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const top = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (openChallengeId) setView({ name: 'CHALLENGE', id: openChallengeId });
-  }, [openChallengeId]);
 
   const go = (next: View) => {
     setNotice(null);

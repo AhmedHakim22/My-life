@@ -4,6 +4,9 @@ import { challengePhase, daysBetween } from './compliance';
 
 export const AVATARS = ['🦁', '🦅', '🐺', '🐯', '🦊', '🐼', '🐬', '🚀', '⚡', '🌙'];
 
+/** A random start, so people who skip this choice do not all look the same on the track. */
+export const randomAvatar = (): string => AVATARS[Math.floor(Math.random() * AVATARS.length)];
+
 /** Runs an action, refreshes the arena and reports whether it worked. */
 export type RunAction = (action: () => Promise<unknown>) => Promise<boolean>;
 

@@ -19,6 +19,7 @@ All notable changes to this project are documented in this file.
 - Corrected the journal's "100% locally encrypted" label. Entries are stored in the cloud and restricted to the owner's account.
 
 ### Fixed
+- Arena: a link opened while the page is already open now goes to its challenge or to sign-up. New people start with a random picture. A busy sign-up says to try again in 5 minutes.
 - Goals no longer lists November and December 2027 goals under 2026. The 2026 months appear only in the archive.
 - Postponing a stuck task moves it one week ahead instead of to November 2026.
 - Sync uploads only rows changed on this device (`changeTracker.ts`), never before a successful read, and the newer copy wins. Previously an old device overwrote newer data.
