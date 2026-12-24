@@ -31,7 +31,7 @@ import {
 import { useAppStore } from '../stores/appStore';
 import { CloudSyncModal } from './CloudSyncModal';
 import { fireConfettiSuccess } from '../lib/confetti';
-import { getCairoDateString, getCairoTomorrowDateString, getCairoSaturdayWeekStart } from '../lib/dateUtils';
+import { getCairoDateString, getCairoTomorrowDateString, getCairoSaturdayWeekStart, addDaysToDateString } from '../lib/dateUtils';
 import { generateWeeklySchedulePlan } from '../engines/scheduler';
 import { getCalendarDaysDiff } from '../engines/recommender';
 import type { StudySession, Task } from '../types';
@@ -1232,16 +1232,14 @@ export const SmartToday: React.FC = () => {
                 </div>
               </button>
 
-              {/* Option 2: Defer to Next Month / Next Week */}
+              {/* Option 2: Defer one week */}
               <button
                 type="button"
                 onClick={async () => {
-                  const targetDate = interventionTask.dueDate && interventionTask.dueDate > '2026-11-01'
-                    ? interventionTask.dueDate
-                    : '2026-11-01';
-                  await postponeTask(interventionTask.id, 'ترحيل للأولويات القادمة بعد الامتحانات', targetDate);
+                  const targetDate = addDaysToDateString(todayStr, 7);
+                  await postponeTask(interventionTask.id, 'تأجيل أسبوع', targetDate);
                   setInterventionTask(null);
-                  showToast('تم ترحيل المهمة لموعدها بعد الميد (شهر نوفمبر) 🗓️');
+                  showToast('المهمة اتأجلت أسبوع');
                 }}
                 className="w-full text-right p-3 rounded-2xl border border-emerald-500/30 bg-emerald-500/10 hover:bg-emerald-500/20 transition-all flex items-start gap-3 cursor-pointer pressable"
               >
@@ -1249,9 +1247,9 @@ export const SmartToday: React.FC = () => {
                   🗓️
                 </div>
                 <div>
-                  <h4 className="text-xs font-bold text-emerald-200">ترحيل المهمة لموعدها الصحيح (شهر 11 بعد الميد)</h4>
+                  <h4 className="text-xs font-bold text-emerald-200">أجّلها أسبوع</h4>
                   <p className="text-xs text-slate-300">
-                    إزاحتها من جدول هذا الشهر ووضعها في أولويات شهر نوفمبر القادم.
+                    هترجعلك بعد 7 أيام من النهارده.
                   </p>
                 </div>
               </button>

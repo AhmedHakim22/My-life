@@ -19,6 +19,8 @@ All notable changes to this project are documented in this file.
 - Corrected the journal's "100% locally encrypted" label. Entries are stored in the cloud and restricted to the owner's account.
 
 ### Fixed
+- Goals no longer lists November and December 2027 goals under 2026. The 2026 months appear only in the archive.
+- Postponing a stuck task moves it one week ahead instead of to November 2026.
 - Sync uploads only rows changed on this device (`changeTracker.ts`), never before a successful read, and the newer copy wins. Previously an old device overwrote newer data.
 - Every local deletion now reaches other devices.
 - Cloud columns that never existed (goal parents, plan ids, book categories, lecture progress) are added, and stripped values are restored once from the plan files.

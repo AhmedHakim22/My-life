@@ -29,7 +29,7 @@ import type { Goal, Horizon, GoalMilestone, Task } from '../types';
 import { fireConfettiSuccess } from '../lib/confetti';
 import { getCairoDateString } from '../lib/dateUtils';
 import { AHMED_2027_PLAN_CONFIG } from '../db/ahmedGoals2027Data';
-import { AHMED_2026_BRIDGE_CONFIG } from '../db/ahmedGoals2026BridgeData';
+import { goalInMonth, initialPlanMonth } from '../engines/planMonths';
 
 export const GoalsWorkspace: React.FC = () => {
   const { 
@@ -63,14 +63,7 @@ export const GoalsWorkspace: React.FC = () => {
 
   // Filter States
   const [selectedHorizon, setSelectedHorizon] = useState<Horizon | 'ALL'>('ALL');
-  const [selectedMonth, setSelectedMonth] = useState<string>(() => {
-    const now = new Date();
-    const cur = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
-    if (cur <= '2026-11') return '2026-11';
-    if (cur === '2026-12') return '2026-12';
-    if (cur >= '2027-01' && cur <= '2027-12') return cur;
-    return '2026-11';
-  });
+  const [selectedMonth, setSelectedMonth] = useState<string>(() => initialPlanMonth());
   const [selectedDomainFilter, setSelectedDomainFilter] = useState<string>('ALL');
   const [selectedParentGoalFilter, setSelectedParentGoalFilter] = useState<string>('ALL');
   const [showArchived, setShowArchived] = useState(false);
@@ -129,7 +122,7 @@ export const GoalsWorkspace: React.FC = () => {
   const [editMilestoneDate, setEditMilestoneDate] = useState('');
   const [editMilestoneStatus, setEditMilestoneStatus] = useState<GoalMilestone['status']>('PENDING');
 
-  // Months of 2026 Bridge & 2027 Strategic Architecture
+  // The archived 2026 months appear only while browsing the archive
   const PLAN_MONTHS = [
     { key: '2026-11', label: 'نوفمبر 2026', short: 'نوفمبر 26', num: 11, year: 2026, isBridge: true },
     { key: '2026-12', label: 'ديسمبر 2026', short: 'ديسمبر 26', num: 12, year: 2026, isBridge: true },
@@ -146,6 +139,8 @@ export const GoalsWorkspace: React.FC = () => {
     { key: '2027-11', label: 'نوفمبر 2027', short: 'نوفمبر 27', num: 11, year: 2027 },
     { key: '2027-12', label: 'ديسمبر 2027', short: 'ديسمبر 27', num: 12, year: 2027 },
   ];
+
+  const visibleMonths = PLAN_MONTHS.filter(m => showArchived || !m.isBridge);
 
   const formatEgyptianDate = (dateStr?: string) => {
     if (!dateStr) return '';
@@ -206,14 +201,7 @@ export const GoalsWorkspace: React.FC = () => {
     const matchesArchived = showArchived ? g.isArchived : !g.isArchived;
     if (!matchesArchived) return false;
     if (g.horizon !== 'MONTHLY') return false;
-    const matchesMonth = selectedMonth === 'ALL' || 
-      (g.targetDate && g.targetDate.startsWith(selectedMonth)) || 
-      (g.startDate && g.startDate.startsWith(selectedMonth)) ||
-      (g.refId && (
-        (selectedMonth === '2026-11' && g.refId.includes('M11')) ||
-        (selectedMonth === '2026-12' && g.refId.includes('M12')) ||
-        g.refId.startsWith('M' + selectedMonth.slice(5))
-      ));
+    const matchesMonth = selectedMonth === 'ALL' || goalInMonth(g, selectedMonth);
     const matchesDomain = selectedDomainFilter === 'ALL' || g.domainId === selectedDomainFilter;
     const matchesParent = selectedParentGoalFilter === 'ALL' || g.parentGoalId === selectedParentGoalFilter;
     return matchesMonth && matchesDomain && matchesParent;
@@ -226,14 +214,7 @@ export const GoalsWorkspace: React.FC = () => {
     const matchesHorizon = selectedHorizon === 'ALL' || g.horizon === selectedHorizon;
     const matchesDomain = selectedDomainFilter === 'ALL' || g.domainId === selectedDomainFilter;
     const matchesParent = selectedParentGoalFilter === 'ALL' || g.parentGoalId === selectedParentGoalFilter;
-    const matchesMonth = selectedHorizon !== 'MONTHLY' || selectedMonth === 'ALL' || 
-      (g.targetDate && g.targetDate.startsWith(selectedMonth)) ||
-      (g.startDate && g.startDate.startsWith(selectedMonth)) ||
-      (g.refId && (
-        (selectedMonth === '2026-11' && g.refId.includes('M11')) ||
-        (selectedMonth === '2026-12' && g.refId.includes('M12')) ||
-        g.refId.startsWith('M' + selectedMonth.slice(5))
-      ));
+    const matchesMonth = selectedHorizon !== 'MONTHLY' || selectedMonth === 'ALL' || goalInMonth(g, selectedMonth);
     return matchesHorizon && matchesDomain && matchesParent && matchesMonth;
   });
 
@@ -926,7 +907,10 @@ export const GoalsWorkspace: React.FC = () => {
         <div className="flex items-center gap-2">
           <button
             type="button"
-            onClick={() => setShowArchived(!showArchived)}
+            onClick={() => {
+              setShowArchived(!showArchived);
+              if (showArchived && selectedMonth.startsWith('2026')) setSelectedMonth(initialPlanMonth());
+            }}
             className={`px-3 py-2 rounded-xl text-xs font-bold border transition-all flex items-center gap-1.5 pressable cursor-pointer ${
               showArchived 
                 ? 'bg-amber-500/20 text-amber-300 border-amber-500/40' 
@@ -1022,31 +1006,25 @@ export const GoalsWorkspace: React.FC = () => {
       {/* 4. VIEW A: Current Month Mobile-First Focus */}
       {activeView === 'CURRENT_MONTH' && (
         <div className="space-y-3">
-          {/* 14-Month Horizontal Carousel Switcher (Nov 2026 - Dec 2027) */}
+          {/* Month switcher */}
           <div className="space-y-1.5">
             <div className="flex items-center justify-between px-1">
               <span className="text-xs font-bold text-slate-400 flex items-center gap-1">
                 <Calendar className="w-3 h-3 text-sky-400" />
-                <span>اختر شهر التنفيذ (2026 / 2027):</span>
+                <span>اختار الشهر</span>
               </span>
               <span className="text-xs font-mono text-sky-400">
-                {selectedMonth.startsWith('2026') ? '8 أهداف تمهيدية + مهامها ومواعيدها' : '11 هدفاً شهرياً'}
+                {currentMonthGoals.length} هدف
               </span>
             </div>
 
             <div className="flex gap-1.5 overflow-x-auto pb-1 scrollbar-none">
-              {PLAN_MONTHS.map(m => {
+              {visibleMonths.map(m => {
                 const isSelected = selectedMonth === m.key;
                 const monthGoalsCount = goals.filter(g => 
                   g.horizon === 'MONTHLY' && 
-                  !g.isArchived && 
-                  ((g.targetDate && g.targetDate.startsWith(m.key)) || 
-                   (g.startDate && g.startDate.startsWith(m.key)) ||
-                   (g.refId && (
-                      (m.key === '2026-11' && g.refId.includes('M11')) ||
-                      (m.key === '2026-12' && g.refId.includes('M12')) ||
-                      g.refId.startsWith('M' + m.key.slice(5))
-                   )))
+                  Boolean(g.isArchived) === showArchived &&
+                  goalInMonth(g, m.key)
                 ).length;
 
                 return (
@@ -1121,9 +1099,7 @@ export const GoalsWorkspace: React.FC = () => {
                 لا توجد أهداف شهرية مطابقة للشهر والمجال المحددين
               </h3>
               <p className="text-xs text-slate-400 max-w-sm mx-auto">
-                {selectedMonth.startsWith('2026')
-                  ? 'خطة نوفمبر وديسمبر 2026 تحتوي على 8 أهداف تمهيدية مع مهامها ومواعيدها الدقيقة. يمكنك إعادة ضبط الفلتر لعرض جميع مجالات هذا الشهر.'
-                  : 'خطتك لعام 2027 تحتوي على 11 هدفاً شهرياً لكل شهر. يمكنك إعادة ضبط الفلتر لعرض جميع مجالات هذا الشهر.'}
+                مفيش أهداف هنا بالفلاتر دي. جرّب شهر أو مجال تاني.
               </p>
               {selectedDomainFilter !== 'ALL' && (
                 <button
