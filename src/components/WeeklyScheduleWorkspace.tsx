@@ -149,11 +149,11 @@ export const WeeklyScheduleWorkspace: React.FC = () => {
         rel2027 = goalMap.get(goal.relatedExisting2027GoalIds[0])?.title;
       }
       return (
-        <span className="text-[10px] text-amber-300/90 font-medium truncate flex items-center gap-1">
+        <span className="text-xs text-amber-300/90 font-medium truncate flex items-center gap-1">
           <Target className="w-2.5 h-2.5 text-amber-400 shrink-0" />
           <span className="truncate">{goal.title}</span>
           {rel2027 && (
-            <span className="text-slate-400 text-[9px] shrink-0">
+            <span className="text-slate-400 text-xs shrink-0">
               (يمهد إلى: {rel2027.slice(0, 24)}..)
             </span>
           )}
@@ -170,10 +170,10 @@ export const WeeklyScheduleWorkspace: React.FC = () => {
     }
 
     return (
-      <span className="text-[10px] text-sky-300 font-medium truncate flex items-center gap-1">
+      <span className="text-xs text-sky-300 font-medium truncate flex items-center gap-1">
         <Target className="w-2.5 h-2.5 text-sky-400 shrink-0" />
         <span className="truncate">{goal.title}</span>
-        {annual && <span className="text-slate-400 text-[9px] shrink-0">← {annual.slice(0, 20)}..</span>}
+        {annual && <span className="text-slate-400 text-xs shrink-0">← {annual.slice(0, 20)}..</span>}
       </span>
     );
   };
@@ -240,22 +240,22 @@ export const WeeklyScheduleWorkspace: React.FC = () => {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="space-y-1">
             <div className="flex items-center gap-2 flex-wrap">
-              <span className="text-[11px] font-black text-sky-300 bg-sky-950/80 px-2.5 py-0.5 rounded-full border border-sky-400/35 flex items-center gap-1 w-fit shadow-sm">
+              <span className="text-xs font-black text-sky-300 bg-sky-950/80 px-2.5 py-0.5 rounded-full border border-sky-400/35 flex items-center gap-1 w-fit shadow-sm">
                 <Compass className="w-3.5 h-3.5 text-sky-400" />
                 المخطط الأسبوعي الهجين
               </span>
               {isCommitted ? (
-                <span className="text-[10px] bg-emerald-950/80 text-emerald-300 border border-emerald-500/40 px-2.5 py-0.5 rounded-full font-bold flex items-center gap-1">
+                <span className="text-xs bg-emerald-950/80 text-emerald-300 border border-emerald-500/40 px-2.5 py-0.5 rounded-full font-bold flex items-center gap-1">
                   <Check className="w-3 h-3 text-emerald-400" />
                   خطة معتمدة ومحفوظة ✓
                 </span>
               ) : (
-                <span className="text-[10px] bg-amber-950/80 text-amber-300 border border-amber-500/40 px-2.5 py-0.5 rounded-full font-bold">
+                <span className="text-xs bg-amber-950/80 text-amber-300 border border-amber-500/40 px-2.5 py-0.5 rounded-full font-bold">
                   مسودة مقترحة (غير معتمدة)
                 </span>
               )}
               {hasExamsInWeek && (
-                <span className="text-[10px] bg-rose-950/80 text-rose-300 border border-rose-500/40 px-2.5 py-0.5 rounded-full font-bold animate-pulse">
+                <span className="text-xs bg-rose-950/80 text-rose-300 border border-rose-500/40 px-2.5 py-0.5 rounded-full font-bold animate-pulse">
                   فترة امتحانات الميدتيرم 🚨
                 </span>
               )}
@@ -298,19 +298,19 @@ export const WeeklyScheduleWorkspace: React.FC = () => {
         {/* Capacity & Overload Summary KPI Cards */}
         <div className="grid grid-cols-3 gap-2">
           <div className="apple-widget p-3 rounded-2xl text-center">
-            <span className="text-[10px] text-slate-400 font-bold block">الساعات المتاحة</span>
+            <span className="text-xs text-slate-400 font-bold block">الساعات المتاحة</span>
             <span className="text-sm sm:text-base font-black text-emerald-400 font-mono">{availableHours} س</span>
           </div>
 
           <div className="apple-widget p-3 rounded-2xl text-center">
-            <span className="text-[10px] text-slate-400 font-bold block">المطلوب إنجازه</span>
+            <span className="text-xs text-slate-400 font-bold block">المطلوب إنجازه</span>
             <span className="text-sm sm:text-base font-black text-sky-300 font-mono">{requiredHours} س</span>
           </div>
 
           <div className={`apple-widget p-3 rounded-2xl text-center ${
             displayPlan.isOverloaded ? 'border-rose-500/40 bg-rose-950/30' : 'border-sky-400/20'
           }`}>
-            <span className="text-[10px] text-slate-400 font-bold block">
+            <span className="text-xs text-slate-400 font-bold block">
               {displayPlan.isOverloaded ? 'حمل زائد (عجز)' : 'ساعات الفائض / الأمان'}
             </span>
             <span className={`text-sm sm:text-base font-black font-mono ${displayPlan.isOverloaded ? 'text-rose-400' : 'text-teal-400'}`}>
@@ -363,7 +363,7 @@ export const WeeklyScheduleWorkspace: React.FC = () => {
                   <h4 className="text-xs font-bold text-slate-200 truncate">{task.title}</h4>
                   {getBreadcrumb(task.goalId)}
                 </div>
-                <span className="text-[10px] text-slate-400 font-mono shrink-0 bg-white/[0.04] px-2 py-0.5 rounded-md border border-white/[0.06]">
+                <span className="text-xs text-slate-400 font-mono shrink-0 bg-white/[0.04] px-2 py-0.5 rounded-md border border-white/[0.06]">
                   {task.estimatedMinutes} دقيقة
                 </span>
               </div>
@@ -392,9 +392,9 @@ export const WeeklyScheduleWorkspace: React.FC = () => {
             >
               <div className="flex items-center gap-1">
                 <span>{arabicDay}</span>
-                {isExam && <span className="text-[8px] bg-rose-500 text-white px-1 rounded-full font-black">ميد</span>}
+                {isExam && <span className="text-xs bg-rose-500 text-white px-1 rounded-full font-black">ميد</span>}
               </div>
-              <span className={`text-[10px] font-mono ${isSelected ? 'text-slate-950 font-bold' : 'text-slate-400'}`}>
+              <span className={`text-xs font-mono ${isSelected ? 'text-slate-950 font-bold' : 'text-slate-400'}`}>
                 {formatDateArabic(dateStr)} ({count})
               </span>
             </button>
@@ -460,23 +460,23 @@ export const WeeklyScheduleWorkspace: React.FC = () => {
                           {block.title}
                         </span>
                         {block.type === 'FIXED_CLASS' && (
-                          <span className="text-[9px] bg-purple-950 text-purple-300 border border-purple-700/40 px-1.5 py-0.2 rounded-full font-bold">
+                          <span className="text-xs bg-purple-950 text-purple-300 border border-purple-700/40 px-1.5 py-0.2 rounded-full font-bold">
                             محاضرة ثابتة 🎓
                           </span>
                         )}
                         {block.isUserPinned && (
-                          <span className="text-[9px] bg-amber-500/20 text-amber-300 border border-amber-500/30 px-1.5 py-0.2 rounded-full font-bold">
+                          <span className="text-xs bg-amber-500/20 text-amber-300 border border-amber-500/30 px-1.5 py-0.2 rounded-full font-bold">
                             مثبت 📌
                           </span>
                         )}
                         {isTaskDone && (
-                          <span className="text-[9px] bg-emerald-950 text-emerald-300 border border-emerald-700/40 px-1.5 py-0.2 rounded-full font-bold">
+                          <span className="text-xs bg-emerald-950 text-emerald-300 border border-emerald-700/40 px-1.5 py-0.2 rounded-full font-bold">
                             تمت ✓
                           </span>
                         )}
                       </div>
 
-                      <span className="text-[11px] text-slate-400 font-mono mt-0.5 block">
+                      <span className="text-xs text-slate-400 font-mono mt-0.5 block">
                         {block.startTime} ← {block.endTime} ({block.durationMinutes} دقيقة)
                       </span>
 
@@ -589,7 +589,7 @@ export const WeeklyScheduleWorkspace: React.FC = () => {
 
           {showUnscheduled && (
             <div className="space-y-2 pt-1 border-t border-white/[0.06]">
-              <p className="text-[11px] text-slate-400 leading-relaxed">
+              <p className="text-xs text-slate-400 leading-relaxed">
                 هذه المهام لم تحجز وقتاً بالجدول إما بسبب حماية فترة امتحانات الميدتيرم، أو ضيق السعة، أو لأنها نقاط مراجعة بدون وقت تقديري (0 دقيقة). مهامك الأصلية محفوظة تماماً.
               </p>
 
@@ -601,13 +601,13 @@ export const WeeklyScheduleWorkspace: React.FC = () => {
                   >
                     <div className="min-w-0 flex-1 space-y-0.5">
                       <span className="text-xs font-bold text-slate-200 block truncate">{item.labelSnapshot}</span>
-                      <span className="text-[10px] text-amber-300/80 font-medium block">
+                      <span className="text-xs text-amber-300/80 font-medium block">
                         السبب: {item.unplacedReason || 'خارج السعة'}
                       </span>
                     </div>
 
                     <div className="flex items-center gap-2 shrink-0">
-                      <span className="text-[10px] text-slate-400 font-mono bg-white/[0.04] px-2 py-0.5 rounded-md border border-white/[0.06]">
+                      <span className="text-xs text-slate-400 font-mono bg-white/[0.04] px-2 py-0.5 rounded-md border border-white/[0.06]">
                         {item.plannedMinutes} د
                       </span>
                       {item.taskId && (
@@ -642,7 +642,7 @@ export const WeeklyScheduleWorkspace: React.FC = () => {
                             };
                             await moveBlockToDay(blockFallback.id, selectedDay, targetDate, '16:00', blockFallback);
                           }}
-                          className="text-[10px] text-sky-400 hover:text-sky-300 font-bold underline px-1 cursor-pointer"
+                          className="text-xs text-sky-400 hover:text-sky-300 font-bold underline px-1 cursor-pointer"
                         >
                           جدولها اليوم
                         </button>
@@ -676,13 +676,13 @@ export const WeeklyScheduleWorkspace: React.FC = () => {
 
             <div className="space-y-3">
               <div className="p-2.5 rounded-xl bg-white/[0.04] border border-white/[0.06]">
-                <span className="text-[11px] text-slate-400 block">الجلسة المحددة:</span>
+                <span className="text-xs text-slate-400 block">الجلسة المحددة:</span>
                 <span className="text-xs font-bold text-white">{movingBlock.title}</span>
-                <span className="text-[10px] text-slate-400 block mt-0.5 font-mono">المدة: {movingBlock.durationMinutes} دقيقة</span>
+                <span className="text-xs text-slate-400 block mt-0.5 font-mono">المدة: {movingBlock.durationMinutes} دقيقة</span>
               </div>
 
               <div>
-                <label className="text-[11px] text-slate-400 font-bold block mb-1">اختر اليوم المستهدف:</label>
+                <label className="text-xs text-slate-400 font-bold block mb-1">اختر اليوم المستهدف:</label>
                 <select
                   value={targetMoveDay}
                   onChange={e => setTargetMoveDay(e.target.value as ArabicDay)}
@@ -697,7 +697,7 @@ export const WeeklyScheduleWorkspace: React.FC = () => {
               </div>
 
               <div>
-                <label className="text-[11px] text-slate-400 font-bold block mb-1">وقت البدء:</label>
+                <label className="text-xs text-slate-400 font-bold block mb-1">وقت البدء:</label>
                 <input
                   type="time"
                   value={targetMoveStartTime}

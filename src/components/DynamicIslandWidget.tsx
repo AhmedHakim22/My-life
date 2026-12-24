@@ -101,16 +101,16 @@ export const DynamicIslandWidget: React.FC = () => {
             {/* Right: Next Prayer Countdown */}
             <div className="flex items-center gap-2 min-w-0">
               <span className="w-2 h-2 rounded-full bg-sky-400 shadow-[0_0_8px_#38bdf8]" />
-              <div className="flex items-center gap-1 text-[11px] font-bold text-white">
+              <div className="flex items-center gap-1 text-xs font-bold text-white">
                 <Sun className="w-3.5 h-3.5 text-amber-400 shrink-0" />
                 <span className="text-sky-300">{nextPrayer?.nameArabic || 'الصلاة'}:</span>
                 <span className="font-mono text-white">{nextPrayer?.timeFormatted || '--:--'}</span>
-                <span className="text-[10px] text-[#8e8e93] font-mono hidden xs:inline">({freeMinutes}د)</span>
+                <span className="text-xs text-[#8e8e93] font-mono hidden xs:inline">({freeMinutes}د)</span>
               </div>
             </div>
 
             {/* Center: Glowing Pulse / Status */}
-            <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-sky-500/10 border border-sky-400/20 text-[10px] text-sky-300 font-bold truncate max-w-[130px] sm:max-w-[170px]">
+            <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-sky-500/10 border border-sky-400/20 text-xs text-sky-300 font-bold truncate max-w-[130px] sm:max-w-[170px]">
               <Sparkles className="w-3 h-3 text-sky-400 shrink-0" />
               <span className="truncate">
                 {bestNextAction?.task?.title || (activeChallenge ? activeChallenge.title : 'يومك منظم')}
@@ -120,7 +120,7 @@ export const DynamicIslandWidget: React.FC = () => {
             {/* Left: Challenge indicator or Expand Icon */}
             <div className="flex items-center gap-1.5 shrink-0 text-[#8e8e93] group-hover:text-white transition-colors">
               {activeChallenge && (
-                <span className="text-[10px] font-mono font-bold text-amber-300 bg-amber-500/10 border border-amber-500/20 px-1.5 py-0.2 rounded-md hidden xs:inline">
+                <span className="text-xs font-mono font-bold text-amber-300 bg-amber-500/10 border border-amber-500/20 px-1.5 py-0.2 rounded-md hidden xs:inline">
                   {challengeCompletedCount}/{challengeTotalCount} 🏆
                 </span>
               )}
@@ -154,7 +154,7 @@ export const DynamicIslandWidget: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => { setIsExpanded(false); setIsDismissed(true); }}
-                  className="text-[10px] font-bold text-[#8e8e93] hover:text-rose-300 px-2 py-0.5 rounded-lg hover:bg-rose-500/15 transition-colors pressable cursor-pointer"
+                  className="text-xs font-bold text-[#8e8e93] hover:text-rose-300 px-2 py-0.5 rounded-lg hover:bg-rose-500/15 transition-colors pressable cursor-pointer"
                   title="إخفاء مؤقت"
                 >
                   إخفاء
@@ -177,11 +177,11 @@ export const DynamicIslandWidget: React.FC = () => {
                     <Sun className="w-4 h-4" />
                   </div>
                   <div>
-                    <div className="text-[10px] text-[#8e8e93] font-bold">صلاة {nextPrayer?.nameArabic || 'القادمة'}</div>
+                    <div className="text-xs text-[#8e8e93] font-bold">صلاة {nextPrayer?.nameArabic || 'القادمة'}</div>
                     <div className="font-mono font-bold text-white text-xs">{nextPrayer?.timeFormatted}</div>
                   </div>
                 </div>
-                <span className="text-[10px] font-mono font-bold text-amber-300 bg-amber-500/10 px-1.5 py-0.5 rounded-md border border-amber-500/20">
+                <span className="text-xs font-mono font-bold text-amber-300 bg-amber-500/10 px-1.5 py-0.5 rounded-md border border-amber-500/20">
                   {freeMinutes} د
                 </span>
               </div>
@@ -199,13 +199,13 @@ export const DynamicIslandWidget: React.FC = () => {
                     <Trophy className="w-4 h-4" />
                   </div>
                   <div className="min-w-0">
-                    <div className="text-[10px] text-[#8e8e93] font-bold truncate">تحدي الـ 90</div>
+                    <div className="text-xs text-[#8e8e93] font-bold truncate">تحدي الـ 90</div>
                     <div className="font-mono font-bold text-amber-300 text-xs">
                       {activeChallenge ? `اليوم ${activeChallenge.currentDay || 1}/90` : 'لا يوجد'}
                     </div>
                   </div>
                 </div>
-                <span className="text-[10px] font-mono font-bold text-emerald-300 bg-emerald-500/10 px-1.5 py-0.5 rounded-md border border-emerald-500/20 shrink-0">
+                <span className="text-xs font-mono font-bold text-emerald-300 bg-emerald-500/10 px-1.5 py-0.5 rounded-md border border-emerald-500/20 shrink-0">
                   {challengeCompletedCount}/{challengeTotalCount}
                 </span>
               </div>
@@ -219,7 +219,7 @@ export const DynamicIslandWidget: React.FC = () => {
                     <Sparkles className="w-3.5 h-3.5 text-sky-400" />
                     <span>المهمة الحالية الموصى بها الآن:</span>
                   </span>
-                  <span className="text-[10px] font-mono text-sky-300 bg-sky-500/10 px-2 py-0.5 rounded-md border border-sky-400/20">
+                  <span className="text-xs font-mono text-sky-300 bg-sky-500/10 px-2 py-0.5 rounded-md border border-sky-400/20">
                     {bestNextAction.task.estimatedMinutes} دقيقة
                   </span>
                 </div>

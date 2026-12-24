@@ -103,7 +103,7 @@ export const FitnessWorkspace: React.FC = () => {
       <header className="apple-card border border-rose-500/25 rounded-[28px] p-5 shadow-xl relative overflow-hidden">
         <div className="flex items-start justify-between">
           <div className="space-y-1">
-            <span className="text-[11px] font-black text-rose-300 bg-rose-950/80 px-2.5 py-0.5 rounded-full border border-rose-500/40 flex items-center gap-1 w-fit shadow-sm">
+            <span className="text-xs font-black text-rose-300 bg-rose-950/80 px-2.5 py-0.5 rounded-full border border-rose-500/40 flex items-center gap-1 w-fit shadow-sm">
               <Activity className="w-3.5 h-3.5 text-rose-400" />
               اللياقة والنشاط الحركي اليومي
             </span>
@@ -167,7 +167,7 @@ export const FitnessWorkspace: React.FC = () => {
           <div className="glass-panel border border-rose-500/30 rounded-3xl p-4.5 space-y-3 shadow-xl">
             <div className="flex items-center justify-between">
               <div>
-                <span className="text-[10px] text-rose-400 font-bold uppercase tracking-wider">
+                <span className="text-xs text-rose-400 font-bold uppercase tracking-wider">
                   الحد الأدنى الحركي اليومي
                 </span>
                 <h3 className="text-lg font-black text-white">
@@ -192,7 +192,7 @@ export const FitnessWorkspace: React.FC = () => {
             </div>
 
             {/* Scientific Distinction Note */}
-            <div className="bg-slate-950/70 p-3 rounded-2xl border border-slate-800 text-[11px] text-slate-300 space-y-1">
+            <div className="bg-slate-950/70 p-3 rounded-2xl border border-slate-800 text-xs text-slate-300 space-y-1">
               <div className="flex items-center gap-1.5 text-amber-400 font-bold">
                 <Info className="w-3.5 h-3.5" />
                 <span>التمييز العلمي بين الحركة والتمرين:</span>
@@ -212,7 +212,7 @@ export const FitnessWorkspace: React.FC = () => {
 
             <div className="grid grid-cols-2 gap-2">
               <div>
-                <label className="text-[11px] text-slate-400 font-bold block mb-1">المدة (بالدقائق):</label>
+                <label className="text-xs text-slate-400 font-bold block mb-1">المدة (بالدقائق):</label>
                 <div className="flex items-center gap-1">
                   <input
                     type="number"
@@ -225,7 +225,7 @@ export const FitnessWorkspace: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setMoveMinutes(20)}
-                    className="bg-slate-800 hover:bg-slate-700 text-[10px] text-rose-400 font-bold px-2 py-2 rounded-xl shrink-0"
+                    className="bg-slate-800 hover:bg-slate-700 text-xs text-rose-400 font-bold px-2 py-2 rounded-xl shrink-0"
                   >
                     20 د
                   </button>
@@ -233,7 +233,7 @@ export const FitnessWorkspace: React.FC = () => {
               </div>
 
               <div>
-                <label className="text-[11px] text-slate-400 font-bold block mb-1">نوع النشاط:</label>
+                <label className="text-xs text-slate-400 font-bold block mb-1">نوع النشاط:</label>
                 <select
                   value={moveType}
                   onChange={e => setMoveType(e.target.value as any)}
@@ -252,7 +252,7 @@ export const FitnessWorkspace: React.FC = () => {
             </div>
 
             <div>
-              <label className="text-[11px] text-slate-400 font-bold block mb-1">ملاحظة أو مسافة (اختياري):</label>
+              <label className="text-xs text-slate-400 font-bold block mb-1">ملاحظة أو مسافة (اختياري):</label>
               <input
                 type="text"
                 value={moveNotes}
@@ -282,13 +282,13 @@ export const FitnessWorkspace: React.FC = () => {
                     <span className="font-bold text-white">{log.durationMinutes} دقيقة</span>
                     <span className="text-slate-400 mr-2">({log.activityType})</span>
                     {log.meets20MinBaseline && (
-                      <span className="text-[10px] bg-emerald-950 text-emerald-300 px-2 py-0.5 rounded-full font-bold mr-2 border border-emerald-700/40">
+                      <span className="text-xs bg-emerald-950 text-emerald-300 px-2 py-0.5 rounded-full font-bold mr-2 border border-emerald-700/40">
                         استوفى الـ 20 د ✅
                       </span>
                     )}
-                    {log.notes && <p className="text-[11px] text-slate-500 mt-0.5">{log.notes}</p>}
+                    {log.notes && <p className="text-xs text-slate-500 mt-0.5">{log.notes}</p>}
                   </div>
-                  <span className="text-[11px] font-mono text-slate-500">{log.date}</span>
+                  <span className="text-xs font-mono text-slate-500">{log.date}</span>
                 </div>
               ))
             )}
@@ -332,11 +332,11 @@ export const FitnessWorkspace: React.FC = () => {
                       <div className="flex items-center gap-2">
                         <Dumbbell className="w-4 h-4 text-rose-400" />
                         <h4 className="text-sm font-extrabold text-white">{w.title}</h4>
-                        <span className="text-[10px] bg-slate-800 text-slate-300 font-mono px-2 py-0.5 rounded">
+                        <span className="text-xs bg-slate-800 text-slate-300 font-mono px-2 py-0.5 rounded">
                           {w.durationMinutes} دقيقة
                         </span>
                       </div>
-                      <span className="text-[11px] font-mono text-slate-400">{w.date} • {w.activityType}</span>
+                      <span className="text-xs font-mono text-slate-400">{w.date} • {w.activityType}</span>
                     </div>
 
                     <button
@@ -352,12 +352,12 @@ export const FitnessWorkspace: React.FC = () => {
                   {/* Exercises Details */}
                   {w.exercises && w.exercises.length > 0 && (
                     <div className="bg-slate-950/60 p-3 rounded-2xl border border-slate-800/80 space-y-2">
-                      <span className="text-[10px] text-slate-400 font-bold block">التمارين والمجموعات:</span>
+                      <span className="text-xs text-slate-400 font-bold block">التمارين والمجموعات:</span>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
                         {w.exercises.map((ex, idx) => (
                           <div key={idx} className="bg-slate-900/80 p-2 rounded-xl border border-slate-800">
                             <span className="font-bold text-slate-200">{ex.name}</span>
-                            <div className="text-[11px] text-slate-400 font-mono mt-0.5">
+                            <div className="text-xs text-slate-400 font-mono mt-0.5">
                               {ex.sets.map(s => `${s.reps}x${s.weightKg || 0}kg`).join(' | ')}
                             </div>
                           </div>
@@ -417,7 +417,7 @@ export const FitnessWorkspace: React.FC = () => {
 
             <form onSubmit={handleSaveWorkout} className="space-y-3">
               <div>
-                <label className="text-[11px] text-slate-400 font-bold block mb-1">اسم التمرين:</label>
+                <label className="text-xs text-slate-400 font-bold block mb-1">اسم التمرين:</label>
                 <input
                   type="text"
                   value={workoutTitle}
@@ -431,7 +431,7 @@ export const FitnessWorkspace: React.FC = () => {
 
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label className="text-[11px] text-slate-400 font-bold block mb-1">النوع:</label>
+                  <label className="text-xs text-slate-400 font-bold block mb-1">النوع:</label>
                   <select
                     value={workoutType}
                     onChange={e => setWorkoutType(e.target.value as any)}
@@ -445,7 +445,7 @@ export const FitnessWorkspace: React.FC = () => {
                 </div>
 
                 <div>
-                  <label className="text-[11px] text-slate-400 font-bold block mb-1">المدة (بالدقائق):</label>
+                  <label className="text-xs text-slate-400 font-bold block mb-1">المدة (بالدقائق):</label>
                   <input
                     type="number"
                     value={workoutMinutes}
@@ -458,7 +458,7 @@ export const FitnessWorkspace: React.FC = () => {
               </div>
 
               <div>
-                <label className="text-[11px] text-slate-400 font-bold block mb-1">ملاحظات التمرين (اختياري):</label>
+                <label className="text-xs text-slate-400 font-bold block mb-1">ملاحظات التمرين (اختياري):</label>
                 <input
                   type="text"
                   value={workoutNotes}

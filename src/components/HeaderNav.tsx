@@ -50,9 +50,9 @@ export const HeaderNav: React.FC = () => {
           <div>
             <div className="text-sm font-black text-white tracking-tight flex items-center gap-1.5">
               <span>مَسار</span>
-              <span className="text-[10px] text-sky-400 font-mono font-bold bg-sky-500/10 border border-sky-400/20 px-2 py-0.2 rounded-full">V2.0</span>
+              <span className="text-xs text-sky-400 font-mono font-bold bg-sky-500/10 border border-sky-400/20 px-2 py-0.2 rounded-full">V2.0</span>
             </div>
-            <span className="text-[10px] text-[#8e8e93] hidden sm:inline">Personal Life Coach & Study OS</span>
+            <span className="text-xs text-[#8e8e93] hidden sm:inline">Personal Life Coach & Study OS</span>
           </div>
         </div>
 
@@ -122,7 +122,7 @@ export const HeaderNav: React.FC = () => {
                 ? 'bg-amber-400'
                 : 'bg-slate-500'
             }`} />
-            <span className="hidden md:inline text-[11px]">
+            <span className="hidden md:inline text-xs">
               {syncStatus.isConnected && syncStatus.tablesFound ? 'سوبا بيز متصل' : syncStatus.isConnected ? 'إعداد الجداول' : 'محلي'}
             </span>
           </button>

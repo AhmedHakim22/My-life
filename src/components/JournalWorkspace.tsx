@@ -191,7 +191,7 @@ export const JournalWorkspace: React.FC = () => {
       {/* Header */}
       <header className="apple-card rounded-[28px] p-5 flex items-center justify-between shadow-xl">
         <div>
-          <span className="text-[11px] font-black text-emerald-400 tracking-wider uppercase">
+          <span className="text-xs font-black text-emerald-400 tracking-wider uppercase">
             العقل الثاني • الملاحظات والتأمل الخاص
           </span>
           <h1 className="text-xl font-black text-white tracking-tight flex items-center gap-2 mt-0.5">
@@ -199,9 +199,9 @@ export const JournalWorkspace: React.FC = () => {
           </h1>
         </div>
 
-        <div className="flex items-center gap-1.5 text-[10px] font-black bg-emerald-950/80 text-emerald-300 px-3 py-1.5 rounded-full border border-emerald-500/40 shadow-sm">
+        <div className="flex items-center gap-1.5 text-xs font-black bg-emerald-950/80 text-emerald-300 px-3 py-1.5 rounded-full border border-emerald-500/40 shadow-sm">
           <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
-          <span>مشفرة محلياً 100%</span>
+          <span>خاصة بحسابك فقط</span>
         </div>
       </header>
 
@@ -214,9 +214,9 @@ export const JournalWorkspace: React.FC = () => {
           <div>
             <div className="text-xs font-black text-white flex items-center gap-1.5">
               <span>تصدير كتاب المذكرات والخواطر</span>
-              <span className="text-[9px] bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded-full font-mono font-bold border border-emerald-500/30">Word DOCX</span>
+              <span className="text-xs bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded-full font-mono font-bold border border-emerald-500/30">Word DOCX</span>
             </div>
-            <p className="text-[10px] text-slate-300 line-clamp-1 mt-0.5">
+            <p className="text-xs text-slate-300 line-clamp-1 mt-0.5">
               حوّل تدويناتك واقتباساتك إلى كتاب وورد منسق ومجهز للطباعة ({journalEntries.length} تدوينات)
             </p>
           </div>
@@ -266,7 +266,7 @@ export const JournalWorkspace: React.FC = () => {
         <form onSubmit={handleSaveGuided} className="glass-panel border border-slate-800 rounded-3xl p-5 space-y-4 shadow-xl">
           <div className="space-y-3">
             <div>
-              <label className="text-[11px] font-bold text-emerald-400 block mb-1">
+              <label className="text-xs font-bold text-emerald-400 block mb-1">
                 1. ماذا حدث اليوم في الجامعة أو العمل؟
               </label>
               <textarea
@@ -279,7 +279,7 @@ export const JournalWorkspace: React.FC = () => {
             </div>
 
             <div>
-              <label className="text-[11px] font-bold text-emerald-400 block mb-1">
+              <label className="text-xs font-bold text-emerald-400 block mb-1">
                 2. ما الذي نجح بشكل ممتاز وشعرت فيه بإنجاز؟
               </label>
               <textarea
@@ -292,7 +292,7 @@ export const JournalWorkspace: React.FC = () => {
             </div>
 
             <div>
-              <label className="text-[11px] font-bold text-amber-400 block mb-1">
+              <label className="text-xs font-bold text-amber-400 block mb-1">
                 3. ما التحدي أو الشيء الذي كان صعباً عليك؟
               </label>
               <textarea
@@ -305,7 +305,7 @@ export const JournalWorkspace: React.FC = () => {
             </div>
 
             <div>
-              <label className="text-[11px] font-bold text-sky-400 block mb-1">
+              <label className="text-xs font-bold text-sky-400 block mb-1">
                 4. ماذا تعلمت اليوم كدرس للحياة أو العلم؟
               </label>
               <textarea
@@ -318,7 +318,7 @@ export const JournalWorkspace: React.FC = () => {
             </div>
 
             <div>
-              <label className="text-[11px] font-bold text-purple-400 block mb-1">
+              <label className="text-xs font-bold text-purple-400 block mb-1">
                 5. ما التعديل الصغير الذي ستطبقه غداً؟
               </label>
               <textarea
@@ -351,7 +351,7 @@ export const JournalWorkspace: React.FC = () => {
           />
 
           <div>
-            <label className="text-[11px] font-bold text-slate-400 block mb-1">الوسوم (هاشتاج):</label>
+            <label className="text-xs font-bold text-slate-400 block mb-1">الوسوم (هاشتاج):</label>
             <input
               type="text"
               value={tagsInput}
@@ -378,7 +378,7 @@ export const JournalWorkspace: React.FC = () => {
               سجل اليوميات المحفوظة ({filteredEntries.length})
             </h3>
             {searchTag !== 'ALL' && (
-              <span className="text-[10px] bg-sky-950 text-sky-400 border border-sky-800/40 px-2 py-0.5 rounded-full font-mono">
+              <span className="text-xs bg-sky-950 text-sky-400 border border-sky-800/40 px-2 py-0.5 rounded-full font-mono">
                 {searchTag}
               </span>
             )}
@@ -388,19 +388,19 @@ export const JournalWorkspace: React.FC = () => {
             <button
               type="button"
               onClick={() => setIsExportModalOpen(true)}
-              className="text-[10px] font-bold text-emerald-400 hover:text-emerald-300 bg-emerald-950/60 hover:bg-emerald-900/60 border border-emerald-800/40 px-2.5 py-1 rounded-lg flex items-center gap-1 transition-all pressable cursor-pointer"
+              className="text-xs font-bold text-emerald-400 hover:text-emerald-300 bg-emerald-950/60 hover:bg-emerald-900/60 border border-emerald-800/40 px-2.5 py-1 rounded-lg flex items-center gap-1 transition-all pressable cursor-pointer"
               title="تصدير المذكرات كملف وورد"
             >
               <FileDown className="w-3.5 h-3.5" />
               <span>تصدير Word</span>
             </button>
-            <span className="text-[10px] text-slate-500 font-mono">Local Encrypted</span>
+            <span className="text-xs text-slate-500 font-mono">Local Encrypted</span>
           </div>
         </div>
 
         {/* Tag Filter Chips */}
         {allTags.length > 0 && (
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none text-[11px]">
+          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none text-xs">
             <button
               type="button"
               onClick={() => setSearchTag('ALL')}
@@ -435,14 +435,14 @@ export const JournalWorkspace: React.FC = () => {
               key={entry.id}
               className="glass-panel border border-slate-800/80 rounded-2xl p-4 space-y-2.5 shadow-md relative group"
             >
-              <div className="flex items-center justify-between text-[11px] border-b border-slate-800/60 pb-2">
+              <div className="flex items-center justify-between text-xs border-b border-slate-800/60 pb-2">
                 <span className="font-bold text-slate-200 flex items-center gap-1.5">
                   <Calendar className="w-3.5 h-3.5 text-emerald-400" />
                   {formatArabicDateFriendly(entry.date)}
                 </span>
 
                 <div className="flex items-center gap-2">
-                  <span className="text-[10px] text-emerald-400 bg-emerald-950/80 px-2 py-0.5 rounded-full border border-emerald-800/40 font-mono">
+                  <span className="text-xs text-emerald-400 bg-emerald-950/80 px-2 py-0.5 rounded-full border border-emerald-800/40 font-mono">
                     {entry.mode === 'GUIDED_5_PROMPTS' ? 'تأمل موجه 🔮' : 'تدوين حر ✍️'}
                   </span>
 
@@ -468,7 +468,7 @@ export const JournalWorkspace: React.FC = () => {
                       key={t}
                       type="button"
                       onClick={() => setSearchTag(t)}
-                      className="text-[10px] text-sky-400 font-mono bg-sky-950/60 hover:bg-sky-900/60 px-2 py-0.5 rounded-md border border-sky-800/40 transition-colors cursor-pointer"
+                      className="text-xs text-sky-400 font-mono bg-sky-950/60 hover:bg-sky-900/60 px-2 py-0.5 rounded-md border border-sky-800/40 transition-colors cursor-pointer"
                     >
                       {t}
                     </button>
@@ -501,7 +501,7 @@ export const JournalWorkspace: React.FC = () => {
               </div>
               <div>
                 <h3 className="text-sm font-black text-white">تأكيد حذف التدوينة</h3>
-                <p className="text-[11px] text-slate-400">{entryToDelete.date}</p>
+                <p className="text-xs text-slate-400">{entryToDelete.date}</p>
               </div>
             </div>
 
@@ -541,7 +541,7 @@ export const JournalWorkspace: React.FC = () => {
                 </div>
                 <div>
                   <h3 className="text-sm font-black text-white">تصدير كتاب مذكراتك (Word DOCX) 📖</h3>
-                  <p className="text-[10px] text-emerald-400">تنسيق طباعي عربي أنيق قابل للتعديل والطباعة</p>
+                  <p className="text-xs text-emerald-400">تنسيق طباعي عربي أنيق قابل للتعديل والطباعة</p>
                 </div>
               </div>
 
@@ -556,7 +556,7 @@ export const JournalWorkspace: React.FC = () => {
 
             {/* Quick Type Selection / Intent */}
             <div className="space-y-1.5">
-              <label className="text-[11px] font-bold text-slate-300 block">
+              <label className="text-xs font-bold text-slate-300 block">
                 نوع الكتاب المراد استخراجه:
               </label>
               <div className="grid grid-cols-3 gap-2 text-xs">
@@ -604,7 +604,7 @@ export const JournalWorkspace: React.FC = () => {
             {/* Book Metadata Customization */}
             <div className="space-y-3 bg-slate-950/60 p-3.5 rounded-2xl border border-slate-800/80">
               <div>
-                <label className="text-[11px] font-bold text-slate-300 block mb-1">
+                <label className="text-xs font-bold text-slate-300 block mb-1">
                   عنوان الكتاب الرئيسي:
                 </label>
                 <input
@@ -617,7 +617,7 @@ export const JournalWorkspace: React.FC = () => {
               </div>
 
               <div>
-                <label className="text-[11px] font-bold text-slate-300 block mb-1">
+                <label className="text-xs font-bold text-slate-300 block mb-1">
                   العنوان الفرعي:
                 </label>
                 <input
@@ -631,7 +631,7 @@ export const JournalWorkspace: React.FC = () => {
 
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label className="text-[11px] font-bold text-slate-300 block mb-1">
+                  <label className="text-xs font-bold text-slate-300 block mb-1">
                     اسم الكاتب / المؤلف:
                   </label>
                   <input
@@ -644,7 +644,7 @@ export const JournalWorkspace: React.FC = () => {
                 </div>
 
                 <div>
-                  <label className="text-[11px] font-bold text-slate-300 block mb-1">
+                  <label className="text-xs font-bold text-slate-300 block mb-1">
                     ترتيب الفصول:
                   </label>
                   <select
@@ -661,14 +661,14 @@ export const JournalWorkspace: React.FC = () => {
               {/* Tag selector if available */}
               {allTags.length > 0 && (
                 <div>
-                  <label className="text-[11px] font-bold text-slate-300 block mb-1.5">
+                  <label className="text-xs font-bold text-slate-300 block mb-1.5">
                     تصفية بالوسم المحدد:
                   </label>
                   <div className="flex items-center gap-1.5 flex-wrap">
                     <button
                       type="button"
                       onClick={() => handleSelectTagForExport('ALL')}
-                      className={`text-[10px] px-2 py-0.5 rounded-md font-bold transition-all cursor-pointer ${
+                      className={`text-xs px-2 py-0.5 rounded-md font-bold transition-all cursor-pointer ${
                         exportTag === 'ALL'
                           ? 'bg-emerald-500 text-slate-950 font-black'
                           : 'bg-slate-900 text-slate-400 border border-slate-800'
@@ -681,7 +681,7 @@ export const JournalWorkspace: React.FC = () => {
                         key={tag}
                         type="button"
                         onClick={() => handleSelectTagForExport(tag)}
-                        className={`text-[10px] px-2 py-0.5 rounded-md font-mono transition-all cursor-pointer ${
+                        className={`text-xs px-2 py-0.5 rounded-md font-mono transition-all cursor-pointer ${
                           exportTag === tag
                             ? 'bg-sky-500 text-slate-950 font-bold'
                             : 'bg-slate-900 text-sky-400 border border-slate-800'
@@ -697,7 +697,7 @@ export const JournalWorkspace: React.FC = () => {
 
             {/* Layout Toggles */}
             <div className="space-y-2 bg-slate-950/60 p-3.5 rounded-2xl border border-slate-800/80 text-xs">
-              <label className="text-[11px] font-bold text-slate-300 block mb-1">
+              <label className="text-xs font-bold text-slate-300 block mb-1">
                 تخصيص بنية المستند:
               </label>
 
@@ -757,13 +757,13 @@ export const JournalWorkspace: React.FC = () => {
             {/* Quick Live Preview Box */}
             <div className="bg-emerald-950/30 border border-emerald-500/20 rounded-2xl p-3 flex items-center justify-between text-xs">
               <div>
-                <span className="text-slate-400 block text-[10px]">سيتم استخراج:</span>
+                <span className="text-slate-400 block text-xs">سيتم استخراج:</span>
                 <span className="font-extrabold text-white text-xs">
                   {exportFilteredEntries.length} تدوينة • حوالي {exportEstimatedWords.toLocaleString('ar-EG')} كلمة
                 </span>
               </div>
 
-              <div className="text-left text-[10px] text-emerald-400 font-mono">
+              <div className="text-left text-xs text-emerald-400 font-mono">
                 Microsoft Word (.docx) الأصلي
               </div>
             </div>

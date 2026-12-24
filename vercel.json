@@ -2,6 +2,10 @@
   "framework": "vite",
   "rewrites": [
     {
+      "source": "/arena",
+      "destination": "/arena/index.html"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }

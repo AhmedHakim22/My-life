@@ -168,7 +168,7 @@ export const FalconWorkspace: React.FC = () => {
       {/* Header */}
       <header className="apple-card rounded-[28px] p-5 flex items-center justify-between shadow-xl">
         <div>
-          <span className="text-[11px] font-bold text-amber-400 tracking-wider uppercase">
+          <span className="text-xs font-bold text-amber-400 tracking-wider uppercase">
             مساحة العمل والمشاريع • الإنتاجية والتطوير
           </span>
           <h1 className="text-xl font-bold text-white tracking-tight flex items-center gap-2 mt-0.5">
@@ -191,7 +191,7 @@ export const FalconWorkspace: React.FC = () => {
             <div>
               <div className="flex items-center gap-2">
                 <h2 className="text-base font-bold text-white">إدارة العمل والمشاريع</h2>
-                <span className="text-[10px] bg-amber-500/10 text-amber-300 px-2.5 py-0.5 rounded-full border border-amber-500/20 font-mono font-bold">
+                <span className="text-xs bg-amber-500/10 text-amber-300 px-2.5 py-0.5 rounded-full border border-amber-500/20 font-mono font-bold">
                   نشط 🚀
                 </span>
               </div>
@@ -262,11 +262,11 @@ export const FalconWorkspace: React.FC = () => {
             className="apple-widget p-2.5 rounded-2xl hover:border-amber-400/40 transition-colors text-right cursor-pointer"
             title="اضغط للتعديل"
           >
-            <div className="text-[10px] text-[#8e8e93]">الحملة / المنتج</div>
+            <div className="text-xs text-[#8e8e93]">الحملة / المنتج</div>
             <div className="text-xs font-bold text-white mt-0.5 truncate">{projectSettings.campaignTitle}</div>
           </button>
           <div className="apple-widget p-2.5 rounded-2xl">
-            <div className="text-[10px] text-[#8e8e93]">مهام قيد التنفيذ</div>
+            <div className="text-xs text-[#8e8e93]">مهام قيد التنفيذ</div>
             <div className="text-xs font-black text-amber-400 font-mono mt-0.5">
               {falconTasks.filter(t => t.status === 'TODO').length} مهام
             </div>
@@ -277,7 +277,7 @@ export const FalconWorkspace: React.FC = () => {
             className="apple-widget p-2.5 rounded-2xl hover:border-emerald-400/40 transition-colors text-right cursor-pointer"
             title="اضغط للتعديل"
           >
-            <div className="text-[10px] text-[#8e8e93]">أولوية الأسبوع</div>
+            <div className="text-xs text-[#8e8e93]">أولوية الأسبوع</div>
             <div className="text-xs font-bold text-emerald-400 mt-0.5 truncate">{projectSettings.weeklyPriority}</div>
           </button>
         </div>
@@ -307,7 +307,7 @@ export const FalconWorkspace: React.FC = () => {
           <h3 className="text-xs font-bold text-white uppercase tracking-wider">
             قائمة مهام العمل الحالية ({falconTasks.length})
           </h3>
-          <span className="text-[10px] text-[#8e8e93] font-mono">Work Pipeline</span>
+          <span className="text-xs text-[#8e8e93] font-mono">Work Pipeline</span>
         </div>
 
         <div className="space-y-2">
@@ -338,7 +338,7 @@ export const FalconWorkspace: React.FC = () => {
               </div>
 
               <div className="flex items-center gap-1.5 shrink-0">
-                <span className="text-[10px] text-[#8e8e93] font-mono flex items-center gap-1 bg-white/[0.04] px-2 py-0.5 rounded-md border border-white/[0.06]">
+                <span className="text-xs text-[#8e8e93] font-mono flex items-center gap-1 bg-white/[0.04] px-2 py-0.5 rounded-md border border-white/[0.06]">
                   <Clock className="w-3 h-3 text-[#8e8e93]" />
                   {task.estimatedMinutes}د
                 </span>
@@ -359,7 +359,7 @@ export const FalconWorkspace: React.FC = () => {
             <div className="apple-card p-6 rounded-2xl border border-dashed border-white/10 text-center text-xs text-slate-400 space-y-1">
               <Package className="w-6 h-6 text-amber-400 mx-auto" />
               <p className="font-bold text-white">لا توجد مهام حالية للعمل</p>
-              <p className="text-[11px] text-[#8e8e93]">أضف مهمتك الأولى بالأعلى لمتابعة مهام العمل ومشاريعك!</p>
+              <p className="text-xs text-[#8e8e93]">أضف مهمتك الأولى بالأعلى لمتابعة مهام العمل ومشاريعك!</p>
             </div>
           )}
         </div>
@@ -390,7 +390,7 @@ export const FalconWorkspace: React.FC = () => {
 
             <form onSubmit={handleSaveSettings} className="space-y-3.5">
               <div>
-                <label className="text-[11px] font-bold text-[#8e8e93] block mb-1">
+                <label className="text-xs font-bold text-[#8e8e93] block mb-1">
                   اسم الحملة أو المنتج الحالي (بدل كفرات أو غيرها):
                 </label>
                 <input
@@ -404,7 +404,7 @@ export const FalconWorkspace: React.FC = () => {
               </div>
 
               <div>
-                <label className="text-[11px] font-bold text-[#8e8e93] block mb-1">
+                <label className="text-xs font-bold text-[#8e8e93] block mb-1">
                   أولوية الأسبوع:
                 </label>
                 <input
@@ -420,13 +420,13 @@ export const FalconWorkspace: React.FC = () => {
               <div className="grid grid-cols-2 gap-2.5">
                 <div>
                   <div className="flex items-center justify-between mb-1">
-                    <label className="text-[11px] font-bold text-[#8e8e93]">
+                    <label className="text-xs font-bold text-[#8e8e93]">
                       المبيعات الحالية:
                     </label>
                     <button
                       type="button"
                       onClick={() => setFormCurrentOrders(0)}
-                      className="text-[10px] text-amber-400 hover:text-amber-300 font-bold underline"
+                      className="text-xs text-amber-400 hover:text-amber-300 font-bold underline"
                     >
                       تصفير (0)
                     </button>
@@ -441,7 +441,7 @@ export const FalconWorkspace: React.FC = () => {
                 </div>
 
                 <div>
-                  <label className="text-[11px] font-bold text-[#8e8e93] block mb-1">
+                  <label className="text-xs font-bold text-[#8e8e93] block mb-1">
                     المستهدف الشهري:
                   </label>
                   <input
@@ -455,7 +455,7 @@ export const FalconWorkspace: React.FC = () => {
               </div>
 
               <div>
-                <label className="text-[11px] font-bold text-[#8e8e93] block mb-1">
+                <label className="text-xs font-bold text-[#8e8e93] block mb-1">
                   وحدة المبيعات:
                 </label>
                 <input

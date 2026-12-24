@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { db, seedInitialDataIfNeeded, seedAhmedStudyPlannerIfNeeded, cleanupLegacyDemoArtifacts, requestPersistentStorage, repairDuplicateLectureNumbersIfNeeded, seedAhmedAcademicQuizzesAndAssignmentsIfNeeded, seedAhmed2027GoalsIfNeeded, seedAhmed2026BridgeGoalsIfNeeded, seedAhmedBooks181IfNeeded } from '../db';
+import { db, seedInitialDataIfNeeded, seedAhmedStudyPlannerIfNeeded, cleanupLegacyDemoArtifacts, requestPersistentStorage, repairDuplicateLectureNumbersIfNeeded, seedAhmedAcademicQuizzesAndAssignmentsIfNeeded, seedAhmed2027GoalsIfNeeded, seedAhmedBooks181IfNeeded } from '../db';
 import type {
   LifeDomain,
   Goal,
@@ -53,8 +53,8 @@ import {
   checkSupabaseConnection, 
   pushAllToSupabase, 
   pullAllFromSupabase, 
-  processSyncQueue,
   scheduleAutoPush,
+  isCloudKnownEmpty,
   deleteRemoteEntity
 } from '../lib/sync';
 
@@ -449,7 +449,12 @@ export const useAppStore = create<AppState>((set, get) => ({
     get().showToast('جارِ مزامنة البيانات مع سحابة سوبا بيز... 🔄');
 
     // 1. Pull changes first to reconcile
-    await pullAllFromSupabase();
+    const pullRes = await pullAllFromSupabase();
+    if (!pullRes.success) {
+      set(state => ({ syncStatus: { ...state.syncStatus, isSyncing: false, error: pullRes.error || 'فشلت المزامنة' } }));
+      get().showToast(`تنبيه: ${pullRes.error}`);
+      return;
+    }
 
     // 2. Push local state
     const pushRes = await pushAllToSupabase();
@@ -464,8 +469,6 @@ export const useAppStore = create<AppState>((set, get) => ({
       get().showToast(`تنبيه: ${pushRes.error}`);
       return;
     }
-
-    await processSyncQueue();
 
     const nowStr = new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
     set(state => ({
@@ -486,19 +489,21 @@ export const useAppStore = create<AppState>((set, get) => ({
     // Lock local storage so browser never evicts offline data
     requestPersistentStorage().catch(console.debug);
 
-    await seedInitialDataIfNeeded();
-    // Independent automatic curriculum seed from Excel (no button required)
-    await seedAhmedStudyPlannerIfNeeded();
+    // Starter data is for a brand-new account only. On a new device it would compete with the
+    // real data in the cloud, so it waits for a pull to prove that the cloud is empty.
+    const isTest = typeof process !== 'undefined' && Boolean(process.env?.VITEST);
+    const maySeed = isTest || isCloudKnownEmpty();
+    if (maySeed) {
+      await seedInitialDataIfNeeded();
+      await seedAhmedStudyPlannerIfNeeded();
+    }
     // Automatic cleanup of legacy v1 demo artifacts (e.g. Band Gap Engineering task)
     await cleanupLegacyDemoArtifacts();
     // Repair any duplicate/missing lecture numbers across subjects
     await repairDuplicateLectureNumbersIfNeeded();
-    // Restore or seed curriculum quizzes and assignments if tables are empty
-    await seedAhmedAcademicQuizzesAndAssignmentsIfNeeded();
-    // Automatic seed of Ahmed's 2027 Goals Architecture, 2026 Nov/Dec Bridge & 181 Books (idempotent, preserves user data, runs in browser)
-    if (typeof process === 'undefined' || !process.env?.VITEST) {
+    if (maySeed) await seedAhmedAcademicQuizzesAndAssignmentsIfNeeded();
+    if (maySeed && !isTest) {
       await seedAhmed2027GoalsIfNeeded();
-      await seedAhmed2026BridgeGoalsIfNeeded();
       await seedAhmedBooks181IfNeeded();
     }
 
@@ -586,7 +591,7 @@ export const useAppStore = create<AppState>((set, get) => ({
 
     // Auto-seed 90-day challenge if no challenges exist
     let challenges = loadedChallenges;
-    if (challenges.length === 0) {
+    if (maySeed && challenges.length === 0) {
       const nowStr = new Date().toISOString();
       const initialChallenge: Challenge = {
         ...CHALLENGE_90_DAYS_PRESET,
@@ -2256,7 +2261,7 @@ export const useAppStore = create<AppState>((set, get) => ({
     });
 
     await get().loadAllData();
-    get().showToast('تم حفظ اليومية بخصوصية وأمان تام محلياً 🔒');
+    get().showToast('تم حفظ اليومية، ومحدش يقدر يفتحها غير حسابك 🔒');
   },
 
   deleteJournalEntry: async (id: string) => {

@@ -50,7 +50,7 @@ export const BottomNav: React.FC = () => {
                     >
                       <Plus className="w-6 h-6 stroke-[3] text-[#031422] group-hover:rotate-90 transition-transform duration-200" />
                     </button>
-                    <span className="text-[9px] font-bold text-sky-400 mt-0.5 tracking-wide">إضافة</span>
+                    <span className="text-xs font-bold text-sky-400 mt-0.5 tracking-wide">إضافة</span>
                   </div>
                 )}
 
@@ -66,7 +66,7 @@ export const BottomNav: React.FC = () => {
                   <div className={`transition-transform duration-150 ${isActive ? 'scale-105 text-sky-400' : ''}`}>
                     {item.icon}
                   </div>
-                  <span className={`text-[10px] mt-0.5 tracking-tight ${isActive ? 'font-bold text-sky-400' : 'font-medium'}`}>
+                  <span className={`text-xs mt-0.5 tracking-tight ${isActive ? 'font-bold text-sky-400' : 'font-medium'}`}>
                     {item.label}
                   </span>
                 </button>

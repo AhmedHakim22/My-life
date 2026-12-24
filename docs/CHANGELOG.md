@@ -2,6 +2,31 @@
 
 All notable changes to this project are documented in this file.
 
+## [Unreleased] - 2026-12-24
+### Added
+- Challenge arena: people enter with one link, see every open challenge and join any of them. Daily check-ins, a track that moves one step per finished day, a weekly commitment ranking and one cheer per person per day. Available in MASAAR (Challenges) and on a separate page at `/arena/`.
+- `20261225_challenge_arena.sql`. It must run after the owner-only lock.
+- MASAAR itself opens only for the owner's account. Other accounts are sent to `/arena/`.
+
+### Changed
+- Today shows one next step first, then the day's progress and habits. The next prayer, class and step appear once instead of twice.
+- No text in the app is smaller than 12px.
+
+### Security
+- Email and password sign-in (`AuthGate.tsx`, `src/lib/auth.ts`). There is no sign-up screen.
+- `20261224_owner_only_lock.sql` limits every MASAAR table to the one owner account. It replaces the "Public access policy" that let any visitor read and change the data.
+- Removed the published `public/supabase/*.sql` files and `20261022_rollback_rls.sql`, because running them would reopen the database.
+- Corrected the journal's "100% locally encrypted" label. Entries are stored in the cloud and restricted to the owner's account.
+
+### Fixed
+- Sync uploads only rows changed on this device (`changeTracker.ts`), never before a successful read, and the newer copy wins. Previously an old device overwrote newer data.
+- Every local deletion now reaches other devices.
+- Cloud columns that never existed (goal parents, plan ids, book categories, lecture progress) are added, and stripped values are restored once from the plan files.
+- Starter data is created only for an empty account, not on every new device.
+
+### Removed
+- Oct-Dec 2026 plan: 64 tasks deleted and 32 goals archived, once per device (`cleanup2026.ts`).
+
 ## [2.0.0] - 2026-10-22
 ### Added
 - **Connected Goals Center (YVCF Slice 3.1)**:

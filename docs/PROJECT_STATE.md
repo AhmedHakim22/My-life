@@ -1,10 +1,14 @@
 # Project State — Personal Life Coach OS (MASAAR V2)
-**Last Updated:** 2026-10-24T04:30:00+03:00  
+**Last Updated:** 2026-12-24  
 **Current Stage:** MASAAR V2 — Strategic Goals + 181 Books Library Architecture Complete  
 **Working Mode:** LOCAL-FIRST PRODUCTION READY (PWA Offline First, Dexie v6 Schema, Supabase RLS Hardened, Vercel SPA Deploy Ready)  
 **Build Status:** Clean Production Build (`dist/` generated, 0 TypeScript errors, 0 Vite errors)  
 **Security Status:** 0 Vulnerabilities (`npm audit` clean, 0 CVEs, Permissive MIT/Apache licenses, Hardened RLS with User Isolation)  
 **Test Status:** 100% Tests Passing (103/103 tests passing across 22 test suites via Vitest)
+
+> **Phase 1 (2026-12-24):** sign-in, owner-only lock, sync rewrite and the 2026 cleanup are implemented and tested locally. Deployment and running `supabase/migrations/20261224_owner_only_lock.sql` are pending. The security and test status above describes the October release.
+
+> **Challenge arena (2026-12-24):** implemented and tested locally. Rollout order: owner account, `20261224_owner_only_lock.sql`, deploy, `20261225_challenge_arena.sql`, then share the entry link.
 
 ## Core MASAAR V2 Highlights:
 1. **Ahmed 181 Classified Books Library Integration (`LifeOS_Library_Codex_Ready.md`):**

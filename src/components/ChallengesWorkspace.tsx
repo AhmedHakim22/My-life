@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { lazy, Suspense, useState } from 'react';
 import { 
   Trophy, 
   Flame, 
@@ -24,7 +24,48 @@ import { fireConfettiSuccess } from '../lib/confetti';
 import { CHALLENGE_90_DAYS_PRESET, CHALLENGE_30_DAYS_PRESET, CHALLENGE_21_DAYS_PRESET } from '../engines/challengesPresets';
 import type { Challenge, ChallengeCategory, ChallengeTaskTemplate } from '../types';
 
+const ArenaPanel = lazy(() => import('../arena/ArenaPanel').then(m => ({ default: m.ArenaPanel })));
+
 export const ChallengesWorkspace: React.FC = () => {
+  const [scope, setScope] = useState<'ARENA' | 'MINE'>('ARENA');
+  const scopes = [
+    { id: 'ARENA', label: 'ساحة التحديات' },
+    { id: 'MINE', label: 'تحديات لوحدي' }
+  ] as const;
+
+  return (
+    <div className="space-y-4">
+      <div className="max-w-4xl mx-auto px-2 sm:px-4">
+        <div className="apple-segmented-container grid grid-cols-2 gap-1">
+          {scopes.map(({ id, label }) => (
+            <button
+              key={id}
+              type="button"
+              aria-pressed={scope === id}
+              onClick={() => setScope(id)}
+              className={`min-h-[44px] rounded-2xl text-sm font-bold cursor-pointer ${
+                scope === id ? 'apple-pill-active' : 'text-slate-400 hover:text-slate-200'
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      </div>
+      {scope === 'MINE' ? (
+        <PersonalChallenges />
+      ) : (
+        <div className="max-w-xl mx-auto px-2 sm:px-4 pb-28">
+          <Suspense fallback={<p role="status" className="py-16 text-center text-sm text-slate-400">جاري التحميل...</p>}>
+            <ArenaPanel />
+          </Suspense>
+        </div>
+      )}
+    </div>
+  );
+};
+
+const PersonalChallenges: React.FC = () => {
   const { 
     challenges, 
     challengeLogs, 
@@ -200,7 +241,7 @@ export const ChallengesWorkspace: React.FC = () => {
                 </div>
               ))}
             </div>
-            <span className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full ${
+            <span className={`text-xs font-bold px-2.5 py-0.5 rounded-full ${
               isAtMaxActive 
                 ? 'bg-amber-950/70 text-amber-300 border border-amber-500/40' 
                 : 'bg-emerald-950/70 text-emerald-300 border border-emerald-500/40'
@@ -210,7 +251,7 @@ export const ChallengesWorkspace: React.FC = () => {
           </div>
 
           {isAtMaxActive && (
-            <span className="text-amber-400 text-[11px] font-semibold flex items-center gap-1">
+            <span className="text-amber-400 text-xs font-semibold flex items-center gap-1">
               <AlertCircle className="w-3.5 h-3.5" />
               وصلت للحد الأقصى (3 تحديات نشطة) للحفاظ على التركيز.
             </span>
@@ -268,7 +309,7 @@ export const ChallengesWorkspace: React.FC = () => {
               <div className="flex items-center gap-2">
                 <span className="text-xl">🔥</span>
                 <h3 className="text-base font-bold text-white">روتين التسعين يوم × تسعين دقيقة</h3>
-                <span className="text-[11px] bg-amber-500/20 text-amber-300 font-bold px-2 py-0.5 rounded-full border border-amber-500/30">
+                <span className="text-xs bg-amber-500/20 text-amber-300 font-bold px-2 py-0.5 rounded-full border border-amber-500/30">
                   +1000 XP
                 </span>
               </div>
@@ -335,10 +376,10 @@ export const ChallengesWorkspace: React.FC = () => {
                       <div>
                         <div className="flex items-center gap-2 flex-wrap">
                           <h3 className="text-base sm:text-lg font-black text-white">{challenge.title}</h3>
-                          <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-950/60 text-amber-300 border border-amber-500/30">
+                          <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-amber-950/60 text-amber-300 border border-amber-500/30">
                             اليوم {challenge.currentDay || 1} من {challenge.durationDays}
                           </span>
-                          <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-950/60 text-emerald-300 border border-emerald-500/30">
+                          <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-emerald-950/60 text-emerald-300 border border-emerald-500/30">
                             +{challenge.xpReward} XP
                           </span>
                         </div>
@@ -360,7 +401,7 @@ export const ChallengesWorkspace: React.FC = () => {
                         title="عرض المخطط الشهري"
                       >
                         <Calendar className="w-3.5 h-3.5 text-amber-400" />
-                        <span className="text-[11px] hidden sm:inline">المخطط</span>
+                        <span className="text-xs hidden sm:inline">المخطط</span>
                       </button>
 
                       <button
@@ -370,7 +411,7 @@ export const ChallengesWorkspace: React.FC = () => {
                         title="إيقاف مؤقت"
                       >
                         <Pause className="w-3.5 h-3.5 text-slate-400" />
-                        <span className="text-[11px] hidden sm:inline">إيقاف</span>
+                        <span className="text-xs hidden sm:inline">إيقاف</span>
                       </button>
 
                       <button
@@ -380,7 +421,7 @@ export const ChallengesWorkspace: React.FC = () => {
                         title="إتمام التحدي الآن"
                       >
                         <Check className="w-3.5 h-3.5" />
-                        <span className="text-[11px] hidden sm:inline">إتمام</span>
+                        <span className="text-xs hidden sm:inline">إتمام</span>
                       </button>
 
                       <button
@@ -419,7 +460,7 @@ export const ChallengesWorkspace: React.FC = () => {
                         <Clock className="w-3.5 h-3.5 text-amber-400" />
                         <span>مهام اليوم ({completedTasksCount}/{totalTasksCount})</span>
                       </span>
-                      <span className="text-[11px] font-mono text-slate-400">
+                      <span className="text-xs font-mono text-slate-400">
                         {completedMinutes}/{totalMinutes} دقيقة
                       </span>
                     </div>
@@ -455,7 +496,7 @@ export const ChallengesWorkspace: React.FC = () => {
                               </div>
                             </div>
 
-                            <span className="text-[10px] font-mono font-semibold px-2 py-0.5 rounded-lg bg-slate-900 text-slate-400 border border-slate-800 whitespace-nowrap">
+                            <span className="text-xs font-mono font-semibold px-2 py-0.5 rounded-lg bg-slate-900 text-slate-400 border border-slate-800 whitespace-nowrap">
                               {task.durationMinutes} د
                             </span>
                           </div>
@@ -526,7 +567,7 @@ export const ChallengesWorkspace: React.FC = () => {
                     <span className="w-2 h-2 rounded-full bg-amber-400" />
                     <span>{section.label}</span>
                   </h4>
-                  <span className="text-[11px] font-mono text-slate-400">
+                  <span className="text-xs font-mono text-slate-400">
                     {Math.min(30, Math.max(0, completedCount - section.startDay + 1))} / 30 مكتمل
                   </span>
                 </div>
@@ -554,9 +595,9 @@ export const ChallengesWorkspace: React.FC = () => {
                         {isDone ? (
                           <Check className="w-3.5 h-3.5 text-emerald-400" />
                         ) : isCurrent ? (
-                          <span className="text-[9px] font-bold text-amber-400">اليوم</span>
+                          <span className="text-xs font-bold text-amber-400">اليوم</span>
                         ) : (
-                          <span className="text-[10px] text-slate-600">○</span>
+                          <span className="text-xs text-slate-600">○</span>
                         )}
                       </div>
                     );
@@ -590,7 +631,7 @@ export const ChallengesWorkspace: React.FC = () => {
                     <div>
                       <div className="flex items-center justify-between gap-2">
                         <h4 className="text-sm font-bold text-white">{challenge.title}</h4>
-                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-950/60 text-sky-300 border border-sky-500/30">
+                        <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-sky-950/60 text-sky-300 border border-sky-500/30">
                           {challenge.durationDays} يوم
                         </span>
                       </div>
@@ -760,7 +801,7 @@ export const ChallengesWorkspace: React.FC = () => {
               <div className="space-y-2 pt-2 border-t border-slate-800">
                 <div className="flex items-center justify-between">
                   <label className="text-slate-300 font-bold">المهام اليومية المطلوبة ({newTasks.length})</label>
-                  <span className="text-[11px] font-mono text-amber-400">
+                  <span className="text-xs font-mono text-amber-400">
                     الإجمالي: {newTasks.reduce((s, t) => s + (t.durationMinutes || 0), 0)} دقيقة/يوم
                   </span>
                 </div>
@@ -771,7 +812,7 @@ export const ChallengesWorkspace: React.FC = () => {
                     <div key={t.id} className="flex items-center justify-between gap-2 p-2 rounded-xl bg-slate-950 border border-slate-800">
                       <span className="font-semibold text-white">{t.icon} {t.title}</span>
                       <div className="flex items-center gap-2">
-                        <span className="text-[10px] font-mono text-slate-400">{t.durationMinutes} د</span>
+                        <span className="text-xs font-mono text-slate-400">{t.durationMinutes} د</span>
                         <button
                           type="button"
                           onClick={() => handleRemoveTaskFromForm(t.id)}

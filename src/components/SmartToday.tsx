@@ -129,7 +129,7 @@ export const SmartToday: React.FC = () => {
       }
     }
 
-    return list.slice(0, 3);
+    return list.filter(t => t.id !== activeBestNextAction?.task.id).slice(0, 3);
   }, [activeBestNextAction, pendingTasks, dismissedSynthIds]);
 
   // Format today date in Arabic
@@ -181,7 +181,25 @@ export const SmartToday: React.FC = () => {
     .filter(m => m.date === todayStr)
     .reduce((sum, m) => sum + m.durationMinutes, 0);
 
-  const activeGoalsCount = goals.filter(g => !g.isArchived && g.status !== 'ACHIEVED').length;
+  const hour = Math.floor(currentMinutes / 60);
+  const greeting = hour >= 4 && hour < 12 ? 'صباح الخير' : 'مساء الخير';
+  const formatWait = (minutes: number) =>
+    minutes < 60 ? `${minutes} دقيقة` : `${Math.floor(minutes / 60)} س${minutes % 60 ? ` و${minutes % 60} د` : ''}`;
+  const doneHabits = habits.filter(h =>
+    h.lastCompletedDate === todayStr || habitLogs.some(l => l.habitId === h.id && l.date === todayStr && l.status === 'COMPLETED')
+  ).length;
+  const dayProgress = [
+    { label: 'القرآن', done: todayQuranPages, target: 3, unit: ' ص', color: 'bg-emerald-400', onOpen: () => setActiveTab('FAITH') },
+    { label: 'الحركة', done: todayMovementMinutes, target: 20, unit: ' د', color: 'bg-rose-400', onOpen: () => setActiveTab('FITNESS') },
+    {
+      label: 'العادات',
+      done: doneHabits,
+      target: habits.length,
+      unit: '',
+      color: 'bg-amber-400',
+      onOpen: () => document.getElementById('today-habits')?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    }
+  ];
 
   // Weekly capacity overload (saved committed plan if exists, else dynamic calculation)
   const currentSat = getCairoSaturdayWeekStart();
@@ -245,317 +263,190 @@ export const SmartToday: React.FC = () => {
 
   return (
     <div className="space-y-4 pb-24 pt-3 relative">
-      {/* 1. Apple iOS Large Title Header */}
-      <header className="flex items-center justify-between pt-1 pb-1">
-        <div className="space-y-1">
-          <div className="flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-sky-400 shadow-[0_0_8px_#38bdf8]" />
-            <span className="text-[11px] font-bold text-sky-400 tracking-wider">
-              مَسار • المرشد اليومي
-            </span>
-          </div>
-          <h1 className="text-2xl sm:text-3xl font-black text-white tracking-tight">
-            صباح النور <span className="text-sky-300">يا أحمد 👋</span>
-          </h1>
-          <p className="text-xs text-[#8e8e93] font-medium">
-            {todayFormatted} • جاهز لإنجاز أهدافك؟
-          </p>
+      <header className="flex items-center justify-between gap-3 pt-1">
+        <div className="min-w-0">
+          <h1 className="text-2xl sm:text-3xl font-black text-white">{greeting} يا أحمد</h1>
+          <p className="text-sm text-slate-400">{todayFormatted}</p>
         </div>
-
-        {/* Scientific Rank Badge with Apple Health styling */}
         <button
           type="button"
           onClick={() => setActiveTab('JOURNAL')}
-          className="min-h-[44px] px-3.5 py-1.5 rounded-2xl apple-card flex items-center gap-2.5 pressable cursor-pointer border border-white/[0.08] hover:border-white/[0.18]"
+          aria-label={`رتبتك ${rankProgress.currentRank.titleArabic}، ${rankProgress.totalXP} نقطة`}
+          className="min-h-[44px] shrink-0 flex items-center gap-2 text-sm font-bold text-slate-300 pressable cursor-pointer"
         >
-          <div className="w-8 h-8 rounded-xl bg-purple-500/15 border border-purple-400/20 flex items-center justify-center text-purple-300">
-            <GraduationCap className="w-4 h-4" />
-          </div>
-          <div className="text-right">
-            <div className="text-xs font-bold text-white">
-              {rankProgress.currentRank.titleArabic}
-            </div>
-            <div className="text-[10px] text-[#8e8e93] font-mono font-bold">
-              {rankProgress.totalXP} XP
-            </div>
-          </div>
+          <GraduationCap className="w-5 h-5 text-purple-300" />
+          <span>{rankProgress.totalXP} نقطة</span>
         </button>
       </header>
 
-      {/* Overload Alert Quick Banner */}
+      {/* What is coming next: prayer and class */}
+      <section className="apple-card rounded-[22px] grid grid-cols-2 divide-x divide-x-reverse divide-white/[0.08]" aria-label="الجاي">
+        <button type="button" onClick={() => setActiveTab('FAITH')} className="min-h-[64px] px-4 py-2.5 text-right cursor-pointer">
+          <span className="block text-sm font-bold text-white">{prayers.nextPrayer.nameArabic} {prayers.nextPrayer.timeFormatted}</span>
+          <span className="block text-sm text-emerald-300">باقي {formatWait(prayers.freeWindowMinutes)}</span>
+        </button>
+        <button type="button" onClick={() => setActiveTab('UNIVERSITY')} className="min-h-[64px] px-4 py-2.5 text-right min-w-0 cursor-pointer">
+          <span className="block text-sm font-bold text-white truncate">{nextClass ? nextClass.subjectName : 'الجامعة'}</span>
+          <span className="block text-sm text-purple-300">
+            {nextClass ? `الساعة ${nextClass.startTime}` : todaySlots.length > 0 ? 'محاضراتك خلصت' : 'مفيش محاضرات'}
+          </span>
+        </button>
+      </section>
+
+      {/* The single next step */}
+      {activeBestNextAction ? (
+        <section className="rounded-[28px] p-5 space-y-4 bg-[#6cc3ff] text-[#06203a]" aria-label="خطوتك الجاية">
+          <div className="space-y-1">
+            <p className="text-sm font-bold">ابدأ بدي، {activeBestNextAction.task.estimatedMinutes} دقيقة</p>
+            <h2 className="text-xl sm:text-2xl font-black leading-snug break-words">{activeBestNextAction.task.title}</h2>
+          </div>
+          <div className="flex gap-2">
+            <button
+              type="button"
+              onClick={() => handleCompleteTask(activeBestNextAction.task.id)}
+              className="flex-1 min-h-[52px] rounded-2xl bg-[#06203a] text-white text-base font-bold flex items-center justify-center gap-2 pressable cursor-pointer"
+            >
+              <Check className="w-5 h-5 stroke-[3]" />
+              <span>خلصتها</span>
+            </button>
+            <button
+              type="button"
+              onClick={async () => {
+                if (activeBestNextAction.task.id.startsWith('synth-')) {
+                  setDismissedSynthIds(prev => [...prev, activeBestNextAction.task.id]);
+                  showToast('اتأجلت لبعدين النهارده');
+                } else if (activeBestNextAction.task.postponementCount >= 2) {
+                  setInterventionTask(activeBestNextAction.task);
+                } else {
+                  await postponeTask(activeBestNextAction.task.id);
+                }
+              }}
+              className="min-h-[52px] px-5 rounded-2xl border-2 border-[#06203a]/40 text-base font-bold pressable cursor-pointer"
+            >
+              مش دلوقتي
+            </button>
+          </div>
+          <details className="text-sm">
+            <summary className="min-h-[44px] flex items-center font-bold underline underline-offset-4 cursor-pointer">ليه دي بالذات؟</summary>
+            <p className="leading-relaxed">{activeBestNextAction.rationaleArabic}</p>
+            {!activeBestNextAction.task.id.startsWith('synth-') && (
+              <button
+                type="button"
+                onClick={() => void deleteTask(activeBestNextAction.task.id)}
+                className="min-h-[44px] mt-1 flex items-center gap-1.5 font-bold cursor-pointer"
+              >
+                <Trash2 className="w-4 h-4" />
+                <span>امسح المهمة</span>
+              </button>
+            )}
+          </details>
+        </section>
+      ) : (
+        <section className="apple-card rounded-[28px] p-6 text-center space-y-1">
+          <h2 className="text-lg font-bold text-white">مفيش حاجة مستنياك دلوقتي</h2>
+          <p className="text-sm text-slate-400">زوّد مهمة من زرار الإضافة، أو كمّل عاداتك تحت.</p>
+        </section>
+      )}
+
+      {/* Today's progress. Tapping a bar opens the place where it is logged. */}
+      <section className="grid grid-cols-3 gap-2" aria-label="تقدم النهارده">
+        {dayProgress.map(item => (
+          <button
+            key={item.label}
+            type="button"
+            onClick={item.onOpen}
+            className="apple-card rounded-[20px] p-3 text-right space-y-2 pressable cursor-pointer"
+          >
+            <span className="block text-sm text-slate-300">{item.label}</span>
+            <span className="block text-lg font-black text-white tabular-nums">
+              {item.done}<span className="text-sm font-medium text-slate-400"> من {item.target}{item.unit}</span>
+            </span>
+            <span className="block h-2 rounded-full bg-white/10 overflow-hidden">
+              <span className={`block h-full rounded-full ${item.color}`} style={{ width: `${Math.min(100, (item.done / Math.max(1, item.target)) * 100)}%` }} />
+            </span>
+          </button>
+        ))}
+      </section>
+
+      <button
+        type="button"
+        onClick={() => setActiveTab('CHALLENGES')}
+        className="w-full min-h-[56px] px-4 rounded-[20px] bg-[#ffc94d] text-[#111a30] flex items-center gap-3 text-base font-bold pressable cursor-pointer"
+      >
+        <Trophy className="w-5 h-5" />
+        <span className="flex-1 text-right">ساحة التحديات</span>
+        <ChevronDown className="w-5 h-5 rotate-90" />
+      </button>
+
       {weeklyPlan.isOverloaded && (
         <button
           type="button"
           onClick={() => setActiveTab('SCHEDULE')}
-          className="w-full bg-rose-500/10 border border-rose-500/25 p-2.5 rounded-2xl text-xs text-rose-200 flex items-center justify-between gap-2 pressable cursor-pointer shadow-sm hover:border-rose-400/40 min-h-[44px]"
+          className="w-full min-h-[48px] px-4 py-2.5 rounded-[20px] bg-rose-500/15 text-rose-100 flex items-center gap-2.5 text-sm font-bold text-right pressable cursor-pointer"
         >
-          <div className="flex items-center gap-2 text-right">
-            <AlertTriangle className="w-4 h-4 text-rose-400 shrink-0" />
-            <span className="font-bold">
-              تنبيه الحمل الزائد: المهام تتجاوز السعة بـ {Math.round((weeklyPlan.unscheduledMinutes / 60) * 10) / 10} ساعة
-            </span>
-          </div>
-          <span className="text-[10px] text-rose-300 font-bold bg-rose-950/80 px-2 py-1 rounded-full shrink-0 flex items-center gap-1 border border-rose-500/20">
-            <span>المخطط</span>
-            <ChevronRight className="w-3 h-3" />
-          </span>
+          <AlertTriangle className="w-5 h-5 text-rose-300 shrink-0" />
+          <span>أسبوعك زايد {Math.round((weeklyPlan.unscheduledMinutes / 60) * 10) / 10} ساعة. خفّفه من المخطط.</span>
         </button>
       )}
 
-      {/* 2. Contextual Awareness: Next Prayer & Next University Commitment */}
-      <section className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-        {/* Next Prayer Card */}
-        <button
-          type="button"
-          onClick={() => setActiveTab('FAITH')}
-          className="apple-card rounded-[22px] p-3.5 flex items-center justify-between shadow-md relative overflow-hidden text-right pressable cursor-pointer border border-white/[0.08] hover:border-white/[0.18] min-h-[64px]"
-        >
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-emerald-500/15 text-emerald-300 border border-emerald-400/20 flex items-center justify-center shrink-0">
-              <Sun className="w-5 h-5" />
-            </div>
-            <div>
-              <div className="text-xs font-bold text-white flex items-center gap-1.5">
-                <span>صلاة {prayers.nextPrayer.nameArabic} القادمة</span>
-                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
-              </div>
-              <div className="text-[11px] text-[#8e8e93] font-mono mt-0.5">
-                الساعة <strong className="text-emerald-300">{prayers.nextPrayer.timeFormatted}</strong> (متبقي {prayers.freeWindowMinutes} د)
-              </div>
-            </div>
-          </div>
-          <span className="text-[10px] font-bold text-emerald-300 bg-emerald-500/10 px-2.5 py-1 rounded-full border border-emerald-500/20">
-            القاهرة 📍
-          </span>
-        </button>
-
-        {/* Next Academic Commitment Card */}
-        <button
-          type="button"
-          onClick={() => setActiveTab('UNIVERSITY')}
-          className="apple-card rounded-[22px] p-3.5 flex items-center justify-between shadow-md relative overflow-hidden text-right pressable cursor-pointer border border-white/[0.08] hover:border-white/[0.18] min-h-[64px]"
-        >
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-purple-500/15 text-purple-300 border border-purple-400/20 flex items-center justify-center shrink-0">
-              <School className="w-5 h-5" />
-            </div>
-            <div className="min-w-0">
-              <div className="text-xs font-bold text-white flex items-center gap-1">
-                <span>الجامعة • {todayArabicDay}</span>
-              </div>
-              <div className="text-[11px] text-[#8e8e93] mt-0.5 font-medium leading-snug">
-                {nextClass ? (
-                  <>
-                    <strong className="text-purple-300">{nextClass.subjectName}</strong> ({nextClass.startTime})
-                  </>
-                ) : todaySlots.length > 0 ? (
-                  'انتهت محاضرات اليوم بحمد الله 🎓'
-                ) : (
-                  'لا توجد محاضرات مجدولة اليوم 🌴'
-                )}
-              </div>
-            </div>
-          </div>
-          <span className="text-[10px] font-bold text-purple-300 bg-purple-500/10 px-2.5 py-1 rounded-full border border-purple-500/20 shrink-0">
-            {todaySlots.length} حصص
-          </span>
-        </button>
-      </section>
-
-      {/* 3. Apple Health Squircle Activity Widgets (Faith, Fitness, Goals, Challenges, Schedule) */}
-      <section className="grid grid-cols-3 sm:grid-cols-5 gap-2">
-        {/* Quran Widget */}
-        <button
-          type="button"
-          onClick={() => setActiveTab('FAITH')}
-          className="apple-widget p-3 flex flex-col justify-between text-right pressable cursor-pointer min-h-[84px]"
-        >
-          <div className="flex items-center justify-between">
-            <span className="w-7 h-7 rounded-xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center">
-              <Moon className="w-3.5 h-3.5" />
+      {/* 7. Today's Habits & Streaks (Apple Health Activity Cards) */}
+      <section id="today-habits" className="space-y-2.5 pt-1">
+        <div className="flex items-center justify-between px-1">
+          <div className="flex items-center gap-2">
+            <span className="w-5 h-5 rounded-lg bg-amber-500/15 text-amber-400 flex items-center justify-center">
+              <Flame className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
             </span>
-            <span className="text-[10px] text-emerald-400 font-bold bg-emerald-500/10 px-1.5 py-0.5 rounded-md">ورد</span>
-          </div>
-          <div>
-            <div className="text-base font-black font-mono text-white mt-1.5">
-              {todayQuranPages}/3 ص
-            </div>
-            <div className="text-[10px] text-[#8e8e93] font-medium mt-0.5">القرآن الكريم</div>
-          </div>
-        </button>
-
-        {/* Fitness Widget */}
-        <button
-          type="button"
-          onClick={() => setActiveTab('FITNESS')}
-          className="apple-widget p-3 flex flex-col justify-between text-right pressable cursor-pointer min-h-[84px]"
-        >
-          <div className="flex items-center justify-between">
-            <span className="w-7 h-7 rounded-xl bg-rose-500/15 text-rose-400 flex items-center justify-center">
-              <Dumbbell className="w-3.5 h-3.5" />
-            </span>
-            <span className="text-[10px] text-rose-400 font-bold bg-rose-500/10 px-1.5 py-0.5 rounded-md">20د</span>
-          </div>
-          <div>
-            <div className="text-base font-black font-mono text-white mt-1.5">
-              {todayMovementMinutes}/20 د
-            </div>
-            <div className="text-[10px] text-[#8e8e93] font-medium mt-0.5">الحركة والرياضة</div>
-          </div>
-        </button>
-
-        {/* Goals Widget */}
-        <button
-          type="button"
-          onClick={() => setActiveTab('GOALS')}
-          className="apple-widget p-3 flex flex-col justify-between text-right pressable cursor-pointer min-h-[84px]"
-        >
-          <div className="flex items-center justify-between">
-            <span className="w-7 h-7 rounded-xl bg-sky-500/15 text-sky-300 flex items-center justify-center">
-              <Target className="w-3.5 h-3.5" />
-            </span>
-            <span className="text-[10px] text-sky-300 font-bold bg-sky-500/10 px-1.5 py-0.5 rounded-md">أهداف</span>
-          </div>
-          <div>
-            <div className="text-base font-black font-mono text-white mt-1.5">
-              {activeGoalsCount} نشطة
-            </div>
-            <div className="text-[10px] text-[#8e8e93] font-medium mt-0.5">مسار الأهداف</div>
-          </div>
-        </button>
-
-        {/* Challenges Widget */}
-        <button
-          type="button"
-          onClick={() => setActiveTab('CHALLENGES')}
-          className="apple-widget p-3 flex flex-col justify-between text-right pressable cursor-pointer min-h-[84px]"
-        >
-          <div className="flex items-center justify-between">
-            <span className="w-7 h-7 rounded-xl bg-amber-500/15 text-amber-400 flex items-center justify-center">
-              <Trophy className="w-3.5 h-3.5" />
-            </span>
-            <span className="text-[10px] text-amber-400 font-bold bg-amber-500/10 px-1.5 py-0.5 rounded-md">الـ 90</span>
-          </div>
-          <div>
-            <div className="text-base font-black font-mono text-white mt-1.5">
-              {activeChallenges.length} نشطة
-            </div>
-            <div className="text-[10px] text-[#8e8e93] font-medium mt-0.5">التحديات</div>
-          </div>
-        </button>
-
-        {/* Schedule Widget */}
-        <button
-          type="button"
-          onClick={() => setActiveTab('SCHEDULE')}
-          className="apple-widget p-3 flex flex-col justify-between text-right pressable cursor-pointer min-h-[84px]"
-        >
-          <div className="flex items-center justify-between">
-            <span className="w-7 h-7 rounded-xl bg-blue-500/15 text-blue-400 flex items-center justify-center">
-              <Calendar className="w-3.5 h-3.5" />
-            </span>
-            <span className="text-[10px] text-blue-400 font-bold bg-blue-500/10 px-1.5 py-0.5 rounded-md">جدول</span>
-          </div>
-          <div>
-            <div className="text-base font-black font-mono text-white mt-1.5">
-              {weeklyPlan.isOverloaded ? 'حمل زائد' : 'متزن ✓'}
-            </div>
-            <div className="text-[10px] text-[#8e8e93] font-medium mt-0.5">المخطط الأسبوعي</div>
-          </div>
-        </button>
-      </section>
-
-      {/* 3. Hero Card: Best Next Action (Apple Intelligence Hero Card) */}
-      {activeBestNextAction ? (
-        <section className="apple-card-glow rounded-[26px] p-5 shadow-2xl relative overflow-hidden border border-sky-400/25">
-          {/* Top highlight pill */}
-          <div className="flex items-center justify-between mb-3.5 relative z-10">
-            <span className="inline-flex items-center gap-1.5 bg-sky-500/10 text-sky-300 border border-sky-400/25 text-[11px] font-bold px-3 py-1 rounded-full">
-              <Sparkles className="w-3.5 h-3.5 text-sky-400 fill-sky-400" />
-              <span>التوصية الذكية الأنسب لك الآن</span>
-            </span>
-
-            <span className="text-[10px] font-mono text-[#8e8e93] bg-white/[0.04] px-2.5 py-0.5 rounded-full border border-white/[0.08] font-bold">
-              {activeBestNextAction.task.estimatedMinutes} دقيقة
-            </span>
-          </div>
-
-          <div className="space-y-3.5 relative z-10">
-            <h2 className="text-base sm:text-lg font-black text-white leading-snug">
-              {activeBestNextAction.task.title}
+            <h2 className="text-base font-bold text-white">
+              عاداتك النهارده
             </h2>
-
-            {/* Explainable Reasoning Inset Card */}
-            <div className="bg-black/35 p-3.5 rounded-2xl border border-white/[0.06] space-y-1.5">
-              <div className="flex items-center gap-1.5 text-[11px] font-bold text-sky-400">
-                <Target className="w-3.5 h-3.5 text-sky-400" />
-                <span>لماذا اختار مَسار هذه الخطوة بالذات؟</span>
-              </div>
-              <p className="text-xs text-slate-300 leading-relaxed pr-5 font-normal">
-                {activeBestNextAction.rationaleArabic}
-              </p>
-            </div>
-
-            {/* Micro-interaction Action Buttons */}
-            <div className="flex items-center gap-2 pt-1">
-              <button
-                type="button"
-                onClick={() => handleCompleteTask(activeBestNextAction.task.id)}
-                className="apple-btn-primary flex-1 min-h-[48px] text-xs py-3 px-4 rounded-2xl flex items-center justify-center gap-2 pressable cursor-pointer shadow-md"
-              >
-                <CheckCircle2 className="w-4 h-4 stroke-[3]" />
-                <span>أنجزتها الآن (+25 XP)</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={async () => {
-                  if (activeBestNextAction.task.id.startsWith('synth-')) {
-                    setDismissedSynthIds(prev => [...prev, activeBestNextAction.task.id]);
-                    showToast('تم تأجيل هذا المقترح الأكاديمي مؤقتاً لليوم ⏳');
-                  } else if (activeBestNextAction.task.postponementCount >= 2) {
-                    setInterventionTask(activeBestNextAction.task);
-                  } else {
-                    await postponeTask(activeBestNextAction.task.id);
-                  }
-                }}
-                className="min-h-[48px] bg-white/[0.06] hover:bg-white/[0.1] text-white font-bold text-xs py-3 px-4 rounded-2xl flex items-center justify-center gap-1.5 border border-white/[0.08] pressable cursor-pointer"
-                title="تأجيل المهمة لوقت لاحق"
-              >
-                <RotateCcw className="w-3.5 h-3.5 text-slate-400" />
-                <span>تأجيل</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={async () => {
-                  if (activeBestNextAction.task.id.startsWith('synth-')) {
-                    setDismissedSynthIds(prev => [...prev, activeBestNextAction.task.id]);
-                    showToast('تم استبعاد هذا المقترح لليوم ✕');
-                  } else {
-                    await deleteTask(activeBestNextAction.task.id);
-                  }
-                }}
-                className="min-h-[48px] bg-white/[0.06] hover:bg-rose-500/20 hover:text-rose-300 text-slate-400 font-bold text-xs py-3 px-3.5 rounded-2xl flex items-center justify-center border border-white/[0.08] pressable cursor-pointer transition-colors"
-                title="حذف المهمة نهائياً"
-                aria-label="حذف المهمة"
-              >
-                <Trash2 className="w-3.5 h-3.5" />
-              </button>
-            </div>
           </div>
-        </section>
-      ) : (
-        <section className="apple-card rounded-[26px] p-6 text-center space-y-2.5 border border-emerald-500/25">
-          <div className="w-12 h-12 rounded-2xl bg-emerald-500/15 text-emerald-400 border border-emerald-400/20 mx-auto flex items-center justify-center">
-            <CheckCircle2 className="w-6 h-6 stroke-[2.5]" />
-          </div>
-          <h3 className="text-base font-bold text-white">يومك منظم ورايق ومفيش مهام متأخرة! ✨</h3>
-          <p className="text-xs text-[#8e8e93] max-w-xs mx-auto">
-            تقدر تقرأ صفحتين في كتاب النانو، أو تسجل فكرة جديدة للعمل، أو تضيف مهمة من علامة (+) بالأسفل.
-          </p>
-        </section>
-      )}
+        </div>
+
+        <div className="grid grid-cols-2 gap-2.5">
+          {habits.map(habit => {
+            const todayStr = getCairoDateString();
+            const isCompleted = habitLogs.some(l => l.habitId === habit.id && l.date === todayStr && l.status === 'COMPLETED')
+              || habit.lastCompletedDate === todayStr;
+
+            return (
+              <button
+                type="button"
+                key={habit.id}
+                onClick={() => handleToggleHabit(habit.id)}
+                title={isCompleted ? 'اضغط لإلغاء الإنجاز والتراجع ↩️' : 'اضغط لتسجيل الإنجاز'}
+                className={`apple-widget p-3.5 rounded-[22px] border text-right transition-all flex flex-col justify-between min-h-[110px] pressable cursor-pointer relative group ${
+                  isCompleted
+                    ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-100 shadow-md'
+                    : 'bg-[#1a1b22]/70 border-white/[0.08] text-white hover:border-white/20'
+                }`}
+              >
+                <div className="flex items-start justify-between w-full gap-2">
+                  <span className="text-xs font-bold leading-snug line-clamp-2 text-white">{habit.title}</span>
+                  <div className={`w-6 h-6 rounded-full flex items-center justify-center shrink-0 transition-transform ${
+                    isCompleted ? 'bg-emerald-400 text-slate-950 scale-105' : 'border-[1.5px] border-white/25'
+                  }`}>
+                    {isCompleted && <CheckCircle2 className="w-4 h-4 stroke-[3]" />}
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-between w-full mt-2">
+                  <div className="flex items-center gap-1.5 text-xs font-bold text-amber-400 font-mono">
+                    <Flame className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
+                    <span>{habit.streakCount} أيام متواصلة</span>
+                  </div>
+
+                  {isCompleted && (
+                    <span className="text-xs text-amber-300 font-bold bg-amber-500/15 px-2 py-0.5 rounded-full border border-amber-500/25 flex items-center gap-0.5 shadow-sm">
+                      <RotateCcw className="w-2.5 h-2.5" />
+                      <span>إلغاء</span>
+                    </span>
+                  )}
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      </section>
 
       {/* Urgent Approaching Quizzes Banner (Today, Tomorrow, or <= 3 days) */}
       {imminentQuizzes.length > 0 && (
@@ -575,11 +466,11 @@ export const SmartToday: React.FC = () => {
                 <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
                   <div className="space-y-1.5 flex-1 min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <span className="text-[10px] bg-amber-500/25 text-amber-300 border border-amber-500/40 font-bold px-2.5 py-0.5 rounded-full flex items-center gap-1 animate-pulse">
+                      <span className="text-xs bg-amber-500/25 text-amber-300 border border-amber-500/40 font-bold px-2.5 py-0.5 rounded-full flex items-center gap-1 animate-pulse">
                         <AlertTriangle className="w-3 h-3 text-amber-400" />
                         {diff === 0 ? 'كويز اليوم! 🚨' : diff === 1 ? 'كويز غداً! ⚡' : `كويز بعد ${diff} أيام 📅`}
                       </span>
-                      <span className="text-[10px] text-slate-300 bg-white/[0.08] px-2 py-0.5 rounded-md font-mono">
+                      <span className="text-xs text-slate-300 bg-white/[0.08] px-2 py-0.5 rounded-md font-mono">
                         {quiz.subjectName}
                       </span>
                     </div>
@@ -589,17 +480,17 @@ export const SmartToday: React.FC = () => {
                     </h3>
 
                     {quiz.syllabusScope && (
-                      <p className="text-[11px] text-slate-300 font-medium">نطاق المنهج: {quiz.syllabusScope}</p>
+                      <p className="text-xs text-slate-300 font-medium">نطاق المنهج: {quiz.syllabusScope}</p>
                     )}
 
                     {/* Covered Lectures Badges */}
                     {attachedSessions.length > 0 && (
                       <div className="flex items-center gap-1.5 flex-wrap pt-0.5">
-                        <span className="text-[10px] text-slate-400 font-semibold">المحاضرات:</span>
+                        <span className="text-xs text-slate-400 font-semibold">المحاضرات:</span>
                         {attachedSessions.map(sess => (
                           <span
                             key={sess.id}
-                            className={`text-[9px] px-2 py-0.5 rounded-md border font-mono ${
+                            className={`text-xs px-2 py-0.5 rounded-md border font-mono ${
                               sess.studyDone 
                                 ? 'bg-emerald-950/60 border-emerald-700/40 text-emerald-300' 
                                 : 'bg-amber-950/60 border-amber-700/40 text-amber-300 font-bold'
@@ -632,7 +523,7 @@ export const SmartToday: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => setActiveTab('UNIVERSITY')}
-                      className="text-[10px] text-slate-400 hover:text-white underline px-1 py-0.5"
+                      className="text-xs text-slate-400 hover:text-white underline px-1 py-0.5"
                     >
                       عرض في الجامعة
                     </button>
@@ -657,11 +548,11 @@ export const SmartToday: React.FC = () => {
                 <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
                   <div className="space-y-1.5 flex-1 min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <span className="text-[10px] bg-teal-500/25 text-teal-300 border border-teal-500/40 font-bold px-2.5 py-0.5 rounded-full flex items-center gap-1">
+                      <span className="text-xs bg-teal-500/25 text-teal-300 border border-teal-500/40 font-bold px-2.5 py-0.5 rounded-full flex items-center gap-1">
                         <CheckSquare className="w-3 h-3 text-teal-400" />
                         {diff === 0 ? 'تسليم تكليف اليوم! 🚨' : diff === 1 ? 'تسليم تكليف غداً! ⚡' : `تسليم تكليف بعد ${diff} أيام 📅`}
                       </span>
-                      <span className="text-[10px] text-slate-300 bg-white/[0.08] px-2 py-0.5 rounded-md font-mono">
+                      <span className="text-xs text-slate-300 bg-white/[0.08] px-2 py-0.5 rounded-md font-mono">
                         {asgn.subjectName}
                       </span>
                     </div>
@@ -684,7 +575,7 @@ export const SmartToday: React.FC = () => {
                         fireConfettiSuccess();
                         showToast(`تمت إضافة التكليف إلى أولويات اليوم بنجاح 📝`);
                       }}
-                      className="text-[11px] font-bold bg-teal-500/20 hover:bg-teal-500/30 text-teal-200 border border-teal-500/40 px-3 py-1.5 rounded-xl flex items-center gap-1.5 cursor-pointer transition-colors active:scale-95"
+                      className="text-xs font-bold bg-teal-500/20 hover:bg-teal-500/30 text-teal-200 border border-teal-500/40 px-3 py-1.5 rounded-xl flex items-center gap-1.5 cursor-pointer transition-colors active:scale-95"
                     >
                       <Plus className="w-3.5 h-3.5" />
                       <span>+ مهمة اليوم</span>
@@ -695,7 +586,7 @@ export const SmartToday: React.FC = () => {
                         await toggleAssignmentCompleted(asgn.id);
                         fireConfettiSuccess();
                       }}
-                      className={`text-[11px] font-bold px-3 py-1.5 rounded-xl border flex items-center gap-1.5 cursor-pointer transition-colors active:scale-95 ${
+                      className={`text-xs font-bold px-3 py-1.5 rounded-xl border flex items-center gap-1.5 cursor-pointer transition-colors active:scale-95 ${
                         asgn.completed
                           ? 'bg-emerald-500 text-slate-950 border-emerald-400 font-black'
                           : 'bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/30'
@@ -729,7 +620,7 @@ export const SmartToday: React.FC = () => {
           </div>
           <button
             type="button"
-            className="text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30 px-2.5 py-1 rounded-xl shrink-0 cursor-pointer"
+            className="text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30 px-2.5 py-1 rounded-xl shrink-0 cursor-pointer"
           >
             حل المشكلة
           </button>
@@ -748,7 +639,7 @@ export const SmartToday: React.FC = () => {
             <div className="flex-1 min-w-0 space-y-1">
               <div className="flex items-center gap-2">
                 <span className="text-xs font-bold text-white">عادة صفحتين فقط</span>
-                <span className="text-[10px] bg-emerald-500/10 text-emerald-300 px-2 py-0.5 rounded-full font-mono font-bold border border-emerald-500/20">
+                <span className="text-xs bg-emerald-500/10 text-emerald-300 px-2 py-0.5 rounded-full font-mono font-bold border border-emerald-500/20">
                   +15 XP
                 </span>
               </div>
@@ -761,7 +652,7 @@ export const SmartToday: React.FC = () => {
                 />
               </div>
 
-              <p className="text-[11px] text-[#8e8e93] font-mono truncate">
+              <p className="text-xs text-[#8e8e93] font-mono truncate">
                 صفحة <strong className="text-emerald-300">{currentReadingBook.currentPage}</strong> من {currentReadingBook.totalPages}
               </p>
             </div>
@@ -794,7 +685,7 @@ export const SmartToday: React.FC = () => {
                 await uncompleteTask(justCompleted.id);
                 setLastCompletedTaskId(null);
               }}
-              className="bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/30 font-bold text-[11px] px-3 py-1.5 rounded-xl flex items-center gap-1 shrink-0 pressable cursor-pointer"
+              className="bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/30 font-bold text-xs px-3 py-1.5 rounded-xl flex items-center gap-1 shrink-0 pressable cursor-pointer"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               <span>تراجع (إلغاء الإنجاز) ↩️</span>
@@ -822,7 +713,7 @@ export const SmartToday: React.FC = () => {
                 await toggleHabitToday(h.id);
                 setLastCompletedHabitId(null);
               }}
-              className="bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/30 font-bold text-[11px] px-3 py-1.5 rounded-xl flex items-center gap-1 shrink-0 pressable cursor-pointer"
+              className="bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/30 font-bold text-xs px-3 py-1.5 rounded-xl flex items-center gap-1 shrink-0 pressable cursor-pointer"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               <span>تراجع (إلغاء الإنجاز) ↩️</span>
@@ -844,7 +735,7 @@ export const SmartToday: React.FC = () => {
               await undoReadTwoPagesAction(justReadBookId);
               setJustReadBookId(null);
             }}
-            className="bg-teal-500/20 hover:bg-teal-500/30 text-teal-300 border border-teal-500/30 font-bold text-[11px] px-3 py-1.5 rounded-xl flex items-center gap-1 shrink-0 pressable cursor-pointer"
+            className="bg-teal-500/20 hover:bg-teal-500/30 text-teal-300 border border-teal-500/30 font-bold text-xs px-3 py-1.5 rounded-xl flex items-center gap-1 shrink-0 pressable cursor-pointer"
           >
             <RotateCcw className="w-3.5 h-3.5" />
             <span>تراجع عن الصفحتين ↩️</span>
@@ -914,13 +805,10 @@ export const SmartToday: React.FC = () => {
                 <span className="w-5 h-5 rounded-lg bg-emerald-500/15 text-emerald-400 flex items-center justify-center">
                   <GraduationCap className="w-3.5 h-3.5" />
                 </span>
-                <h2 className="text-xs font-bold text-white uppercase tracking-wider">
-                  مقترحات المذاكرة والمراجعات الذكية
+                <h2 className="text-base font-bold text-white">
+                  محاضرات مستنياك
                 </h2>
               </div>
-              <span className="text-[10px] text-emerald-300 font-mono font-bold bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20">
-                بناءً على جدولك ومحاضراتك
-              </span>
             </div>
 
             {/* Upcoming Exams Cards */}
@@ -932,7 +820,7 @@ export const SmartToday: React.FC = () => {
                     className="p-3 rounded-2xl bg-gradient-to-r from-rose-950/40 to-slate-900 border border-rose-500/30 min-w-[240px] flex-1 shrink-0 space-y-1.5"
                   >
                     <div className="flex items-center justify-between">
-                      <span className="text-[10px] font-bold text-rose-300 bg-rose-500/20 px-2 py-0.5 rounded-full border border-rose-500/30">
+                      <span className="text-xs font-bold text-rose-300 bg-rose-500/20 px-2 py-0.5 rounded-full border border-rose-500/30">
                         🚨 امتحان يقترب
                       </span>
                       <span className="text-xs font-mono font-black text-rose-400">
@@ -941,7 +829,7 @@ export const SmartToday: React.FC = () => {
                     </div>
                     <h4 className="text-xs sm:text-sm font-black text-white break-words leading-tight">{ex.subject.name}</h4>
                     <div className="flex items-center justify-between pt-1">
-                      <span className="text-[10px] text-slate-400 font-mono">{ex.dateStr}</span>
+                      <span className="text-xs text-slate-400 font-mono">{ex.dateStr}</span>
                       <button
                         type="button"
                         onClick={async () => {
@@ -954,7 +842,7 @@ export const SmartToday: React.FC = () => {
                           fireConfettiSuccess();
                           showToast(`تمت إضافة مهمة الاستعداد لامتحان ${ex.subject.name} إلى أولويات اليوم 🎯`);
                         }}
-                        className="text-[10px] font-bold bg-rose-500/20 hover:bg-rose-500/30 text-rose-200 border border-rose-500/40 px-2.5 py-1 rounded-lg flex items-center gap-1 cursor-pointer"
+                        className="text-xs font-bold bg-rose-500/20 hover:bg-rose-500/30 text-rose-200 border border-rose-500/40 px-2.5 py-1 rounded-lg flex items-center gap-1 cursor-pointer"
                       >
                         <Plus className="w-3 h-3" />
                         <span>إضافة كمهمة</span>
@@ -975,10 +863,10 @@ export const SmartToday: React.FC = () => {
                   >
                     <div className="min-w-0 flex-1 space-y-1">
                       <div className="flex items-center gap-1.5 flex-wrap">
-                        <span className="text-[10px] font-bold text-sky-200 bg-sky-950/70 px-2 py-0.5 rounded-md border border-sky-600/30">
+                        <span className="text-xs font-bold text-sky-200 bg-sky-950/70 px-2 py-0.5 rounded-md border border-sky-600/30">
                           {subjectName}
                         </span>
-                        <span className={`text-[9px] font-bold px-2 py-0.5 rounded-full border ${badgeBg}`}>
+                        <span className={`text-xs font-bold px-2 py-0.5 rounded-full border ${badgeBg}`}>
                           {label}
                         </span>
                       </div>
@@ -1002,7 +890,7 @@ export const SmartToday: React.FC = () => {
                           fireConfettiSuccess();
                           showToast(`تمت إضافة "${actionText} ${session.title}" إلى مهامك اليوم بنجاح 📝`);
                         }}
-                        className="text-[11px] font-bold bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-400/30 px-3 py-1.5 rounded-xl flex items-center gap-1 cursor-pointer transition-colors active:scale-95"
+                        className="text-xs font-bold bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-400/30 px-3 py-1.5 rounded-xl flex items-center gap-1 cursor-pointer transition-colors active:scale-95"
                         title="إضافة هذه المحاضرة كأولوية في قائمة مهام اليوم"
                       >
                         <Plus className="w-3.5 h-3.5" />
@@ -1016,7 +904,7 @@ export const SmartToday: React.FC = () => {
                           await toggleLectureStep(session.id, step);
                           fireConfettiSuccess();
                         }}
-                        className="text-[11px] font-bold bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/30 px-3 py-1.5 rounded-xl flex items-center gap-1 cursor-pointer transition-colors active:scale-95"
+                        className="text-xs font-bold bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/30 px-3 py-1.5 rounded-xl flex items-center gap-1 cursor-pointer transition-colors active:scale-95"
                         title="تمت المذاكرة/المراجعة الآن"
                       >
                         <Check className="w-3.5 h-3.5" />
@@ -1038,20 +926,17 @@ export const SmartToday: React.FC = () => {
             <span className="w-5 h-5 rounded-lg bg-sky-500/15 text-sky-400 flex items-center justify-center">
               <Zap className="w-3.5 h-3.5 fill-sky-400 text-sky-400" />
             </span>
-            <h2 className="text-xs font-bold text-white uppercase tracking-wider">
-              أولويات اليوم ({pendingTasks.length})
+            <h2 className="text-base font-bold text-white">
+              وبعد كده
             </h2>
           </div>
-          <span className="text-[10px] text-sky-300 font-mono font-bold bg-sky-500/10 px-2 py-0.5 rounded-full border border-sky-400/20">
-            أول 3 مهام مقترحة
-          </span>
         </div>
 
         {/* Grouped Inset Card for Tasks */}
         <div className="apple-card rounded-[24px] p-0 overflow-hidden divide-y divide-white/[0.06] border border-white/[0.08] shadow-lg">
           {todayTasks.length === 0 ? (
             <div className="p-6 text-center text-xs text-[#8e8e93]">
-              لا توجد مهام معلقة لهذا اليوم، استمتع بوقتك أو أضف مهمة جديدة ✨
+              مفيش مهام تانية النهارده.
             </div>
           ) : (
             todayTasks.map(task => (
@@ -1077,7 +962,7 @@ export const SmartToday: React.FC = () => {
                       const linkedGoal = goals.find(g => g.id === task.goalId);
                       if (!linkedGoal) return null;
                       return (
-                        <span className="text-[10px] text-sky-300 font-medium flex items-center gap-1 mt-0.5 break-words">
+                        <span className="text-xs text-sky-300 font-medium flex items-center gap-1 mt-0.5 break-words">
                           <Target className="w-2.5 h-2.5 shrink-0 text-sky-400" />
                           <span className="line-clamp-1 leading-snug">{linkedGoal.title}</span>
                         </span>
@@ -1087,12 +972,12 @@ export const SmartToday: React.FC = () => {
                 </div>
 
                 <div className="flex items-center gap-2 shrink-0">
-                  <span className="text-[10px] text-[#8e8e93] font-mono flex items-center gap-1 bg-white/[0.04] px-2 py-0.5 rounded-full border border-white/[0.06]">
+                  <span className="text-xs text-[#8e8e93] font-mono flex items-center gap-1 bg-white/[0.04] px-2 py-0.5 rounded-full border border-white/[0.06]">
                     <Clock className="w-3 h-3 text-[#8e8e93]" />
                     {task.estimatedMinutes}د
                   </span>
                   {task.postponementCount > 0 && (
-                    <span className="text-[9px] text-amber-300 font-bold bg-amber-500/10 px-1.5 py-0.5 rounded-full border border-amber-500/20">
+                    <span className="text-xs text-amber-300 font-bold bg-amber-500/10 px-1.5 py-0.5 rounded-full border border-amber-500/20">
                       أُجلت {task.postponementCount}
                     </span>
                   )}
@@ -1124,7 +1009,7 @@ export const SmartToday: React.FC = () => {
             <button
               type="button"
               onClick={() => setShowCompletedTasks(!showCompletedTasks)}
-              className="text-[11px] font-bold text-[#8e8e93] hover:text-white flex items-center justify-between w-full py-2 px-3 rounded-2xl bg-white/[0.03] border border-white/[0.06] transition-colors pressable cursor-pointer"
+              className="text-xs font-bold text-[#8e8e93] hover:text-white flex items-center justify-between w-full py-2 px-3 rounded-2xl bg-white/[0.03] border border-white/[0.06] transition-colors pressable cursor-pointer"
             >
               <div className="flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 text-emerald-400" />
@@ -1156,7 +1041,7 @@ export const SmartToday: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => uncompleteTask(task.id)}
-                        className="text-[10px] font-bold text-amber-300 hover:text-amber-200 bg-amber-500/10 border border-amber-500/20 px-2.5 py-1 rounded-full flex items-center gap-1 pressable cursor-pointer shadow-sm"
+                        className="text-xs font-bold text-amber-300 hover:text-amber-200 bg-amber-500/10 border border-amber-500/20 px-2.5 py-1 rounded-full flex items-center gap-1 pressable cursor-pointer shadow-sm"
                       >
                         <RotateCcw className="w-3 h-3" />
                         <span>إلغاء الإنجاز ↩️</span>
@@ -1187,14 +1072,14 @@ export const SmartToday: React.FC = () => {
               <span className="w-5 h-5 rounded-lg bg-amber-500/15 text-amber-400 flex items-center justify-center">
                 <Trophy className="w-3.5 h-3.5" />
               </span>
-              <h2 className="text-xs font-bold text-white uppercase tracking-wider">
+              <h2 className="text-base font-bold text-white">
                 مهام التحديات النشطة ({activeChallenges.length})
               </h2>
             </div>
             <button
               type="button"
               onClick={() => setActiveTab('CHALLENGES')}
-              className="text-[11px] font-bold text-amber-400 hover:text-amber-300 flex items-center gap-1 cursor-pointer"
+              className="text-xs font-bold text-amber-400 hover:text-amber-300 flex items-center gap-1 cursor-pointer"
             >
               <span>فتح التحديات</span>
               <ArrowRight className="w-3 h-3" />
@@ -1220,12 +1105,12 @@ export const SmartToday: React.FC = () => {
                       </div>
                       <div>
                         <span className="text-xs font-bold text-white block">{challenge.title}</span>
-                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-300 border border-amber-500/20 inline-block mt-0.5">
+                        <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-300 border border-amber-500/20 inline-block mt-0.5">
                           اليوم {challenge.currentDay || 1}/{challenge.durationDays}
                         </span>
                       </div>
                     </div>
-                    <span className="text-[11px] font-mono text-[#8e8e93] bg-white/[0.04] px-2.5 py-1 rounded-full border border-white/[0.06]">
+                    <span className="text-xs font-mono text-[#8e8e93] bg-white/[0.04] px-2.5 py-1 rounded-full border border-white/[0.06]">
                       {completedTaskIds.length}/{totalTasks} منجز
                     </span>
                   </div>
@@ -1244,7 +1129,7 @@ export const SmartToday: React.FC = () => {
                           }`}
                         >
                           <div className="flex items-center gap-2.5 truncate">
-                            <span className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold transition-all ${
+                            <span className={`w-5 h-5 rounded-full flex items-center justify-center text-xs font-bold transition-all ${
                               isDone ? 'bg-emerald-400 text-slate-950' : 'border-[1.5px] border-white/25 text-transparent'
                             }`}>
                               ✓
@@ -1253,7 +1138,7 @@ export const SmartToday: React.FC = () => {
                               {task.icon} {task.title}
                             </span>
                           </div>
-                          <span className="text-[10px] font-mono text-[#8e8e93] shrink-0">{task.durationMinutes}د</span>
+                          <span className="text-xs font-mono text-[#8e8e93] shrink-0">{task.durationMinutes}د</span>
                         </div>
                       );
                     })}
@@ -1271,68 +1156,6 @@ export const SmartToday: React.FC = () => {
           </div>
         </section>
       )}
-
-      {/* 7. Today's Habits & Streaks (Apple Health Activity Cards) */}
-      <section className="space-y-2.5 pt-1">
-        <div className="flex items-center justify-between px-1">
-          <div className="flex items-center gap-2">
-            <span className="w-5 h-5 rounded-lg bg-amber-500/15 text-amber-400 flex items-center justify-center">
-              <Flame className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
-            </span>
-            <h2 className="text-xs font-bold text-white uppercase tracking-wider">
-              العادات والروتين اليومي
-            </h2>
-          </div>
-          <span className="text-[10px] text-emerald-400 font-bold bg-emerald-500/10 px-2.5 py-0.5 rounded-full border border-emerald-500/20">
-            سلسلة الـ 3 أيام سماح 🛡️
-          </span>
-        </div>
-
-        <div className="grid grid-cols-2 gap-2.5">
-          {habits.map(habit => {
-            const todayStr = getCairoDateString();
-            const isCompleted = habitLogs.some(l => l.habitId === habit.id && l.date === todayStr && l.status === 'COMPLETED')
-              || habit.lastCompletedDate === todayStr;
-
-            return (
-              <button
-                type="button"
-                key={habit.id}
-                onClick={() => handleToggleHabit(habit.id)}
-                title={isCompleted ? 'اضغط لإلغاء الإنجاز والتراجع ↩️' : 'اضغط لتسجيل الإنجاز'}
-                className={`apple-widget p-3.5 rounded-[22px] border text-right transition-all flex flex-col justify-between min-h-[110px] pressable cursor-pointer relative group ${
-                  isCompleted
-                    ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-100 shadow-md'
-                    : 'bg-[#1a1b22]/70 border-white/[0.08] text-white hover:border-white/20'
-                }`}
-              >
-                <div className="flex items-start justify-between w-full gap-2">
-                  <span className="text-xs font-bold leading-snug line-clamp-2 text-white">{habit.title}</span>
-                  <div className={`w-6 h-6 rounded-full flex items-center justify-center shrink-0 transition-transform ${
-                    isCompleted ? 'bg-emerald-400 text-slate-950 scale-105' : 'border-[1.5px] border-white/25'
-                  }`}>
-                    {isCompleted && <CheckCircle2 className="w-4 h-4 stroke-[3]" />}
-                  </div>
-                </div>
-
-                <div className="flex items-center justify-between w-full mt-2">
-                  <div className="flex items-center gap-1.5 text-[11px] font-bold text-amber-400 font-mono">
-                    <Flame className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
-                    <span>{habit.streakCount} أيام متواصلة</span>
-                  </div>
-
-                  {isCompleted && (
-                    <span className="text-[9px] text-amber-300 font-bold bg-amber-500/15 px-2 py-0.5 rounded-full border border-amber-500/25 flex items-center gap-0.5 shadow-sm">
-                      <RotateCcw className="w-2.5 h-2.5" />
-                      <span>إلغاء</span>
-                    </span>
-                  )}
-                </div>
-              </button>
-            );
-          })}
-        </div>
-      </section>
 
       {/* 3-Miss Gentle Intervention Modal */}
       {interventionTask && (
@@ -1352,14 +1175,14 @@ export const SmartToday: React.FC = () => {
               </div>
               <div>
                 <h3 className="text-sm font-black text-white">تدخل الـ 3 تأجيلات الودود 🛡️</h3>
-                <p className="text-[11px] text-amber-400">تعديل مسار المهمة بدون أي شعور بالذنب</p>
+                <p className="text-xs text-amber-400">تعديل مسار المهمة بدون أي شعور بالذنب</p>
               </div>
             </div>
 
             <div className="bg-slate-950/70 p-3 rounded-2xl border border-slate-800 space-y-1">
-              <span className="text-[10px] text-slate-400 font-bold block">المهمة المتكرر تأجيلها:</span>
+              <span className="text-xs text-slate-400 font-bold block">المهمة المتكرر تأجيلها:</span>
               <p className="text-xs font-black text-white">{interventionTask.title}</p>
-              <span className="text-[10px] text-amber-400/90 font-mono">
+              <span className="text-xs text-amber-400/90 font-mono">
                 تم تأجيلها {interventionTask.postponementCount} مرات متتالية
               </span>
             </div>
@@ -1403,7 +1226,7 @@ export const SmartToday: React.FC = () => {
                 </div>
                 <div>
                   <h4 className="text-xs font-bold text-sky-200">تقسيم المهمة لخطوتين أصغر</h4>
-                  <p className="text-[11px] text-slate-300">
+                  <p className="text-xs text-slate-300">
                     هنقسمها لخطوتين خفيفتين (جزء النهاردة وجزء بكرة) لتسهيل البداية بدون مماطلة.
                   </p>
                 </div>
@@ -1427,7 +1250,7 @@ export const SmartToday: React.FC = () => {
                 </div>
                 <div>
                   <h4 className="text-xs font-bold text-emerald-200">ترحيل المهمة لموعدها الصحيح (شهر 11 بعد الميد)</h4>
-                  <p className="text-[11px] text-slate-300">
+                  <p className="text-xs text-slate-300">
                     إزاحتها من جدول هذا الشهر ووضعها في أولويات شهر نوفمبر القادم.
                   </p>
                 </div>
@@ -1448,7 +1271,7 @@ export const SmartToday: React.FC = () => {
                 </div>
                 <div>
                   <h4 className="text-xs font-bold text-rose-200">استبعاد المهمة تماماً بدون تأنيب ضمير</h4>
-                  <p className="text-[11px] text-slate-300">
+                  <p className="text-xs text-slate-300">
                     حذف المهمة من المهام النشطة نهائياً بدون أي خصم XP أو تأثير سلبي على رتبتك.
                   </p>
                 </div>
@@ -1462,7 +1285,7 @@ export const SmartToday: React.FC = () => {
                   await postponeTask(interventionTask.id);
                   setInterventionTask(null);
                 }}
-                className="text-[11px] text-slate-400 hover:text-slate-200 underline cursor-pointer"
+                className="text-xs text-slate-400 hover:text-slate-200 underline cursor-pointer"
               >
                 تأجيل ليوم الغد فقط
               </button>

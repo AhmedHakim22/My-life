@@ -178,7 +178,7 @@ export const QuickCaptureModal: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setTaskPriority('P1_URGENT_IMPORTANT')}
-                  className={`py-2 text-[11px] rounded-xl border font-bold transition-all ${
+                  className={`py-2 text-xs rounded-xl border font-bold transition-all ${
                     taskPriority === 'P1_URGENT_IMPORTANT' ? 'bg-red-950/70 border-red-500 text-red-300 shadow-sm' : 'border-slate-800 text-slate-400 hover:border-slate-700'
                   }`}
                 >
@@ -187,7 +187,7 @@ export const QuickCaptureModal: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setTaskPriority('P2_IMPORTANT')}
-                  className={`py-2 text-[11px] rounded-xl border font-bold transition-all ${
+                  className={`py-2 text-xs rounded-xl border font-bold transition-all ${
                     taskPriority === 'P2_IMPORTANT' ? 'bg-sky-950/70 border-sky-400 text-sky-200 shadow-sm' : 'border-slate-800 text-slate-400 hover:border-slate-700'
                   }`}
                 >
@@ -196,7 +196,7 @@ export const QuickCaptureModal: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setTaskPriority('P3_NORMAL')}
-                  className={`py-2 text-[11px] rounded-xl border font-bold transition-all ${
+                  className={`py-2 text-xs rounded-xl border font-bold transition-all ${
                     taskPriority === 'P3_NORMAL' ? 'bg-slate-800 border-slate-600 text-slate-200 shadow-sm' : 'border-slate-800 text-slate-400 hover:border-slate-700'
                   }`}
                 >
@@ -210,7 +210,7 @@ export const QuickCaptureModal: React.FC = () => {
                     key={mins}
                     type="button"
                     onClick={() => setTaskMinutes(mins)}
-                    className={`px-2.5 py-1 text-[11px] rounded-md font-mono border ${
+                    className={`px-2.5 py-1 text-xs rounded-md font-mono border ${
                       taskMinutes === mins ? 'bg-sky-500 text-slate-950 border-sky-400 font-bold' : 'border-slate-800 text-slate-400'
                     }`}
                   >

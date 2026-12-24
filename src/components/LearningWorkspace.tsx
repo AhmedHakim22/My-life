@@ -266,7 +266,7 @@ export const LearningWorkspace: React.FC = () => {
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div>
-                        <span className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full border inline-flex items-center gap-1 ${
+                        <span className={`text-xs font-bold px-2.5 py-0.5 rounded-full border inline-flex items-center gap-1 ${
                           skill.category === 'لغات'
                             ? 'bg-emerald-950/80 text-emerald-300 border-emerald-700/50'
                             : skill.category === 'علمي'
@@ -317,7 +317,7 @@ export const LearningWorkspace: React.FC = () => {
                     <div className="space-y-2 pt-1 border-t border-slate-800/60">
                       {/* 1. Content Consumption */}
                       <div className="space-y-1">
-                        <div className="flex items-center justify-between text-[11px] text-slate-300">
+                        <div className="flex items-center justify-between text-xs text-slate-300">
                           <span className="flex items-center gap-1 text-slate-400">
                             <Video className="w-3 h-3 text-sky-400" />
                             استهلاك الكورسات والمصادر:
@@ -334,7 +334,7 @@ export const LearningWorkspace: React.FC = () => {
 
                       {/* 2. Demonstrated Competence */}
                       <div className="space-y-1">
-                        <div className="flex items-center justify-between text-[11px] text-slate-300">
+                        <div className="flex items-center justify-between text-xs text-slate-300">
                           <span className="flex items-center gap-1 text-slate-400">
                             <Award className="w-3 h-3 text-purple-400" />
                             الإتقان والكفاءة بالمشاريع:
@@ -352,7 +352,7 @@ export const LearningWorkspace: React.FC = () => {
 
                     {/* Truthful Dynamic Linked Resources (No More Static Strings!) */}
                     <div className="space-y-1.5 pt-2 border-t border-slate-800/50">
-                      <div className="flex items-center justify-between text-[11px]">
+                      <div className="flex items-center justify-between text-xs">
                         <span className="text-slate-400 flex items-center gap-1 font-medium">
                           <Link2 className="w-3 h-3 text-purple-400" />
                           <span>المصادر المرتبطة:</span>
@@ -361,7 +361,7 @@ export const LearningWorkspace: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => setLinkingSkillId(skill.id)}
-                          className="text-[10px] font-bold text-purple-400 hover:text-purple-300 pressable cursor-pointer"
+                          className="text-xs font-bold text-purple-400 hover:text-purple-300 pressable cursor-pointer"
                         >
                           + ربط مورد
                         </button>
@@ -372,7 +372,7 @@ export const LearningWorkspace: React.FC = () => {
                           {linked.map(res => (
                             <span 
                               key={res.id}
-                              className="text-[10px] bg-slate-900 border border-slate-800 text-slate-300 px-2 py-0.5 rounded-md flex items-center gap-1 truncate max-w-[200px]"
+                              className="text-xs bg-slate-900 border border-slate-800 text-slate-300 px-2 py-0.5 rounded-md flex items-center gap-1 truncate max-w-[200px]"
                             >
                               {res.type === 'BOOK' && <BookOpen className="w-2.5 h-2.5 text-emerald-400" />}
                               {res.type === 'COURSE' && <Video className="w-2.5 h-2.5 text-sky-400" />}
@@ -420,7 +420,7 @@ export const LearningWorkspace: React.FC = () => {
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div className="space-y-1">
-                        <span className="text-[10px] font-bold text-sky-300 bg-sky-950/80 px-2.5 py-0.5 rounded-full border border-sky-800/40">
+                        <span className="text-xs font-bold text-sky-300 bg-sky-950/80 px-2.5 py-0.5 rounded-full border border-sky-800/40">
                           {course.provider || 'كورس تعليمي'}
                         </span>
                         <h3 className="text-sm font-extrabold text-white">
@@ -478,7 +478,7 @@ export const LearningWorkspace: React.FC = () => {
               >
                 <div>
                   <div className="text-xs font-bold text-white">{cat.name}</div>
-                  <span className="text-[10px] text-slate-500 font-mono">نوع: {cat.type}</span>
+                  <span className="text-xs text-slate-500 font-mono">نوع: {cat.type}</span>
                 </div>
                 <button
                   type="button"
@@ -515,7 +515,7 @@ export const LearningWorkspace: React.FC = () => {
                   </div>
                   <div>
                     <div className="text-xs font-bold text-white">{res.title}</div>
-                    <span className="text-[10px] text-slate-400">{res.provider || res.type}</span>
+                    <span className="text-xs text-slate-400">{res.provider || res.type}</span>
                   </div>
                 </div>
               </div>
@@ -558,7 +558,7 @@ export const LearningWorkspace: React.FC = () => {
                 />
                 {/* Quick Suggestion Pills */}
                 <div className="flex flex-wrap gap-1.5 pt-2">
-                  <span className="text-[10px] text-slate-400 font-medium self-center">اقتراحات سريعة:</span>
+                  <span className="text-xs text-slate-400 font-medium self-center">اقتراحات سريعة:</span>
                   {[
                     { name: 'اللغة الإنجليزية (English)', cat: 'لغات', target: 5 },
                     { name: 'اللغة الألمانية (Deutsch)', cat: 'لغات', target: 4 },
@@ -573,7 +573,7 @@ export const LearningWorkspace: React.FC = () => {
                         setNewSkillCategory(item.cat);
                         setNewSkillTargetLevel(item.target);
                       }}
-                      className="px-2 py-0.5 rounded-lg text-[10px] bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700/60 pressable cursor-pointer"
+                      className="px-2 py-0.5 rounded-lg text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700/60 pressable cursor-pointer"
                     >
                       {item.name}
                     </button>
@@ -615,7 +615,7 @@ export const LearningWorkspace: React.FC = () => {
               </div>
 
               {newSkillCategory === 'لغات' && (
-                <div className="p-2.5 rounded-xl bg-emerald-950/40 border border-emerald-800/40 text-[11px] text-emerald-300 flex items-center gap-2">
+                <div className="p-2.5 rounded-xl bg-emerald-950/40 border border-emerald-800/40 text-xs text-emerald-300 flex items-center gap-2">
                   <Globe className="w-3.5 h-3.5 shrink-0" />
                   <span>دليل مستويات اللغات: 1=A1، 2=A2، 3=B1، 4=B2، 5=C1، 6=C2 (المتقدم).</span>
                 </div>
@@ -765,7 +765,7 @@ export const LearningWorkspace: React.FC = () => {
                   >
                     <div>
                       <div className="text-xs font-bold text-white">{res.title}</div>
-                      <span className="text-[10px] text-slate-400">{res.type} — {res.provider}</span>
+                      <span className="text-xs text-slate-400">{res.type} — {res.provider}</span>
                     </div>
 
                     <button
@@ -809,7 +809,7 @@ export const LearningWorkspace: React.FC = () => {
 
             <div className="bg-slate-950 p-3 rounded-2xl border border-slate-800 text-xs text-slate-300 space-y-1">
               <p className="font-bold text-white">هل أنت متأكد من حذف مهارة "{deletingSkill.name}"؟</p>
-              <p className="text-[11px] text-slate-400 leading-relaxed">
+              <p className="text-xs text-slate-400 leading-relaxed">
                 سيتم فك ارتباط المهارة بالكتب والكورسات دون حذف المصادر نفسها، وسيتم تسجيل شاهد حذف لمنع عودتها عند المزامنة.
               </p>
             </div>
@@ -869,7 +869,7 @@ export const LearningWorkspace: React.FC = () => {
               className="space-y-3"
             >
               <div className="space-y-1">
-                <label className="text-[11px] font-bold text-slate-300">اسم المهارة</label>
+                <label className="text-xs font-bold text-slate-300">اسم المهارة</label>
                 <input
                   type="text"
                   value={editSkillName}
@@ -880,7 +880,7 @@ export const LearningWorkspace: React.FC = () => {
               </div>
 
               <div className="space-y-1">
-                <label className="text-[11px] font-bold text-slate-300">التصنيف</label>
+                <label className="text-xs font-bold text-slate-300">التصنيف</label>
                 <select
                   value={editSkillCategory}
                   onChange={e => setEditSkillCategory(e.target.value)}
@@ -895,14 +895,14 @@ export const LearningWorkspace: React.FC = () => {
               </div>
 
               {editSkillCategory === 'لغات' && (
-                <div className="p-2 rounded-xl bg-emerald-950/40 border border-emerald-800/40 text-[10px] text-emerald-300 flex items-center gap-1.5">
+                <div className="p-2 rounded-xl bg-emerald-950/40 border border-emerald-800/40 text-xs text-emerald-300 flex items-center gap-1.5">
                   <Globe className="w-3 h-3 shrink-0" />
                   <span>مستويات اللغات: 1=A1، 2=A2، 3=B1، 4=B2، 5=C1، 6=C2</span>
                 </div>
               )}
 
               <div className="space-y-1">
-                <label className="text-[11px] font-bold text-slate-300">المستوى المستهدف (1-10)</label>
+                <label className="text-xs font-bold text-slate-300">المستوى المستهدف (1-10)</label>
                 <input
                   type="number"
                   min={1}

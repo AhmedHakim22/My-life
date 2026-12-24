@@ -100,7 +100,7 @@ export const NotificationSettingsModal: React.FC<NotificationSettingsModalProps>
             </div>
             <div>
               <h2 className="text-base font-extrabold text-white">إعدادات الإشعارات والتنبيهات</h2>
-              <p className="text-[11px] text-[#8e8e93]">تنبيهات مواقيت الصلاة، العادات، والمبيعات</p>
+              <p className="text-xs text-[#8e8e93]">تنبيهات مواقيت الصلاة، العادات، والمبيعات</p>
             </div>
           </div>
           <button
@@ -134,7 +134,7 @@ export const NotificationSettingsModal: React.FC<NotificationSettingsModalProps>
                 {permission === 'denied' && 'الإشعارات محظورة من إعدادات المتصفح 🔴'}
                 {permission === 'unsupported' && 'المتصفح لا يدعم إشعارات الويب المباشرة ℹ️'}
               </div>
-              <p className="text-[11px] opacity-80 leading-relaxed">
+              <p className="text-xs opacity-80 leading-relaxed">
                 {permission === 'granted' && 'ستصلك التنبيهات مع نغمة هادئة واهتزاز خفيف للمهام والصلوات.'}
                 {permission === 'default' && 'اضغط على الزر أدناه لمنح الإذن لتلقي التنبيهات المهمة في وقتها.'}
                 {permission === 'denied' && 'اضغط على علامة القفل بجانب شريط العنوان في المتصفح ثم اختر السماح بالإشعارات.'}
@@ -175,10 +175,10 @@ export const NotificationSettingsModal: React.FC<NotificationSettingsModalProps>
               <Smartphone className="w-4 h-4 text-amber-400" />
               <span>مستخدمي آيفون (iOS 16.4+) 📱</span>
             </div>
-            <p className="text-[11px] text-amber-200/80 leading-relaxed">
+            <p className="text-xs text-amber-200/80 leading-relaxed">
               وفقاً لقواعد نظام Apple، لتلقي إشعارات الويب حتى عند إغلاق المتصفح:
             </p>
-            <ol className="text-[11px] text-slate-300 space-y-1.5 pr-4 list-decimal">
+            <ol className="text-xs text-slate-300 space-y-1.5 pr-4 list-decimal">
               <li className="flex items-center gap-1.5">
                 <span>اضغط زر المشاركة أسفل Safari</span>
                 <Share2 className="w-3.5 h-3.5 text-sky-400 inline" />
@@ -204,7 +204,7 @@ export const NotificationSettingsModal: React.FC<NotificationSettingsModalProps>
               </div>
               <div>
                 <div className="text-xs font-bold text-white">مواقيت الصلاة الخمس</div>
-                <div className="text-[10px] text-[#8e8e93]">تنبيه عند حلول موعد كل صلاة وقبلها بـ 10 دقائق</div>
+                <div className="text-xs text-[#8e8e93]">تنبيه عند حلول موعد كل صلاة وقبلها بـ 10 دقائق</div>
               </div>
             </div>
             <input
@@ -223,7 +223,7 @@ export const NotificationSettingsModal: React.FC<NotificationSettingsModalProps>
               </div>
               <div>
                 <div className="text-xs font-bold text-white">الورد القرآني والعادات المسائية</div>
-                <div className="text-[10px] text-[#8e8e93]">تذكير مسائي لقراءة الورد وتثبيت خط العادات</div>
+                <div className="text-xs text-[#8e8e93]">تذكير مسائي لقراءة الورد وتثبيت خط العادات</div>
               </div>
             </div>
             <input
@@ -242,7 +242,7 @@ export const NotificationSettingsModal: React.FC<NotificationSettingsModalProps>
               </div>
               <div>
                 <div className="text-xs font-bold text-white">تنبيهات العمل والمبيعات</div>
-                <div className="text-[10px] text-[#8e8e93]">إشعار عند تسجيل مبيعات جديدة وتحقيق المستهدف اليومي</div>
+                <div className="text-xs text-[#8e8e93]">إشعار عند تسجيل مبيعات جديدة وتحقيق المستهدف اليومي</div>
               </div>
             </div>
             <input
@@ -261,7 +261,7 @@ export const NotificationSettingsModal: React.FC<NotificationSettingsModalProps>
               </div>
               <div>
                 <div className="text-xs font-bold text-white">الجدول الدراسي والجامعة</div>
-                <div className="text-[10px] text-[#8e8e93]">تذكير بمواعيد المحاضرات وجلسات المذاكرة المجدولة</div>
+                <div className="text-xs text-[#8e8e93]">تذكير بمواعيد المحاضرات وجلسات المذاكرة المجدولة</div>
               </div>
             </div>
             <input
@@ -280,7 +280,7 @@ export const NotificationSettingsModal: React.FC<NotificationSettingsModalProps>
               </div>
               <div>
                 <div className="text-xs font-bold text-white">نغمة التنبيه الهادئة (Chime)</div>
-                <div className="text-[10px] text-[#8e8e93]">تشغيل نغمة صوتية أبل ناعمة مع كل تنبيه</div>
+                <div className="text-xs text-[#8e8e93]">تشغيل نغمة صوتية أبل ناعمة مع كل تنبيه</div>
               </div>
             </div>
             <input

@@ -62,7 +62,7 @@ export const SkillsTree: React.FC = () => {
                 key={cat}
                 type="button"
                 onClick={() => setNewSkillCategory(cat)}
-                className={`flex-1 py-1 px-2 text-[11px] rounded-lg border font-medium ${
+                className={`flex-1 py-1 px-2 text-xs rounded-lg border font-medium ${
                   newSkillCategory === cat ? 'bg-purple-500 text-slate-950 border-purple-400 font-bold' : 'border-slate-800 text-slate-400'
                 }`}
               >
@@ -115,7 +115,7 @@ export const SkillsTree: React.FC = () => {
           >
             <div className="flex items-start justify-between">
               <div>
-                <span className={`text-[10px] px-2 py-0.5 rounded border font-bold inline-flex items-center gap-1 ${
+                <span className={`text-xs px-2 py-0.5 rounded border font-bold inline-flex items-center gap-1 ${
                   skill.category === 'لغات'
                     ? 'bg-emerald-950/80 text-emerald-300 border-emerald-800/40'
                     : skill.category === 'علمي'
@@ -151,7 +151,7 @@ export const SkillsTree: React.FC = () => {
             <div className="space-y-2 pt-1 border-t border-slate-800/60">
               {/* 1. Content Consumption Bar */}
               <div className="space-y-1">
-                <div className="flex items-center justify-between text-[11px] text-slate-300">
+                <div className="flex items-center justify-between text-xs text-slate-300">
                   <span className="flex items-center gap-1 text-slate-400">
                     <Video className="w-3 h-3 text-sky-400" />
                     استهلاك الكورسات والمصادر:
@@ -168,7 +168,7 @@ export const SkillsTree: React.FC = () => {
 
               {/* 2. Demonstrated Competence Bar */}
               <div className="space-y-1">
-                <div className="flex items-center justify-between text-[11px] text-slate-300">
+                <div className="flex items-center justify-between text-xs text-slate-300">
                   <span className="flex items-center gap-1 text-slate-400">
                     <Award className="w-3 h-3 text-purple-400" />
                     الإتقان والكفاءة بالمشاريع:
@@ -184,7 +184,7 @@ export const SkillsTree: React.FC = () => {
               </div>
             </div>
 
-            <div className="flex items-center justify-between pt-1 text-[11px] text-slate-400 border-t border-slate-800/40">
+            <div className="flex items-center justify-between pt-1 text-xs text-slate-400 border-t border-slate-800/40">
               <span className="flex items-center gap-1">
                 <BookOpen className="w-3 h-3 text-slate-500" />
                 مرتبط بـ 2 مصادر ومشاريع

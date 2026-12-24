@@ -1,9 +1,25 @@
-import { defineConfig } from 'vite';
+import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { VitePWA } from 'vite-plugin-pwa';
 
+/** The PWA plugin links MASAAR's manifest on every page. Friends install their own page instead. */
+const arenaManifest: Plugin = {
+  name: 'arena-manifest',
+  enforce: 'post',
+  transformIndexHtml: {
+    order: 'post',
+    handler: (html, { path }) =>
+      path.startsWith('/arena/') ? html.replace('href="/manifest.webmanifest"', 'href="/arena/app.webmanifest"') : html
+  }
+};
+
 export default defineConfig({
+  build: {
+    rollupOptions: {
+      input: { main: 'index.html', arena: 'arena/index.html' }
+    }
+  },
   server: {
     host: '0.0.0.0',
     port: 5173,
@@ -42,8 +58,11 @@ export default defineConfig({
         ]
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}']
+        globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
+        globIgnores: ['arena/**'],
+        navigateFallbackDenylist: [/^\/arena(\/|$)/]
       }
-    })
+    }),
+    arenaManifest
   ]
 });

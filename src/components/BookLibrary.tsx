@@ -210,7 +210,7 @@ export const BookLibrary: React.FC = () => {
       {/* Header */}
       <header className="apple-card rounded-[28px] p-5 flex items-center justify-between shadow-xl">
         <div>
-          <span className="text-[11px] font-black text-emerald-400 tracking-wider uppercase">
+          <span className="text-xs font-black text-emerald-400 tracking-wider uppercase">
             مكتبة القراءة والتعلم الذاتي
           </span>
           <h1 className="text-xl font-black text-white tracking-tight flex items-center gap-2 mt-0.5">
@@ -232,7 +232,7 @@ export const BookLibrary: React.FC = () => {
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
         <div className="apple-card p-3.5 rounded-3xl flex items-center justify-between">
           <div>
-            <span className="text-[10px] text-slate-400 font-bold block">إجمالي الكتب</span>
+            <span className="text-xs text-slate-400 font-bold block">إجمالي الكتب</span>
             <div className="text-xl font-black text-emerald-400 mt-0.5 font-mono">
               {totalBooksInLibrary}
             </div>
@@ -251,7 +251,7 @@ export const BookLibrary: React.FC = () => {
           title="اضغط لتصفية الكتب المكتملة"
         >
           <div>
-            <span className="text-[10px] text-slate-400 font-bold block">مكتمل</span>
+            <span className="text-xs text-slate-400 font-bold block">مكتمل</span>
             <div className="text-xl font-black text-teal-400 mt-0.5 font-mono">
               {completedBooksCount}
             </div>
@@ -263,7 +263,7 @@ export const BookLibrary: React.FC = () => {
 
         <div className="apple-card p-3.5 rounded-3xl flex items-center justify-between col-span-2 sm:col-span-1">
           <div>
-            <span className="text-[10px] text-slate-400 font-bold block">قيد القراءة</span>
+            <span className="text-xs text-slate-400 font-bold block">قيد القراءة</span>
             <div className="text-xl font-black text-sky-400 mt-0.5 font-mono">
               {readingBooksCount}
             </div>
@@ -298,7 +298,7 @@ export const BookLibrary: React.FC = () => {
       {/* Category Horizontal Carousel (Mobile-first) */}
       <div className="space-y-1.5">
         <div className="flex items-center justify-between px-1">
-          <span className="text-[11px] font-bold text-slate-400 flex items-center gap-1">
+          <span className="text-xs font-bold text-slate-400 flex items-center gap-1">
             <Layers className="w-3.5 h-3.5 text-emerald-400" />
             <span>التصنيفات ({categoryPills.length - 1} فئات):</span>
           </span>
@@ -310,7 +310,7 @@ export const BookLibrary: React.FC = () => {
                 setSearchQuery('');
                 setShelfFilter('ALL');
               }}
-              className="text-[10px] font-bold text-emerald-400 hover:underline cursor-pointer"
+              className="text-xs font-bold text-emerald-400 hover:underline cursor-pointer"
             >
               إعادة ضبط الفلاتر
             </button>
@@ -333,7 +333,7 @@ export const BookLibrary: React.FC = () => {
                 style={!isSelected && cat.color ? { borderColor: `${cat.color}40` } : {}}
               >
                 <span>{cat.name}</span>
-                <span className={`text-[10px] px-1.5 py-0.2 rounded-full font-mono ${
+                <span className={`text-xs px-1.5 py-0.2 rounded-full font-mono ${
                   isSelected ? 'bg-slate-950/30 text-slate-950 font-black' : 'bg-slate-800 text-slate-400'
                 }`}>
                   {cat.count}
@@ -356,7 +356,7 @@ export const BookLibrary: React.FC = () => {
             key={tab.id}
             type="button"
             onClick={() => setShelfFilter(tab.id as any)}
-            className={`py-2 text-[11px] font-bold rounded-2xl transition-all pressable cursor-pointer text-center ${
+            className={`py-2 text-xs font-bold rounded-2xl transition-all pressable cursor-pointer text-center ${
               shelfFilter === tab.id
                 ? 'apple-pill-active'
                 : 'text-slate-400 hover:text-slate-200'
@@ -369,7 +369,7 @@ export const BookLibrary: React.FC = () => {
 
       {/* Active Filter Info & Results Count */}
       {(selectedCategory !== 'ALL' || shelfFilter !== 'ALL' || searchQuery.trim()) && (
-        <div className="flex items-center justify-between text-[11px] text-slate-400 px-1 pt-0.5">
+        <div className="flex items-center justify-between text-xs text-slate-400 px-1 pt-0.5">
           <span>
             النتائج المعروضة: <strong className="text-white font-mono">{filteredBooks.length}</strong> من إجمالي {totalBooksInLibrary}
           </span>
@@ -428,7 +428,7 @@ export const BookLibrary: React.FC = () => {
                     ) : (
                       <div className="p-2 text-center flex flex-col items-center">
                         <BookOpen className="w-6 h-6 text-emerald-400" />
-                        <span className="text-[9px] text-slate-400 mt-1 font-mono line-clamp-1">{book.title.slice(0, 10)}</span>
+                        <span className="text-xs text-slate-400 mt-1 font-mono line-clamp-1">{book.title.slice(0, 10)}</span>
                       </div>
                     )}
                     {/* Subtle 3D book spine overlay */}
@@ -438,19 +438,19 @@ export const BookLibrary: React.FC = () => {
                   {/* Book Info */}
                   <div className="flex-1 min-w-0 space-y-1.5">
                     <div className="flex flex-wrap items-center gap-1.5">
-                      <span className="text-[10px] text-emerald-300 bg-emerald-950/80 px-2.5 py-0.5 rounded-full border border-emerald-700/40 font-bold">
+                      <span className="text-xs text-emerald-300 bg-emerald-950/80 px-2.5 py-0.5 rounded-full border border-emerald-700/40 font-bold">
                         {book.details.shelf === 'Reading' ? 'قيد القراءة 📖' : book.details.shelf === 'Finished' ? 'مكتمل ✅' : 'في الانتظار ⏳'}
                       </span>
                       {categoryInfo && (
                         <span 
-                          className="text-[10px] font-bold px-2 py-0.5 rounded-full border bg-slate-900/90"
+                          className="text-xs font-bold px-2 py-0.5 rounded-full border bg-slate-900/90"
                           style={{ color: categoryInfo.color, borderColor: `${categoryInfo.color}50` }}
                         >
                           {categoryInfo.name}
                         </span>
                       )}
                       {book.details.subcategory && (
-                        <span className="text-[10px] text-slate-400 bg-slate-950/60 px-2 py-0.5 rounded-full border border-slate-800">
+                        <span className="text-xs text-slate-400 bg-slate-950/60 px-2 py-0.5 rounded-full border border-slate-800">
                           {book.details.subcategory}
                         </span>
                       )}
@@ -487,7 +487,7 @@ export const BookLibrary: React.FC = () => {
 
                     {/* Book Note / Review notice if present */}
                     {book.details.note && (
-                      <p className="text-[10px] text-amber-300/90 bg-amber-950/20 px-2 py-1 rounded-lg border border-amber-800/30 flex items-center gap-1">
+                      <p className="text-xs text-amber-300/90 bg-amber-950/20 px-2 py-1 rounded-lg border border-amber-800/30 flex items-center gap-1">
                         <Info className="w-3 h-3 shrink-0" />
                         <span>{book.details.note}</span>
                       </p>
@@ -596,7 +596,7 @@ export const BookLibrary: React.FC = () => {
 
             <form onSubmit={handleCreateBook} className="space-y-3">
               <div>
-                <label className="text-[11px] text-slate-400 font-bold block mb-1">عنوان الكتاب:</label>
+                <label className="text-xs text-slate-400 font-bold block mb-1">عنوان الكتاب:</label>
                 <input
                   type="text"
                   value={newTitle}
@@ -609,7 +609,7 @@ export const BookLibrary: React.FC = () => {
               </div>
 
               <div>
-                <label className="text-[11px] text-slate-400 font-bold block mb-1">اسم المؤلف (اختياري):</label>
+                <label className="text-xs text-slate-400 font-bold block mb-1">اسم المؤلف (اختياري):</label>
                 <input
                   type="text"
                   value={newAuthor}
@@ -621,7 +621,7 @@ export const BookLibrary: React.FC = () => {
 
               {/* Category Field */}
               <div>
-                <label className="text-[11px] text-slate-400 font-bold block mb-1">التصنيف:</label>
+                <label className="text-xs text-slate-400 font-bold block mb-1">التصنيف:</label>
                 <select
                   value={newCategoryId}
                   onChange={e => setNewCategoryId(e.target.value)}
@@ -636,7 +636,7 @@ export const BookLibrary: React.FC = () => {
               </div>
 
               <div>
-                <label className="text-[11px] text-slate-400 font-bold block mb-1">التصنيف الفرعي (اختياري):</label>
+                <label className="text-xs text-slate-400 font-bold block mb-1">التصنيف الفرعي (اختياري):</label>
                 <input
                   type="text"
                   value={newSubcategory}
@@ -647,7 +647,7 @@ export const BookLibrary: React.FC = () => {
               </div>
 
               <div>
-                <label className="text-[11px] text-slate-400 font-bold block mb-1">إجمالي عدد الصفحات:</label>
+                <label className="text-xs text-slate-400 font-bold block mb-1">إجمالي عدد الصفحات:</label>
                 <input
                   type="number"
                   value={newTotalPages}
@@ -698,7 +698,7 @@ export const BookLibrary: React.FC = () => {
 
             <form onSubmit={handleSaveEditBook} className="space-y-3">
               <div>
-                <label className="text-[11px] text-slate-400 font-bold block mb-1">عنوان الكتاب:</label>
+                <label className="text-xs text-slate-400 font-bold block mb-1">عنوان الكتاب:</label>
                 <input
                   type="text"
                   value={editingBookData.title}
@@ -709,7 +709,7 @@ export const BookLibrary: React.FC = () => {
               </div>
 
               <div>
-                <label className="text-[11px] text-slate-400 font-bold block mb-1">اسم المؤلف:</label>
+                <label className="text-xs text-slate-400 font-bold block mb-1">اسم المؤلف:</label>
                 <input
                   type="text"
                   value={editingBookData.author}
@@ -720,7 +720,7 @@ export const BookLibrary: React.FC = () => {
 
               {/* Category Field in Edit Modal */}
               <div>
-                <label className="text-[11px] text-slate-400 font-bold block mb-1">التصنيف:</label>
+                <label className="text-xs text-slate-400 font-bold block mb-1">التصنيف:</label>
                 <select
                   value={editingBookData.categoryId || 'UNCATEGORIZED'}
                   onChange={e => setEditingBookData({ ...editingBookData, categoryId: e.target.value })}
@@ -735,7 +735,7 @@ export const BookLibrary: React.FC = () => {
               </div>
 
               <div>
-                <label className="text-[11px] text-slate-400 font-bold block mb-1">التصنيف الفرعي (اختياري):</label>
+                <label className="text-xs text-slate-400 font-bold block mb-1">التصنيف الفرعي (اختياري):</label>
                 <input
                   type="text"
                   value={editingBookData.subcategory || ''}
@@ -746,7 +746,7 @@ export const BookLibrary: React.FC = () => {
               </div>
 
               <div>
-                <label className="text-[11px] text-slate-400 font-bold block mb-1">إجمالي الصفحات:</label>
+                <label className="text-xs text-slate-400 font-bold block mb-1">إجمالي الصفحات:</label>
                 <input
                   type="number"
                   value={editingBookData.totalPages}
@@ -758,7 +758,7 @@ export const BookLibrary: React.FC = () => {
               </div>
 
               <div>
-                <label className="text-[11px] text-slate-400 font-bold block mb-1">الحالة / الرف:</label>
+                <label className="text-xs text-slate-400 font-bold block mb-1">الحالة / الرف:</label>
                 <select
                   value={editingBookData.shelf}
                   onChange={e => setEditingBookData({ ...editingBookData, shelf: e.target.value as any })}
@@ -802,7 +802,7 @@ export const BookLibrary: React.FC = () => {
             <p className="text-xs text-slate-300 leading-relaxed">
               هل أنت متأكد من حذف كتاب <strong className="text-white font-bold">"{deletingBook.title}"</strong>؟
             </p>
-            <p className="text-[11px] text-slate-400 bg-slate-950/80 p-2.5 rounded-xl border border-slate-800">
+            <p className="text-xs text-slate-400 bg-slate-950/80 p-2.5 rounded-xl border border-slate-800">
               💡 سيتم تسجيل علامة الحذف (Tombstone) لضمان عدم عودته عند إعادة التحميل أو المزامنة، مع الحفاظ على أي مهارات مرتبطة دون حذفها.
             </p>
 

@@ -577,7 +577,7 @@ export const UniversityWorkspace: React.FC = () => {
       <header className="apple-card rounded-[28px] p-5 space-y-4 shadow-xl">
         <div className="flex items-center justify-between">
           <div>
-            <span className="text-[11px] font-black text-sky-300 tracking-wider uppercase flex items-center gap-1.5">
+            <span className="text-xs font-black text-sky-300 tracking-wider uppercase flex items-center gap-1.5">
               <span>AHMED STUDY PLANNER</span>
               <span className="text-sky-400">✦</span>
               <span className="text-purple-300">جامعة القاهرة • نانوتكنولوجي</span>
@@ -603,29 +603,29 @@ export const UniversityWorkspace: React.FC = () => {
         {/* Ahmed's 5 Quick Workload KPIs */}
         <div className="grid grid-cols-5 gap-1.5 text-center">
           <div className="apple-widget p-2.5 rounded-2xl">
-            <div className="text-[9px] text-slate-400 font-bold">باقي عالميد</div>
+            <div className="text-xs text-slate-400 font-bold">باقي عالميد</div>
             <div className="text-xs font-black text-red-400 font-mono mt-0.5">{daysToMidterm} يوم</div>
           </div>
           <div className="apple-widget p-2.5 rounded-2xl">
-            <div className="text-[9px] text-slate-400 font-bold">للمذاكرة</div>
+            <div className="text-xs text-slate-400 font-bold">للمذاكرة</div>
             <div className="text-xs font-black text-sky-300 font-mono mt-0.5">{lecturesToStudyCount} مح</div>
           </div>
           <div className="apple-widget p-2.5 rounded-2xl">
-            <div className="text-[9px] text-slate-400 font-bold">جاهز للتسليم</div>
+            <div className="text-xs text-slate-400 font-bold">جاهز للتسليم</div>
             <div className="text-xs font-black text-emerald-400 font-mono mt-0.5">{readyToSubmitCount} واجب</div>
           </div>
           <div className="apple-widget p-2.5 rounded-2xl">
-            <div className="text-[9px] text-slate-400 font-bold">كويز 7 أيام</div>
+            <div className="text-xs text-slate-400 font-bold">كويز 7 أيام</div>
             <div className="text-xs font-black text-amber-400 font-mono mt-0.5">{quizzesNext7Days}</div>
           </div>
           <div className="apple-widget p-2.5 rounded-2xl">
-            <div className="text-[9px] text-slate-400 font-bold">NASA & Sciora</div>
+            <div className="text-xs text-slate-400 font-bold">NASA & Sciora</div>
             <div className="text-xs font-black text-purple-300 font-mono mt-0.5">{openActivityCount} نشاط</div>
           </div>
         </div>
 
         {/* Ahmed's 6 Sub-Tabs Navigation */}
-        <div className="apple-segmented-container grid grid-cols-3 sm:grid-cols-6 gap-1 text-[11px] font-bold">
+        <div className="apple-segmented-container grid grid-cols-3 sm:grid-cols-6 gap-1 text-xs font-bold">
           <button
             type="button"
             onClick={() => setActiveTab('LECTURES')}
@@ -764,16 +764,16 @@ export const UniversityWorkspace: React.FC = () => {
               <div className="flex items-start justify-between gap-3">
                 <div className="space-y-1">
                   <div className="flex items-center gap-2">
-                    <span className="text-[10px] bg-sky-950/80 text-sky-300 font-mono font-bold px-2.5 py-0.5 rounded-full border border-sky-700/50">
+                    <span className="text-xs bg-sky-950/80 text-sky-300 font-mono font-bold px-2.5 py-0.5 rounded-full border border-sky-700/50">
                       {selectedSubject.code}
                     </span>
                     {selectedSubject.focus === 'High' && (
-                      <span className="text-[10px] bg-amber-950/80 text-amber-300 font-bold px-2 py-0.5 rounded-full border border-amber-600/40">
+                      <span className="text-xs bg-amber-950/80 text-amber-300 font-bold px-2 py-0.5 rounded-full border border-amber-600/40">
                         High Focus ⭐
                       </span>
                     )}
                     {selectedSubject.hall && (
-                      <span className="text-[10px] text-slate-400 font-mono flex items-center gap-0.5">
+                      <span className="text-xs text-slate-400 font-mono flex items-center gap-0.5">
                         <MapPin className="w-3 h-3 text-slate-500" />
                         {selectedSubject.hall}
                       </span>
@@ -795,8 +795,8 @@ export const UniversityWorkspace: React.FC = () => {
                 {selectedSubject.examDate && (
                   <div className="bg-red-950/60 border border-red-600/40 p-3 rounded-2xl text-center shrink-0 shadow-lg shadow-red-950/40">
                     <Calendar className="w-4 h-4 text-red-400 mx-auto" />
-                    <div className="text-[10px] text-red-300 font-bold mt-1">امتحان ميدترم</div>
-                    <div className="text-[11px] text-white font-mono font-black mt-0.5">
+                    <div className="text-xs text-red-300 font-bold mt-1">امتحان ميدترم</div>
+                    <div className="text-xs text-white font-mono font-black mt-0.5">
                       {selectedSubject.examDate}
                     </div>
                   </div>
@@ -832,7 +832,7 @@ export const UniversityWorkspace: React.FC = () => {
               <h3 className="text-xs font-extrabold text-slate-200 uppercase tracking-wider">
                 محاضرات المقرر ({subjectSessions.length})
               </h3>
-              <span className="text-[10px] text-slate-400 font-mono">
+              <span className="text-xs text-slate-400 font-mono">
                 Study ☑ • Revise ☑ • Solve ☑
               </span>
             </div>
@@ -848,20 +848,20 @@ export const UniversityWorkspace: React.FC = () => {
                     <div className="flex items-start justify-between gap-2">
                       <div className="space-y-1">
                         <div className="flex items-center gap-2">
-                          <span className="text-[10px] uppercase font-bold text-slate-300 bg-slate-800/80 px-2 py-0.5 rounded-md border border-slate-700/60 font-mono">
+                          <span className="text-xs uppercase font-bold text-slate-300 bg-slate-800/80 px-2 py-0.5 rounded-md border border-slate-700/60 font-mono">
                             محاضرة {session.lectureNumber || 1}
                           </span>
                           {session.materialReady ? (
-                            <span className="text-[10px] text-emerald-400 bg-emerald-950/80 px-2 py-0.5 rounded-full border border-emerald-700/40 font-bold">
+                            <span className="text-xs text-emerald-400 bg-emerald-950/80 px-2 py-0.5 rounded-full border border-emerald-700/40 font-bold">
                               الداتا جاهزة 📂
                             </span>
                           ) : (
-                            <span className="text-[10px] text-slate-500 bg-slate-900 px-2 py-0.5 rounded-full border border-slate-800">
+                            <span className="text-xs text-slate-500 bg-slate-900 px-2 py-0.5 rounded-full border border-slate-800">
                               الداتا غير متوفرة بعد
                             </span>
                           )}
                           {session.priority === 'High' && (
-                            <span className="text-[10px] text-amber-300 bg-amber-950/80 px-2 py-0.5 rounded-full border border-amber-700/40 font-bold">
+                            <span className="text-xs text-amber-300 bg-amber-950/80 px-2 py-0.5 rounded-full border border-amber-700/40 font-bold">
                               High Priority ⭐
                             </span>
                           )}
@@ -871,12 +871,12 @@ export const UniversityWorkspace: React.FC = () => {
                           {session.title}
                         </h4>
                         {session.notes && (
-                          <p className="text-[11px] text-slate-400">{session.notes}</p>
+                          <p className="text-xs text-slate-400">{session.notes}</p>
                         )}
 
                         {linkedQuizzes.length > 0 && (
                           <div className="flex flex-wrap items-center gap-1.5 pt-1.5">
-                            <span className="text-[10px] text-amber-400 font-bold flex items-center gap-1">
+                            <span className="text-xs text-amber-400 font-bold flex items-center gap-1">
                               <Brain className="w-3 h-3 text-amber-400" />
                               كويزات مرتبطة ({linkedQuizzes.length}):
                             </span>
@@ -885,7 +885,7 @@ export const UniversityWorkspace: React.FC = () => {
                               return (
                                 <span
                                   key={q.id}
-                                  className={`text-[10px] px-2.5 py-0.5 rounded-full border flex items-center gap-1.5 font-bold ${
+                                  className={`text-xs px-2.5 py-0.5 rounded-full border flex items-center gap-1.5 font-bold ${
                                     diff === 0
                                       ? 'bg-rose-500/20 text-rose-300 border-rose-500/50 animate-pulse'
                                       : diff === 1
@@ -894,10 +894,10 @@ export const UniversityWorkspace: React.FC = () => {
                                   }`}
                                 >
                                   <span>🎯 {q.topic}</span>
-                                  <span className="font-mono text-[9px] opacity-80">({q.quizDate})</span>
-                                  {diff === 0 && <span className="text-[9px] font-black text-rose-400">اليوم! 🚨</span>}
-                                  {diff === 1 && <span className="text-[9px] font-black text-amber-400">غداً! ⚡</span>}
-                                  {diff > 1 && diff <= 3 && <span className="text-[9px] font-semibold text-sky-400">بعد {diff} أيام</span>}
+                                  <span className="font-mono text-xs opacity-80">({q.quizDate})</span>
+                                  {diff === 0 && <span className="text-xs font-black text-rose-400">اليوم! 🚨</span>}
+                                  {diff === 1 && <span className="text-xs font-black text-amber-400">غداً! ⚡</span>}
+                                  {diff > 1 && diff <= 3 && <span className="text-xs font-semibold text-sky-400">بعد {diff} أيام</span>}
                                 </span>
                               );
                             })}
@@ -909,7 +909,7 @@ export const UniversityWorkspace: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => setQuickLinkSession(session)}
-                          className={`px-2.5 py-1.5 rounded-xl border text-[11px] font-bold flex items-center gap-1.5 pressable cursor-pointer shadow-md transition-all ${
+                          className={`px-2.5 py-1.5 rounded-xl border text-xs font-bold flex items-center gap-1.5 pressable cursor-pointer shadow-md transition-all ${
                             linkedQuizzes.length > 0
                               ? 'bg-amber-500/20 text-amber-300 border-amber-500/40 hover:bg-amber-500/30'
                               : 'bg-slate-800/80 text-slate-300 border-slate-700/60 hover:text-amber-300 hover:border-amber-500/40'
@@ -919,7 +919,7 @@ export const UniversityWorkspace: React.FC = () => {
                           <Brain className="w-3.5 h-3.5 text-amber-400" />
                           <span className="hidden sm:inline">ربط بكويز</span>
                           {linkedQuizzes.length > 0 && (
-                            <span className="w-4 h-4 rounded-full bg-amber-500 text-slate-950 text-[10px] font-black flex items-center justify-center">
+                            <span className="w-4 h-4 rounded-full bg-amber-500 text-slate-950 text-xs font-black flex items-center justify-center">
                               {linkedQuizzes.length}
                             </span>
                           )}
@@ -928,7 +928,7 @@ export const UniversityWorkspace: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => setReviewingSession(session)}
-                          className="bg-purple-900/40 hover:bg-purple-800/60 text-purple-200 border border-purple-500/50 text-[11px] font-bold px-3 py-1.5 rounded-xl flex items-center gap-1.5 pressable cursor-pointer shadow-md"
+                          className="bg-purple-900/40 hover:bg-purple-800/60 text-purple-200 border border-purple-500/50 text-xs font-bold px-3 py-1.5 rounded-xl flex items-center gap-1.5 pressable cursor-pointer shadow-md"
                         >
                           <RotateCw className="w-3.5 h-3.5 text-purple-400" />
                           <span>FSRS</span>
@@ -969,7 +969,7 @@ export const UniversityWorkspace: React.FC = () => {
                           : 'bg-slate-900/60 border-slate-800 text-slate-400'
                       }`}
                     >
-                      <div className="text-[9px]">الداتا مجهزة</div>
+                      <div className="text-xs">الداتا مجهزة</div>
                       <div className="text-xs font-mono font-bold mt-0.5">
                         {session.materialReady ? '1 ☑' : '0 ☐'}
                       </div>
@@ -985,7 +985,7 @@ export const UniversityWorkspace: React.FC = () => {
                           : 'bg-slate-900/60 border-slate-800 text-slate-400'
                       }`}
                     >
-                      <div className="text-[9px]">Study (مذاكرة)</div>
+                      <div className="text-xs">Study (مذاكرة)</div>
                       <div className="text-xs font-mono font-bold mt-0.5">
                         {session.studyDone ? '1 ☑' : '0 ☐'}
                       </div>
@@ -1001,7 +1001,7 @@ export const UniversityWorkspace: React.FC = () => {
                           : 'bg-slate-900/60 border-slate-800 text-slate-400'
                       }`}
                     >
-                      <div className="text-[9px]">Revise (مراجعة)</div>
+                      <div className="text-xs">Revise (مراجعة)</div>
                       <div className="text-xs font-mono font-bold mt-0.5">
                         {session.reviseDone ? '1 ☑' : '0 ☐'}
                       </div>
@@ -1017,7 +1017,7 @@ export const UniversityWorkspace: React.FC = () => {
                           : 'bg-slate-900/60 border-slate-800 text-slate-400'
                       }`}
                     >
-                      <div className="text-[9px]">Solve (حل شيت)</div>
+                      <div className="text-xs">Solve (حل شيت)</div>
                       <div className="text-xs font-mono font-bold mt-0.5">
                         {session.solveDone ? '1 ☑' : '0 ☐'}
                       </div>
@@ -1056,7 +1056,7 @@ export const UniversityWorkspace: React.FC = () => {
               <h3 className="text-xs font-extrabold text-slate-200 uppercase tracking-wider">
                 جدول التكليفات والواجبات ({academicAssignments.length})
               </h3>
-              <p className="text-[11px] text-slate-400">
+              <p className="text-xs text-slate-400">
                 القاعدة: الواجب الـ Completed فقط يفضل ظاهر في قائمتك لحد ما يتعلم Submitted!
               </p>
             </div>
@@ -1082,10 +1082,10 @@ export const UniversityWorkspace: React.FC = () => {
                 <div className="flex items-start justify-between gap-2">
                   <div className="space-y-1">
                     <div className="flex items-center gap-2">
-                      <span className="text-[10px] bg-slate-800 text-slate-300 px-2 py-0.5 rounded-md font-mono">
+                      <span className="text-xs bg-slate-800 text-slate-300 px-2 py-0.5 rounded-md font-mono">
                         {asgn.subjectName}
                       </span>
-                      <span className="text-[10px] text-amber-300 bg-amber-950/80 px-2 py-0.5 rounded-full border border-amber-700/40 font-mono">
+                      <span className="text-xs text-amber-300 bg-amber-950/80 px-2 py-0.5 rounded-full border border-amber-700/40 font-mono">
                         موعد التسليم: {asgn.deadline}
                       </span>
                     </div>
@@ -1173,7 +1173,7 @@ export const UniversityWorkspace: React.FC = () => {
               <h3 className="text-xs font-extrabold text-slate-200 uppercase tracking-wider">
                 جدول الكويزات والامتحانات ({academicQuizzes.length})
               </h3>
-              <p className="text-[11px] text-slate-400">
+              <p className="text-xs text-slate-400">
                 علم على الاستعداد والحضور، وسجل درجتك اختيارياً!
               </p>
             </div>
@@ -1197,17 +1197,17 @@ export const UniversityWorkspace: React.FC = () => {
                 <div className="flex items-start justify-between gap-2">
                   <div className="space-y-1.5 flex-1 min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <span className="text-[10px] bg-slate-800 text-slate-300 px-2 py-0.5 rounded-md font-mono">
+                      <span className="text-xs bg-slate-800 text-slate-300 px-2 py-0.5 rounded-md font-mono">
                         {quiz.subjectName}
                       </span>
-                      <span className="text-[10px] text-amber-300 bg-amber-950/80 px-2 py-0.5 rounded-full border border-amber-700/40 font-mono">
+                      <span className="text-xs text-amber-300 bg-amber-950/80 px-2 py-0.5 rounded-full border border-amber-700/40 font-mono">
                         تاريخ الكويز: {quiz.quizDate}
                       </span>
                       {(() => {
                         const diff = getCalendarDaysDiff(quiz.quizDate);
-                        if (diff === 0) return <span className="text-[10px] bg-rose-500/20 text-rose-300 border border-rose-500/40 px-2 py-0.5 rounded-full font-bold animate-pulse">كويز اليوم! 🚨</span>;
-                        if (diff === 1) return <span className="text-[10px] bg-amber-500/20 text-amber-300 border border-amber-500/40 px-2 py-0.5 rounded-full font-bold">كويز غداً! ⚡</span>;
-                        if (diff > 1 && diff <= 3) return <span className="text-[10px] bg-sky-500/20 text-sky-300 border border-sky-500/40 px-2 py-0.5 rounded-full font-bold">بعد {diff} أيام 📅</span>;
+                        if (diff === 0) return <span className="text-xs bg-rose-500/20 text-rose-300 border border-rose-500/40 px-2 py-0.5 rounded-full font-bold animate-pulse">كويز اليوم! 🚨</span>;
+                        if (diff === 1) return <span className="text-xs bg-amber-500/20 text-amber-300 border border-amber-500/40 px-2 py-0.5 rounded-full font-bold">كويز غداً! ⚡</span>;
+                        if (diff > 1 && diff <= 3) return <span className="text-xs bg-sky-500/20 text-sky-300 border border-sky-500/40 px-2 py-0.5 rounded-full font-bold">بعد {diff} أيام 📅</span>;
                         return null;
                       })()}
                     </div>
@@ -1217,7 +1217,7 @@ export const UniversityWorkspace: React.FC = () => {
                     </h4>
 
                     {quiz.syllabusScope && (
-                      <p className="text-[11px] text-slate-400">نطاق المنهج: {quiz.syllabusScope}</p>
+                      <p className="text-xs text-slate-400">نطاق المنهج: {quiz.syllabusScope}</p>
                     )}
 
                     {/* Attached Lectures List & Readiness Check */}
@@ -1229,14 +1229,14 @@ export const UniversityWorkspace: React.FC = () => {
 
                       return (
                         <div className="space-y-1 pt-1">
-                          <div className="flex items-center gap-1.5 text-[11px] text-slate-400">
+                          <div className="flex items-center gap-1.5 text-xs text-slate-400">
                             <span className="font-semibold text-slate-300">المحاضرات الداخلة:</span>
                             {hasUnstudied ? (
-                              <span className="text-[10px] text-rose-400 font-bold bg-rose-950/60 px-1.5 py-0.5 rounded border border-rose-800/50">
+                              <span className="text-xs text-rose-400 font-bold bg-rose-950/60 px-1.5 py-0.5 rounded border border-rose-800/50">
                                 محاضرات لم تُدرس بعد ⚠️
                               </span>
                             ) : (
-                              <span className="text-[10px] text-emerald-400 font-bold bg-emerald-950/60 px-1.5 py-0.5 rounded border border-emerald-800/50">
+                              <span className="text-xs text-emerald-400 font-bold bg-emerald-950/60 px-1.5 py-0.5 rounded border border-emerald-800/50">
                                 جاهزة للمراجعة ✓
                               </span>
                             )}
@@ -1245,7 +1245,7 @@ export const UniversityWorkspace: React.FC = () => {
                             {attachedSessions.map(sess => (
                               <span
                                 key={sess.id}
-                                className={`text-[10px] px-2 py-0.5 rounded-md border font-medium flex items-center gap-1 ${
+                                className={`text-xs px-2 py-0.5 rounded-md border font-medium flex items-center gap-1 ${
                                   sess.studyDone 
                                     ? 'bg-emerald-950/50 border-emerald-700/40 text-emerald-300' 
                                     : 'bg-amber-950/50 border-amber-700/40 text-amber-300'
@@ -1354,7 +1354,7 @@ export const UniversityWorkspace: React.FC = () => {
                 <Calendar className="w-4 h-4 text-sky-400" />
                 <span>جدول المحاضرات والسكاشن الأسبوعي 🏫</span>
               </h3>
-              <p className="text-[11px] text-slate-400 mt-0.5">
+              <p className="text-xs text-slate-400 mt-0.5">
                 تنظيم وتعديل حصص الأسبوع ومواعيدها مع مزامنة فورية على كل أجهزتك
               </p>
             </div>
@@ -1397,7 +1397,7 @@ export const UniversityWorkspace: React.FC = () => {
                 >
                   <span>{day}</span>
                   {count > 0 && (
-                    <span className={`text-[10px] px-1.5 py-0.2 rounded-full font-mono ${
+                    <span className={`text-xs px-1.5 py-0.2 rounded-full font-mono ${
                       selectedTimetableDay === day ? 'bg-slate-950/20 text-slate-950' : 'bg-slate-800 text-sky-400'
                     }`}>
                       {count}
@@ -1446,7 +1446,7 @@ export const UniversityWorkspace: React.FC = () => {
                   <div className="flex items-center justify-between border-b border-slate-800/80 pb-2.5">
                     <div className="flex items-center gap-2">
                       <span className="text-base font-black text-sky-400">{day}</span>
-                      <span className="text-[10px] text-slate-400 bg-slate-900/90 px-2 py-0.5 rounded-full border border-slate-800 font-bold">
+                      <span className="text-xs text-slate-400 bg-slate-900/90 px-2 py-0.5 rounded-full border border-slate-800 font-bold">
                         {daySlots.length} {daySlots.length === 1 ? 'حصة' : 'حصص'}
                       </span>
                     </div>
@@ -1458,7 +1458,7 @@ export const UniversityWorkspace: React.FC = () => {
                       title={`إضافة حصة جديدة ليوم ${day}`}
                     >
                       <Plus className="w-3.5 h-3.5" />
-                      <span className="text-[11px]">إضافة</span>
+                      <span className="text-xs">إضافة</span>
                     </button>
                   </div>
 
@@ -1470,13 +1470,13 @@ export const UniversityWorkspace: React.FC = () => {
                       >
                         <div className="space-y-1.5 min-w-0 flex-1">
                           <div className="flex items-center flex-wrap gap-2">
-                            <span className="text-[10px] bg-slate-800 text-sky-300 font-mono font-bold px-2 py-0.5 rounded-md border border-slate-700/50">
+                            <span className="text-xs bg-slate-800 text-sky-300 font-mono font-bold px-2 py-0.5 rounded-md border border-slate-700/50">
                               {slot.subjectCode}
                             </span>
                             <span className="text-xs sm:text-sm font-bold text-white break-words leading-snug">
                               {slot.subjectName}
                             </span>
-                            <span className={`text-[9px] px-2 py-0.5 rounded-full font-bold border ${
+                            <span className={`text-xs px-2 py-0.5 rounded-full font-bold border ${
                               slot.format === 'Online'
                                 ? 'bg-purple-950/70 border-purple-700/50 text-purple-300'
                                 : 'bg-emerald-950/70 border-emerald-700/50 text-emerald-300'
@@ -1485,7 +1485,7 @@ export const UniversityWorkspace: React.FC = () => {
                             </span>
                           </div>
 
-                          <div className="text-[11px] text-slate-400 flex items-center flex-wrap gap-x-3 gap-y-1 font-medium">
+                          <div className="text-xs text-slate-400 flex items-center flex-wrap gap-x-3 gap-y-1 font-medium">
                             <span className="inline-flex items-center gap-1 text-slate-300 font-mono">
                               <Clock className="w-3 h-3 text-sky-400" />
                               <span>{slot.startTime} {slot.endTime ? `– ${slot.endTime}` : '(غير محدد النهاية)'}</span>
@@ -1497,7 +1497,7 @@ export const UniversityWorkspace: React.FC = () => {
                           </div>
 
                           {slot.notes && (
-                            <p className="text-[11px] text-slate-400 bg-slate-950/40 px-2 py-1 rounded-lg border border-slate-800/60 inline-block mt-0.5">
+                            <p className="text-xs text-slate-400 bg-slate-950/40 px-2 py-1 rounded-lg border border-slate-800/60 inline-block mt-0.5">
                               {slot.notes}
                             </p>
                           )}
@@ -1563,7 +1563,7 @@ export const UniversityWorkspace: React.FC = () => {
               <h3 className="text-xs font-extrabold text-slate-200 uppercase tracking-wider">
                 الأنشطة والمسابقات (NASA & Sciora) 🚀
               </h3>
-              <p className="text-[11px] text-slate-400">
+              <p className="text-xs text-slate-400">
                 سجل مهامك بالأنشطة الخارجية وتابع مواعيد المسابقة!
               </p>
             </div>
@@ -1586,11 +1586,11 @@ export const UniversityWorkspace: React.FC = () => {
               >
                 <div className="space-y-1 flex-1 min-w-0">
                   <div className="flex items-center gap-2">
-                    <span className="text-[10px] bg-purple-950/80 text-purple-300 font-bold px-2 py-0.5 rounded-full border border-purple-800/40">
+                    <span className="text-xs bg-purple-950/80 text-purple-300 font-bold px-2 py-0.5 rounded-full border border-purple-800/40">
                       {act.activityName}
                     </span>
                     {act.deadline && (
-                      <span className="text-[10px] text-slate-400 font-mono">
+                      <span className="text-xs text-slate-400 font-mono">
                         الموعد: {act.deadline}
                       </span>
                     )}
@@ -1600,7 +1600,7 @@ export const UniversityWorkspace: React.FC = () => {
                     {act.taskName}
                   </h4>
                   {act.notes && (
-                    <p className="text-[10px] text-slate-500 truncate">{act.notes}</p>
+                    <p className="text-xs text-slate-500 truncate">{act.notes}</p>
                   )}
                 </div>
 
@@ -1669,7 +1669,7 @@ export const UniversityWorkspace: React.FC = () => {
                     key={cat}
                     type="button"
                     onClick={() => setNewSkillCategory(cat)}
-                    className={`flex-1 py-1.5 px-2 text-[11px] rounded-xl border font-bold transition-all pressable cursor-pointer ${
+                    className={`flex-1 py-1.5 px-2 text-xs rounded-xl border font-bold transition-all pressable cursor-pointer ${
                       newSkillCategory === cat 
                         ? 'bg-purple-500 text-white border-purple-400 shadow-md' 
                         : 'bg-slate-900 border-slate-800 text-slate-400'
@@ -1725,7 +1725,7 @@ export const UniversityWorkspace: React.FC = () => {
               >
                 <div className="flex items-start justify-between gap-2">
                   <div>
-                    <span className={`text-[10px] px-2.5 py-0.5 rounded-full border font-bold inline-flex items-center gap-1 ${
+                    <span className={`text-xs px-2.5 py-0.5 rounded-full border font-bold inline-flex items-center gap-1 ${
                       skill.category === 'لغات'
                         ? 'bg-emerald-950/80 text-emerald-300 border-emerald-800/40'
                         : skill.category === 'علمي'
@@ -1752,7 +1752,7 @@ export const UniversityWorkspace: React.FC = () => {
                 {/* Dual Metric Bars */}
                 <div className="space-y-2.5 pt-1 border-t border-slate-800/60">
                   <div className="space-y-1">
-                    <div className="flex items-center justify-between text-[11px] text-slate-300">
+                    <div className="flex items-center justify-between text-xs text-slate-300">
                       <span className="flex items-center gap-1.5 text-slate-400">
                         <Video className="w-3.5 h-3.5 text-sky-400" />
                         استهلاك الكورسات والمصادر:
@@ -1768,7 +1768,7 @@ export const UniversityWorkspace: React.FC = () => {
                   </div>
 
                   <div className="space-y-1">
-                    <div className="flex items-center justify-between text-[11px] text-slate-300">
+                    <div className="flex items-center justify-between text-xs text-slate-300">
                       <span className="flex items-center gap-1.5 text-slate-400">
                         <Award className="w-3.5 h-3.5 text-purple-400" />
                         الإتقان العملي والمشاريع:
@@ -1811,7 +1811,7 @@ export const UniversityWorkspace: React.FC = () => {
 
             <form onSubmit={handleCreateSubject} className="space-y-3">
               <div>
-                <label className="text-[11px] text-slate-400 font-bold block mb-1">اسم المقرر / المادة:</label>
+                <label className="text-xs text-slate-400 font-bold block mb-1">اسم المقرر / المادة:</label>
                 <input
                   type="text"
                   value={subName}
@@ -1825,7 +1825,7 @@ export const UniversityWorkspace: React.FC = () => {
 
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label className="text-[11px] text-slate-400 font-bold block mb-1">كود المادة:</label>
+                  <label className="text-xs text-slate-400 font-bold block mb-1">كود المادة:</label>
                   <input
                     type="text"
                     value={subCode}
@@ -1838,7 +1838,7 @@ export const UniversityWorkspace: React.FC = () => {
                 </div>
 
                 <div>
-                  <label className="text-[11px] text-slate-400 font-bold block mb-1">الأولوية (Focus):</label>
+                  <label className="text-xs text-slate-400 font-bold block mb-1">الأولوية (Focus):</label>
                   <select
                     value={subFocus}
                     onChange={e => setSubFocus(e.target.value as any)}
@@ -1851,7 +1851,7 @@ export const UniversityWorkspace: React.FC = () => {
               </div>
 
               <div>
-                <label className="text-[11px] text-slate-400 font-bold block mb-1">المحاضر / دكتور المقرر:</label>
+                <label className="text-xs text-slate-400 font-bold block mb-1">المحاضر / دكتور المقرر:</label>
                 <input
                   type="text"
                   value={subProfessor}
@@ -1862,7 +1862,7 @@ export const UniversityWorkspace: React.FC = () => {
               </div>
 
               <div>
-                <label className="text-[11px] text-slate-400 font-bold block mb-1">تاريخ امتحان الميدترم:</label>
+                <label className="text-xs text-slate-400 font-bold block mb-1">تاريخ امتحان الميدترم:</label>
                 <input
                   type="date"
                   value={subExamDate}
@@ -1913,7 +1913,7 @@ export const UniversityWorkspace: React.FC = () => {
 
             <form onSubmit={handleUpdateSubject} className="space-y-3">
               <div>
-                <label className="text-[11px] text-slate-400 font-bold block mb-1">اسم المقرر:</label>
+                <label className="text-xs text-slate-400 font-bold block mb-1">اسم المقرر:</label>
                 <input
                   type="text"
                   value={subName}
@@ -1925,7 +1925,7 @@ export const UniversityWorkspace: React.FC = () => {
 
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label className="text-[11px] text-slate-400 font-bold block mb-1">كود المادة:</label>
+                  <label className="text-xs text-slate-400 font-bold block mb-1">كود المادة:</label>
                   <input
                     type="text"
                     value={subCode}
@@ -1937,7 +1937,7 @@ export const UniversityWorkspace: React.FC = () => {
                 </div>
 
                 <div>
-                  <label className="text-[11px] text-slate-400 font-bold block mb-1">التركيز (Focus):</label>
+                  <label className="text-xs text-slate-400 font-bold block mb-1">التركيز (Focus):</label>
                   <select
                     value={subFocus}
                     onChange={e => setSubFocus(e.target.value as any)}
@@ -1950,7 +1950,7 @@ export const UniversityWorkspace: React.FC = () => {
               </div>
 
               <div>
-                <label className="text-[11px] text-slate-400 font-bold block mb-1">المحاضر:</label>
+                <label className="text-xs text-slate-400 font-bold block mb-1">المحاضر:</label>
                 <input
                   type="text"
                   value={subProfessor}
@@ -1960,7 +1960,7 @@ export const UniversityWorkspace: React.FC = () => {
               </div>
 
               <div>
-                <label className="text-[11px] text-slate-400 font-bold block mb-1">موعد الامتحان:</label>
+                <label className="text-xs text-slate-400 font-bold block mb-1">موعد الامتحان:</label>
                 <input
                   type="date"
                   value={subExamDate}
@@ -2025,7 +2025,7 @@ export const UniversityWorkspace: React.FC = () => {
 
               <div className="grid grid-cols-3 gap-2">
                 <div className="col-span-1">
-                  <label className="text-[11px] text-slate-400 font-bold block mb-1">رقم المحاضرة:</label>
+                  <label className="text-xs text-slate-400 font-bold block mb-1">رقم المحاضرة:</label>
                   <input
                     type="number"
                     value={newLectureNum}
@@ -2036,7 +2036,7 @@ export const UniversityWorkspace: React.FC = () => {
                   />
                 </div>
                 <div className="col-span-2">
-                  <label className="text-[11px] text-slate-400 font-bold block mb-1">عنوان المحاضرة:</label>
+                  <label className="text-xs text-slate-400 font-bold block mb-1">عنوان المحاضرة:</label>
                   <input
                     type="text"
                     value={newLectureTitle}
@@ -2057,7 +2057,7 @@ export const UniversityWorkspace: React.FC = () => {
                 return (
                   <div className="space-y-1.5 pt-1">
                     <div className="flex items-center justify-between">
-                      <label className="text-[11px] text-slate-300 font-bold flex items-center gap-1.5">
+                      <label className="text-xs text-slate-300 font-bold flex items-center gap-1.5">
                         <Brain className="w-3.5 h-3.5 text-amber-400" />
                         <span>ربط بكويزات هذا المقرر ({newLectureQuizIds.length}):</span>
                       </label>
@@ -2066,7 +2066,7 @@ export const UniversityWorkspace: React.FC = () => {
                           <button
                             type="button"
                             onClick={() => setNewLectureQuizIds(subjectQuizzes.map(q => q.id))}
-                            className="text-[10px] text-sky-400 hover:text-sky-300"
+                            className="text-xs text-sky-400 hover:text-sky-300"
                           >
                             تحديد الكل
                           </button>
@@ -2075,7 +2075,7 @@ export const UniversityWorkspace: React.FC = () => {
                           <button
                             type="button"
                             onClick={() => setNewLectureQuizIds([])}
-                            className="text-[10px] text-amber-400 hover:text-amber-300"
+                            className="text-xs text-amber-400 hover:text-amber-300"
                           >
                             مسح التحديد
                           </button>
@@ -2103,14 +2103,14 @@ export const UniversityWorkspace: React.FC = () => {
                             }`}
                           >
                             <div className="flex items-center gap-2 truncate">
-                              <span className={`w-3.5 h-3.5 rounded flex items-center justify-center border text-[9px] ${
+                              <span className={`w-3.5 h-3.5 rounded flex items-center justify-center border text-xs ${
                                 isSelected ? 'bg-amber-500 border-amber-400 text-slate-950 font-black' : 'border-slate-700'
                               }`}>
                                 {isSelected ? '✓' : ''}
                               </span>
                               <span className="truncate">{quiz.topic}</span>
                             </div>
-                            <span className="text-[10px] text-slate-400 font-mono">
+                            <span className="text-xs text-slate-400 font-mono">
                               {quiz.quizDate}
                             </span>
                           </button>
@@ -2164,7 +2164,7 @@ export const UniversityWorkspace: React.FC = () => {
             <form onSubmit={handleSaveEditLecture} className="space-y-3">
               <div className="grid grid-cols-3 gap-2">
                 <div className="col-span-1">
-                  <label className="text-[11px] text-slate-400 font-bold block mb-1">رقم المحاضرة:</label>
+                  <label className="text-xs text-slate-400 font-bold block mb-1">رقم المحاضرة:</label>
                   <input
                     type="number"
                     value={editLectureNum}
@@ -2175,7 +2175,7 @@ export const UniversityWorkspace: React.FC = () => {
                   />
                 </div>
                 <div className="col-span-2">
-                  <label className="text-[11px] text-slate-400 font-bold block mb-1">عنوان المحاضرة:</label>
+                  <label className="text-xs text-slate-400 font-bold block mb-1">عنوان المحاضرة:</label>
                   <input
                     type="text"
                     value={editLectureTitle}
@@ -2189,7 +2189,7 @@ export const UniversityWorkspace: React.FC = () => {
               </div>
 
               <div>
-                <label className="text-[11px] text-slate-400 font-bold block mb-1">الأولوية:</label>
+                <label className="text-xs text-slate-400 font-bold block mb-1">الأولوية:</label>
                 <select
                   value={editLecturePriority}
                   onChange={e => setEditLecturePriority(e.target.value as 'High' | 'Normal')}
@@ -2201,7 +2201,7 @@ export const UniversityWorkspace: React.FC = () => {
               </div>
 
               <div>
-                <label className="text-[11px] text-slate-400 font-bold block mb-1">ملاحظات وروابط (اختياري):</label>
+                <label className="text-xs text-slate-400 font-bold block mb-1">ملاحظات وروابط (اختياري):</label>
                 <textarea
                   value={editLectureNotes}
                   onChange={e => setEditLectureNotes(e.target.value)}
@@ -2219,7 +2219,7 @@ export const UniversityWorkspace: React.FC = () => {
                 return (
                   <div className="space-y-1.5 pt-1">
                     <div className="flex items-center justify-between">
-                      <label className="text-[11px] text-slate-300 font-bold flex items-center gap-1.5">
+                      <label className="text-xs text-slate-300 font-bold flex items-center gap-1.5">
                         <Brain className="w-3.5 h-3.5 text-amber-400" />
                         <span>ربط بكويزات هذا المقرر ({editLectureQuizIds.length}):</span>
                       </label>
@@ -2228,7 +2228,7 @@ export const UniversityWorkspace: React.FC = () => {
                           <button
                             type="button"
                             onClick={() => setEditLectureQuizIds(subjectQuizzes.map(q => q.id))}
-                            className="text-[10px] text-sky-400 hover:text-sky-300"
+                            className="text-xs text-sky-400 hover:text-sky-300"
                           >
                             تحديد الكل
                           </button>
@@ -2237,7 +2237,7 @@ export const UniversityWorkspace: React.FC = () => {
                           <button
                             type="button"
                             onClick={() => setEditLectureQuizIds([])}
-                            className="text-[10px] text-amber-400 hover:text-amber-300"
+                            className="text-xs text-amber-400 hover:text-amber-300"
                           >
                             مسح التحديد
                           </button>
@@ -2265,14 +2265,14 @@ export const UniversityWorkspace: React.FC = () => {
                             }`}
                           >
                             <div className="flex items-center gap-2 truncate">
-                              <span className={`w-3.5 h-3.5 rounded flex items-center justify-center border text-[9px] ${
+                              <span className={`w-3.5 h-3.5 rounded flex items-center justify-center border text-xs ${
                                 isSelected ? 'bg-amber-500 border-amber-400 text-slate-950 font-black' : 'border-slate-700'
                               }`}>
                                 {isSelected ? '✓' : ''}
                               </span>
                               <span className="truncate">{quiz.topic}</span>
                             </div>
-                            <span className="text-[10px] text-slate-400 font-mono">
+                            <span className="text-xs text-slate-400 font-mono">
                               {quiz.quizDate}
                             </span>
                           </button>
@@ -2325,7 +2325,7 @@ export const UniversityWorkspace: React.FC = () => {
 
             <form onSubmit={handleCreateAssignment} className="space-y-3">
               <div>
-                <label className="text-[11px] text-slate-400 font-bold block mb-1">اسم التكليف / الشيت:</label>
+                <label className="text-xs text-slate-400 font-bold block mb-1">اسم التكليف / الشيت:</label>
                 <input
                   type="text"
                   value={asgnName}
@@ -2338,7 +2338,7 @@ export const UniversityWorkspace: React.FC = () => {
               </div>
 
               <div>
-                <label className="text-[11px] text-slate-400 font-bold block mb-1">المقرر التابع له:</label>
+                <label className="text-xs text-slate-400 font-bold block mb-1">المقرر التابع له:</label>
                 <select
                   value={asgnSubId || selectedSubject?.id}
                   onChange={e => setAsgnSubId(e.target.value)}
@@ -2351,7 +2351,7 @@ export const UniversityWorkspace: React.FC = () => {
               </div>
 
               <div>
-                <label className="text-[11px] text-slate-400 font-bold block mb-1">موعد التسليم (Deadline):</label>
+                <label className="text-xs text-slate-400 font-bold block mb-1">موعد التسليم (Deadline):</label>
                 <input
                   type="date"
                   value={asgnDeadline}
@@ -2403,7 +2403,7 @@ export const UniversityWorkspace: React.FC = () => {
 
             <form onSubmit={handleCreateQuiz} className="space-y-3">
               <div>
-                <label className="text-[11px] text-slate-400 font-bold block mb-1">موضوع الكويز:</label>
+                <label className="text-xs text-slate-400 font-bold block mb-1">موضوع الكويز:</label>
                 <input
                   type="text"
                   value={quizTopic}
@@ -2416,7 +2416,7 @@ export const UniversityWorkspace: React.FC = () => {
               </div>
 
               <div>
-                <label className="text-[11px] text-slate-400 font-bold block mb-1">المقرر:</label>
+                <label className="text-xs text-slate-400 font-bold block mb-1">المقرر:</label>
                 <select
                   value={quizSubId || selectedSubject?.id}
                   onChange={e => setQuizSubId(e.target.value)}
@@ -2429,7 +2429,7 @@ export const UniversityWorkspace: React.FC = () => {
               </div>
 
               <div>
-                <label className="text-[11px] text-slate-400 font-bold block mb-1">تاريخ الكويز:</label>
+                <label className="text-xs text-slate-400 font-bold block mb-1">تاريخ الكويز:</label>
                 <input
                   type="date"
                   value={quizDate}
@@ -2451,7 +2451,7 @@ export const UniversityWorkspace: React.FC = () => {
                 return (
                   <div>
                     <div className="flex items-center justify-between mb-1">
-                      <label className="text-[11px] text-slate-300 font-bold block">
+                      <label className="text-xs text-slate-300 font-bold block">
                         تحديد المحاضرات الداخلة ({quizLectureIds.length} من {targetSessions.length}):
                       </label>
                       <div className="flex items-center gap-2">
@@ -2459,7 +2459,7 @@ export const UniversityWorkspace: React.FC = () => {
                           <button
                             type="button"
                             onClick={() => setQuizLectureIds(targetSessions.map(s => s.id))}
-                            className="text-[10px] text-sky-400 hover:text-sky-300"
+                            className="text-xs text-sky-400 hover:text-sky-300"
                           >
                             تحديد الكل
                           </button>
@@ -2468,7 +2468,7 @@ export const UniversityWorkspace: React.FC = () => {
                           <button
                             type="button"
                             onClick={() => setQuizLectureIds([])}
-                            className="text-[10px] text-amber-400 hover:text-amber-300"
+                            className="text-xs text-amber-400 hover:text-amber-300"
                           >
                             مسح التحديد
                           </button>
@@ -2497,7 +2497,7 @@ export const UniversityWorkspace: React.FC = () => {
                             }`}
                           >
                             <div className="flex items-center gap-2 truncate">
-                              <span className={`w-3.5 h-3.5 rounded flex items-center justify-center border text-[9px] ${
+                              <span className={`w-3.5 h-3.5 rounded flex items-center justify-center border text-xs ${
                                 isSelected ? 'bg-amber-500 border-amber-400 text-slate-950 font-black' : 'border-slate-700'
                               }`}>
                                 {isSelected ? '✓' : ''}
@@ -2506,7 +2506,7 @@ export const UniversityWorkspace: React.FC = () => {
                                 {sess.lectureNumber ? `م${sess.lectureNumber}: ` : ''}{sess.title}
                               </span>
                             </div>
-                            <span className={`text-[10px] px-1.5 py-0.5 rounded font-mono ${
+                            <span className={`text-xs px-1.5 py-0.5 rounded font-mono ${
                               sess.studyDone ? 'text-emerald-400 bg-emerald-950/60' : 'text-amber-400 bg-amber-950/60'
                             }`}>
                               {sess.studyDone ? 'مدروسة' : 'لم تدرس'}
@@ -2520,7 +2520,7 @@ export const UniversityWorkspace: React.FC = () => {
               })()}
 
               <div>
-                <label className="text-[11px] text-slate-400 font-bold block mb-1">النطاق والمنهج (اختياري):</label>
+                <label className="text-xs text-slate-400 font-bold block mb-1">النطاق والمنهج (اختياري):</label>
                 <input
                   type="text"
                   value={quizSyllabus}
@@ -2572,7 +2572,7 @@ export const UniversityWorkspace: React.FC = () => {
 
             <form onSubmit={handleUpdateQuiz} className="space-y-3">
               <div>
-                <label className="text-[11px] text-slate-400 font-bold block mb-1">موضوع الكويز:</label>
+                <label className="text-xs text-slate-400 font-bold block mb-1">موضوع الكويز:</label>
                 <input
                   type="text"
                   value={editQuizTopic}
@@ -2585,7 +2585,7 @@ export const UniversityWorkspace: React.FC = () => {
               </div>
 
               <div>
-                <label className="text-[11px] text-slate-400 font-bold block mb-1">المقرر:</label>
+                <label className="text-xs text-slate-400 font-bold block mb-1">المقرر:</label>
                 <select
                   value={editQuizSubId}
                   onChange={e => {
@@ -2601,7 +2601,7 @@ export const UniversityWorkspace: React.FC = () => {
               </div>
 
               <div>
-                <label className="text-[11px] text-slate-400 font-bold block mb-1">تاريخ الكويز:</label>
+                <label className="text-xs text-slate-400 font-bold block mb-1">تاريخ الكويز:</label>
                 <input
                   type="date"
                   value={editQuizDate}
@@ -2622,7 +2622,7 @@ export const UniversityWorkspace: React.FC = () => {
                 return (
                   <div>
                     <div className="flex items-center justify-between mb-1">
-                      <label className="text-[11px] text-slate-300 font-bold block">
+                      <label className="text-xs text-slate-300 font-bold block">
                         تحديد المحاضرات الداخلة ({editQuizLectureIds.length} من {targetSessions.length}):
                       </label>
                       <div className="flex items-center gap-2">
@@ -2630,7 +2630,7 @@ export const UniversityWorkspace: React.FC = () => {
                           <button
                             type="button"
                             onClick={() => setEditQuizLectureIds(targetSessions.map(s => s.id))}
-                            className="text-[10px] text-sky-400 hover:text-sky-300"
+                            className="text-xs text-sky-400 hover:text-sky-300"
                           >
                             تحديد الكل
                           </button>
@@ -2639,7 +2639,7 @@ export const UniversityWorkspace: React.FC = () => {
                           <button
                             type="button"
                             onClick={() => setEditQuizLectureIds([])}
-                            className="text-[10px] text-amber-400 hover:text-amber-300"
+                            className="text-xs text-amber-400 hover:text-amber-300"
                           >
                             مسح التحديد
                           </button>
@@ -2668,7 +2668,7 @@ export const UniversityWorkspace: React.FC = () => {
                             }`}
                           >
                             <div className="flex items-center gap-2 truncate">
-                              <span className={`w-3.5 h-3.5 rounded flex items-center justify-center border text-[9px] ${
+                              <span className={`w-3.5 h-3.5 rounded flex items-center justify-center border text-xs ${
                                 isSelected ? 'bg-amber-500 border-amber-400 text-slate-950 font-black' : 'border-slate-700'
                               }`}>
                                 {isSelected ? '✓' : ''}
@@ -2677,7 +2677,7 @@ export const UniversityWorkspace: React.FC = () => {
                                 {sess.lectureNumber ? `م${sess.lectureNumber}: ` : ''}{sess.title}
                               </span>
                             </div>
-                            <span className={`text-[10px] px-1.5 py-0.5 rounded font-mono ${
+                            <span className={`text-xs px-1.5 py-0.5 rounded font-mono ${
                               sess.studyDone ? 'text-emerald-400 bg-emerald-950/60' : 'text-amber-400 bg-amber-950/60'
                             }`}>
                               {sess.studyDone ? 'مدروسة' : 'لم تدرس'}
@@ -2691,7 +2691,7 @@ export const UniversityWorkspace: React.FC = () => {
               })()}
 
               <div>
-                <label className="text-[11px] text-slate-400 font-bold block mb-1">النطاق والمنهج (اختياري):</label>
+                <label className="text-xs text-slate-400 font-bold block mb-1">النطاق والمنهج (اختياري):</label>
                 <input
                   type="text"
                   value={editQuizSyllabus}
@@ -2743,7 +2743,7 @@ export const UniversityWorkspace: React.FC = () => {
 
             <form onSubmit={handleCreateActivity} className="space-y-3">
               <div>
-                <label className="text-[11px] text-slate-400 font-bold block mb-1">النشاط أو المسابقة:</label>
+                <label className="text-xs text-slate-400 font-bold block mb-1">النشاط أو المسابقة:</label>
                 <select
                   value={actName}
                   onChange={e => setActName(e.target.value)}
@@ -2756,7 +2756,7 @@ export const UniversityWorkspace: React.FC = () => {
               </div>
 
               <div>
-                <label className="text-[11px] text-slate-400 font-bold block mb-1">اسم المهمة أو الفعالية:</label>
+                <label className="text-xs text-slate-400 font-bold block mb-1">اسم المهمة أو الفعالية:</label>
                 <input
                   type="text"
                   value={actTask}
@@ -2769,7 +2769,7 @@ export const UniversityWorkspace: React.FC = () => {
               </div>
 
               <div>
-                <label className="text-[11px] text-slate-400 font-bold block mb-1">الموعد (اختياري):</label>
+                <label className="text-xs text-slate-400 font-bold block mb-1">الموعد (اختياري):</label>
                 <input
                   type="date"
                   value={actDeadline}
@@ -2821,7 +2821,7 @@ export const UniversityWorkspace: React.FC = () => {
             <form onSubmit={handleCreateSlot} className="space-y-3.5">
               {/* Day selection */}
               <div>
-                <label className="text-[11px] text-slate-300 font-bold block mb-1">اليوم:</label>
+                <label className="text-xs text-slate-300 font-bold block mb-1">اليوم:</label>
                 <select
                   value={slotDay}
                   onChange={e => setSlotDay(e.target.value as TimetableSlot['day'])}
@@ -2836,7 +2836,7 @@ export const UniversityWorkspace: React.FC = () => {
               {/* Subject selector or custom */}
               {universitySubjects.length > 0 && (
                 <div>
-                  <label className="text-[11px] text-slate-300 font-bold block mb-1">اختيار المادة من المقررات:</label>
+                  <label className="text-xs text-slate-300 font-bold block mb-1">اختيار المادة من المقررات:</label>
                   <select
                     value={slotSubjectSelect}
                     onChange={e => handleSubjectSelectChange(e.target.value)}
@@ -2854,7 +2854,7 @@ export const UniversityWorkspace: React.FC = () => {
 
               {/* Subject Name */}
               <div>
-                <label className="text-[11px] text-slate-300 font-bold block mb-1">اسم المادة / الحصة:</label>
+                <label className="text-xs text-slate-300 font-bold block mb-1">اسم المادة / الحصة:</label>
                 <input
                   type="text"
                   value={slotSubjectName}
@@ -2867,7 +2867,7 @@ export const UniversityWorkspace: React.FC = () => {
 
               {/* Subject Code */}
               <div>
-                <label className="text-[11px] text-slate-300 font-bold block mb-1">كود المادة (اختياري):</label>
+                <label className="text-xs text-slate-300 font-bold block mb-1">كود المادة (اختياري):</label>
                 <input
                   type="text"
                   value={slotSubjectCode}
@@ -2880,7 +2880,7 @@ export const UniversityWorkspace: React.FC = () => {
               {/* Timing: Start and End time */}
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label className="text-[11px] text-slate-300 font-bold block mb-1">وقت البداية:</label>
+                  <label className="text-xs text-slate-300 font-bold block mb-1">وقت البداية:</label>
                   <input
                     type="time"
                     value={slotStartTime}
@@ -2890,7 +2890,7 @@ export const UniversityWorkspace: React.FC = () => {
                   />
                 </div>
                 <div>
-                  <label className="text-[11px] text-slate-300 font-bold block mb-1">وقت الانتهاء (اختياري):</label>
+                  <label className="text-xs text-slate-300 font-bold block mb-1">وقت الانتهاء (اختياري):</label>
                   <input
                     type="time"
                     value={slotEndTime}
@@ -2903,7 +2903,7 @@ export const UniversityWorkspace: React.FC = () => {
               {/* Format & Hall */}
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label className="text-[11px] text-slate-300 font-bold block mb-1">نوع الحضور:</label>
+                  <label className="text-xs text-slate-300 font-bold block mb-1">نوع الحضور:</label>
                   <select
                     value={slotFormat}
                     onChange={e => setSlotFormat(e.target.value as 'Campus' | 'Online')}
@@ -2914,7 +2914,7 @@ export const UniversityWorkspace: React.FC = () => {
                   </select>
                 </div>
                 <div>
-                  <label className="text-[11px] text-slate-300 font-bold block mb-1">المكان / القاعة:</label>
+                  <label className="text-xs text-slate-300 font-bold block mb-1">المكان / القاعة:</label>
                   <input
                     type="text"
                     value={slotHall}
@@ -2927,7 +2927,7 @@ export const UniversityWorkspace: React.FC = () => {
 
               {/* Notes */}
               <div>
-                <label className="text-[11px] text-slate-300 font-bold block mb-1">ملاحظات إضافية (اختياري):</label>
+                <label className="text-xs text-slate-300 font-bold block mb-1">ملاحظات إضافية (اختياري):</label>
                 <input
                   type="text"
                   value={slotNotes}
@@ -2980,7 +2980,7 @@ export const UniversityWorkspace: React.FC = () => {
             <form onSubmit={handleSaveEditSlot} className="space-y-3.5">
               {/* Day */}
               <div>
-                <label className="text-[11px] text-slate-300 font-bold block mb-1">اليوم:</label>
+                <label className="text-xs text-slate-300 font-bold block mb-1">اليوم:</label>
                 <select
                   value={editSlotDay}
                   onChange={e => setEditSlotDay(e.target.value as TimetableSlot['day'])}
@@ -2994,7 +2994,7 @@ export const UniversityWorkspace: React.FC = () => {
 
               {/* Subject Name */}
               <div>
-                <label className="text-[11px] text-slate-300 font-bold block mb-1">اسم المادة:</label>
+                <label className="text-xs text-slate-300 font-bold block mb-1">اسم المادة:</label>
                 <input
                   type="text"
                   value={editSlotSubjectName}
@@ -3006,7 +3006,7 @@ export const UniversityWorkspace: React.FC = () => {
 
               {/* Subject Code */}
               <div>
-                <label className="text-[11px] text-slate-300 font-bold block mb-1">كود المادة:</label>
+                <label className="text-xs text-slate-300 font-bold block mb-1">كود المادة:</label>
                 <input
                   type="text"
                   value={editSlotSubjectCode}
@@ -3018,7 +3018,7 @@ export const UniversityWorkspace: React.FC = () => {
               {/* Timing */}
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label className="text-[11px] text-slate-300 font-bold block mb-1">وقت البداية:</label>
+                  <label className="text-xs text-slate-300 font-bold block mb-1">وقت البداية:</label>
                   <input
                     type="time"
                     value={editSlotStartTime}
@@ -3028,7 +3028,7 @@ export const UniversityWorkspace: React.FC = () => {
                   />
                 </div>
                 <div>
-                  <label className="text-[11px] text-slate-300 font-bold block mb-1">وقت الانتهاء (اختياري):</label>
+                  <label className="text-xs text-slate-300 font-bold block mb-1">وقت الانتهاء (اختياري):</label>
                   <input
                     type="time"
                     value={editSlotEndTime}
@@ -3041,7 +3041,7 @@ export const UniversityWorkspace: React.FC = () => {
               {/* Format & Hall */}
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label className="text-[11px] text-slate-300 font-bold block mb-1">نوع الحضور:</label>
+                  <label className="text-xs text-slate-300 font-bold block mb-1">نوع الحضور:</label>
                   <select
                     value={editSlotFormat}
                     onChange={e => setEditSlotFormat(e.target.value as 'Campus' | 'Online')}
@@ -3052,7 +3052,7 @@ export const UniversityWorkspace: React.FC = () => {
                   </select>
                 </div>
                 <div>
-                  <label className="text-[11px] text-slate-300 font-bold block mb-1">المكان / القاعة:</label>
+                  <label className="text-xs text-slate-300 font-bold block mb-1">المكان / القاعة:</label>
                   <input
                     type="text"
                     value={editSlotHall}
@@ -3064,7 +3064,7 @@ export const UniversityWorkspace: React.FC = () => {
 
               {/* Notes */}
               <div>
-                <label className="text-[11px] text-slate-300 font-bold block mb-1">ملاحظات إضافية:</label>
+                <label className="text-xs text-slate-300 font-bold block mb-1">ملاحظات إضافية:</label>
                 <input
                   type="text"
                   value={editSlotNotes}
@@ -3113,7 +3113,7 @@ export const UniversityWorkspace: React.FC = () => {
         <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in duration-200">
           <div className="bg-slate-900 border border-purple-500/50 rounded-3xl w-full max-w-sm p-5 space-y-4 shadow-2xl" dir="rtl">
             <div className="text-center space-y-1">
-              <span className="text-[10px] text-purple-400 uppercase font-black tracking-wider">
+              <span className="text-xs text-purple-400 uppercase font-black tracking-wider">
                 خوارزمية التكرار المتباعد العلمية (FSRS)
               </span>
               <h3 className="text-base font-bold text-white">
@@ -3129,7 +3129,7 @@ export const UniversityWorkspace: React.FC = () => {
                 className="p-3 rounded-2xl border border-red-700/60 bg-red-950/50 text-red-300 text-center hover:bg-red-900/50 pressable cursor-pointer shadow-md"
               >
                 <div className="text-xs font-bold">نسيتها</div>
-                <div className="text-[9px] text-slate-400 mt-0.5">Again</div>
+                <div className="text-xs text-slate-400 mt-0.5">Again</div>
               </button>
 
               <button
@@ -3138,7 +3138,7 @@ export const UniversityWorkspace: React.FC = () => {
                 className="p-3 rounded-2xl border border-amber-700/60 bg-amber-950/50 text-amber-300 text-center hover:bg-amber-900/50 pressable cursor-pointer shadow-md"
               >
                 <div className="text-xs font-bold">صعبة</div>
-                <div className="text-[9px] text-slate-400 mt-0.5">Hard</div>
+                <div className="text-xs text-slate-400 mt-0.5">Hard</div>
               </button>
 
               <button
@@ -3147,7 +3147,7 @@ export const UniversityWorkspace: React.FC = () => {
                 className="p-3 rounded-2xl border border-blue-700/60 bg-blue-950/50 text-blue-300 text-center hover:bg-blue-900/50 pressable cursor-pointer shadow-md"
               >
                 <div className="text-xs font-bold">جيدة</div>
-                <div className="text-[9px] text-slate-400 mt-0.5">Good</div>
+                <div className="text-xs text-slate-400 mt-0.5">Good</div>
               </button>
 
               <button
@@ -3156,7 +3156,7 @@ export const UniversityWorkspace: React.FC = () => {
                 className="p-3 rounded-2xl border border-emerald-700/60 bg-emerald-950/50 text-emerald-300 text-center hover:bg-emerald-900/50 pressable cursor-pointer shadow-md"
               >
                 <div className="text-xs font-bold">سهلة</div>
-                <div className="text-[9px] text-slate-400 mt-0.5">Easy</div>
+                <div className="text-xs text-slate-400 mt-0.5">Easy</div>
               </button>
             </div>
 
@@ -3193,13 +3193,13 @@ export const UniversityWorkspace: React.FC = () => {
 
             <div className="space-y-3">
               <div className="bg-slate-950/70 p-3 rounded-2xl border border-slate-800 space-y-1">
-                <div className="text-[11px] text-amber-400 font-bold">
+                <div className="text-xs text-amber-400 font-bold">
                   محاضرة {quickLinkSession.lectureNumber || 1}
                 </div>
                 <div className="text-sm font-extrabold text-white">
                   {quickLinkSession.title}
                 </div>
-                <p className="text-[10px] text-slate-400">
+                <p className="text-xs text-slate-400">
                   انقر على أي كويز بالأسفل لربطه بالمحاضرة أو فك الربط فوراً وبنقرة واحدة.
                 </p>
               </div>
@@ -3235,7 +3235,7 @@ export const UniversityWorkspace: React.FC = () => {
 
                 return (
                   <div className="space-y-2">
-                    <label className="text-[11px] text-slate-300 font-bold block">
+                    <label className="text-xs text-slate-300 font-bold block">
                       الكويزات المتاحة لهذا المقرر ({subjectQuizzes.length}):
                     </label>
                     <div className="space-y-2 max-h-56 overflow-y-auto p-1">
@@ -3267,7 +3267,7 @@ export const UniversityWorkspace: React.FC = () => {
                                 <div className="text-xs font-bold leading-tight">
                                   {quiz.topic}
                                 </div>
-                                <div className="text-[10px] text-slate-400 font-mono mt-0.5">
+                                <div className="text-xs text-slate-400 font-mono mt-0.5">
                                   {quiz.quizDate}
                                 </div>
                               </div>
@@ -3275,15 +3275,15 @@ export const UniversityWorkspace: React.FC = () => {
 
                             <div>
                               {diff === 0 ? (
-                                <span className="text-[9px] bg-rose-500/20 text-rose-300 border border-rose-500/40 px-2 py-0.5 rounded-full font-bold">
+                                <span className="text-xs bg-rose-500/20 text-rose-300 border border-rose-500/40 px-2 py-0.5 rounded-full font-bold">
                                   اليوم! 🚨
                                 </span>
                               ) : diff === 1 ? (
-                                <span className="text-[9px] bg-amber-500/20 text-amber-300 border border-amber-500/40 px-2 py-0.5 rounded-full font-bold">
+                                <span className="text-xs bg-amber-500/20 text-amber-300 border border-amber-500/40 px-2 py-0.5 rounded-full font-bold">
                                   غداً! ⚡
                                 </span>
                               ) : (
-                                <span className="text-[9px] bg-slate-800 text-slate-400 px-2 py-0.5 rounded-full font-mono">
+                                <span className="text-xs bg-slate-800 text-slate-400 px-2 py-0.5 rounded-full font-mono">
                                   بعد {diff} ي
                                 </span>
                               )}

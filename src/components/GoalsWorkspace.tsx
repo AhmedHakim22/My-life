@@ -461,7 +461,7 @@ export const GoalsWorkspace: React.FC = () => {
         <div className="p-4 space-y-3">
           {/* Breadcrumbs (رؤية ← سنوي ← ربع سنوي) */}
           {breadcrumbs.length > 0 && (
-            <div className="flex flex-wrap items-center gap-1 text-[10px] text-slate-400 bg-slate-950/40 px-2.5 py-1.5 rounded-xl border border-slate-800/50">
+            <div className="flex flex-wrap items-center gap-1 text-xs text-slate-400 bg-slate-950/40 px-2.5 py-1.5 rounded-xl border border-slate-800/50">
               <span className="font-bold text-slate-400">المسار الاستراتيجي:</span>
               {breadcrumbs.map((crumb, idx) => (
                 <React.Fragment key={crumb.id}>
@@ -472,7 +472,7 @@ export const GoalsWorkspace: React.FC = () => {
                       setSelectedParentGoalFilter(crumb.id);
                       setActiveView('HIERARCHY');
                     }}
-                    className={`px-1.5 py-0.5 rounded text-[10px] font-bold border transition-colors hover:brightness-125 cursor-pointer ${crumb.bg}`}
+                    className={`px-1.5 py-0.5 rounded text-xs font-bold border transition-colors hover:brightness-125 cursor-pointer ${crumb.bg}`}
                     title={`انتقل إلى الهدف الأب: ${crumb.title}`}
                   >
                     {crumb.label}: {crumb.title}
@@ -486,33 +486,33 @@ export const GoalsWorkspace: React.FC = () => {
             <div className="space-y-1 flex-1">
               <div className="flex flex-wrap items-center gap-1.5">
                 {goal.refId && (
-                  <span className="text-[10px] font-mono font-black px-2 py-0.5 rounded-full bg-slate-800 border border-slate-700 text-sky-300">
+                  <span className="text-xs font-mono font-black px-2 py-0.5 rounded-full bg-slate-800 border border-slate-700 text-sky-300">
                     {goal.refId}
                   </span>
                 )}
-                <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${badge.bg}`}>
+                <span className={`text-xs font-bold px-2 py-0.5 rounded-full border ${badge.bg}`}>
                   {badge.label}
                 </span>
                 {domain && (
                   <span 
-                    className="text-[10px] font-bold px-2 py-0.5 rounded-full border bg-slate-900/80 border-slate-700"
+                    className="text-xs font-bold px-2 py-0.5 rounded-full border bg-slate-900/80 border-slate-700"
                     style={{ color: domain.color }}
                   >
                     {domain.name}
                   </span>
                 )}
                 {goal.status === 'ACHIEVED' && (
-                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-950 text-emerald-300 border border-emerald-700">
+                  <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-emerald-950 text-emerald-300 border border-emerald-700">
                     مكتمل 🏆
                   </span>
                 )}
                 {goal.bridge2026 && (
-                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-purple-950/90 text-purple-300 border border-purple-700/60 flex items-center gap-1">
+                  <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-purple-950/90 text-purple-300 border border-purple-700/60 flex items-center gap-1">
                     <span>🌉 تمهيد 2026</span>
                   </span>
                 )}
                 {goal.priority === 'protected' && (
-                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-950/90 text-rose-300 border border-rose-700/60 flex items-center gap-1">
+                  <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-rose-950/90 text-rose-300 border border-rose-700/60 flex items-center gap-1">
                     <span>🛡️ فترة ميدتيرم محمية</span>
                   </span>
                 )}
@@ -543,14 +543,14 @@ export const GoalsWorkspace: React.FC = () => {
               {linkedIntents.map(intent => (
                 <span
                   key={intent!.id}
-                  className="text-[10px] bg-emerald-950/80 text-emerald-300 px-2.5 py-0.5 rounded-full border border-emerald-500/30 flex items-center gap-1 font-bold"
+                  className="text-xs bg-emerald-950/80 text-emerald-300 px-2.5 py-0.5 rounded-full border border-emerald-500/30 flex items-center gap-1 font-bold"
                 >
                   <span>🤲 نية: {intent!.title}</span>
                 </span>
               ))}
             </div>
           ) : goal.blessedIntentionSuggestion ? (
-            <div className="text-[11px] text-emerald-300/90 bg-emerald-950/30 p-2 rounded-xl border border-emerald-800/30 flex items-center gap-1.5">
+            <div className="text-xs text-emerald-300/90 bg-emerald-950/30 p-2 rounded-xl border border-emerald-800/30 flex items-center gap-1.5">
               <span>🤲</span>
               <span><strong className="font-bold text-emerald-200">النية المقترحة:</strong> {goal.blessedIntentionSuggestion}</span>
             </div>
@@ -558,7 +558,7 @@ export const GoalsWorkspace: React.FC = () => {
 
           {/* Success Criteria */}
           {goal.successCriteria && (
-            <div className="text-[11px] text-sky-300/90 bg-sky-950/30 p-2 rounded-xl border border-sky-800/30 flex items-start gap-1.5">
+            <div className="text-xs text-sky-300/90 bg-sky-950/30 p-2 rounded-xl border border-sky-800/30 flex items-start gap-1.5">
               <span className="shrink-0 mt-0.5">🎯</span>
               <span><strong className="font-bold text-sky-200">معيار التحقق والنجاح:</strong> {goal.successCriteria}</span>
             </div>
@@ -566,10 +566,10 @@ export const GoalsWorkspace: React.FC = () => {
 
           {/* Related 2027 Goals Bridge Connection */}
           {goal.relatedExisting2027GoalIds && goal.relatedExisting2027GoalIds.length > 0 && (
-            <div className="flex flex-wrap items-center gap-1.5 text-[11px] bg-slate-950/60 text-sky-300 p-2 rounded-xl border border-sky-800/40">
+            <div className="flex flex-wrap items-center gap-1.5 text-xs bg-slate-950/60 text-sky-300 p-2 rounded-xl border border-sky-800/40">
               <span className="font-bold text-sky-200">🔗 يمهّد لأهداف 2027 السنوية:</span>
               {goal.relatedExisting2027GoalIds.map(gid => (
-                <span key={gid} className="px-1.5 py-0.5 rounded bg-sky-950/80 border border-sky-700/60 text-sky-300 font-mono text-[10px] font-bold">
+                <span key={gid} className="px-1.5 py-0.5 rounded bg-sky-950/80 border border-sky-700/60 text-sky-300 font-mono text-xs font-bold">
                   {gid}
                 </span>
               ))}
@@ -584,7 +584,7 @@ export const GoalsWorkspace: React.FC = () => {
                 style={{ width: `${goal.progressPercentage}%` }}
               />
             </div>
-            <div className="flex items-center justify-between text-[10px] text-slate-400">
+            <div className="flex items-center justify-between text-xs text-slate-400">
               <span>
                 المعالم: {milestones.filter(m => m.status === 'COMPLETED').length} من {milestones.length} مكتملة
               </span>
@@ -613,7 +613,7 @@ export const GoalsWorkspace: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setExpandedGoalId(isExpanded ? null : goal.id)}
-                  className="text-[10px] font-bold text-emerald-400 bg-emerald-950/60 hover:bg-emerald-900/60 px-2 py-0.5 rounded-lg border border-emerald-800/40 flex items-center gap-1 cursor-pointer pressable"
+                  className="text-xs font-bold text-emerald-400 bg-emerald-950/60 hover:bg-emerald-900/60 px-2 py-0.5 rounded-lg border border-emerald-800/40 flex items-center gap-1 cursor-pointer pressable"
                   title="عرض المهام المرتبطة"
                 >
                   <span>📋 {linkedTasks.filter(t => t.status === 'DONE').length}/{linkedTasks.length} مهام</span>
@@ -624,7 +624,7 @@ export const GoalsWorkspace: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setActiveTab('SCHEDULE')}
-                  className="text-[10px] font-bold text-sky-300 bg-sky-950/60 hover:bg-sky-900/60 px-2 py-0.5 rounded-lg border border-sky-800/40 flex items-center gap-1 cursor-pointer pressable"
+                  className="text-xs font-bold text-sky-300 bg-sky-950/60 hover:bg-sky-900/60 px-2 py-0.5 rounded-lg border border-sky-800/40 flex items-center gap-1 cursor-pointer pressable"
                   title="الانتقال للمخطط الأسبوعي وتوزيع المهام"
                 >
                   <Calendar className="w-3 h-3 text-sky-400" />
@@ -637,7 +637,7 @@ export const GoalsWorkspace: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setSelectedGoalForMilestone(goal.id)}
-                className="text-[11px] font-bold bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 px-2 py-1 rounded-lg flex items-center gap-1 pressable cursor-pointer"
+                className="text-xs font-bold bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 px-2 py-1 rounded-lg flex items-center gap-1 pressable cursor-pointer"
                 title="إضافة معلم مرحلي"
               >
                 <Plus className="w-3 h-3 text-sky-400" />
@@ -647,7 +647,7 @@ export const GoalsWorkspace: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setSelectedGoalForTask(goal.id)}
-                className="text-[11px] font-bold bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 px-2 py-1 rounded-lg flex items-center gap-1 pressable cursor-pointer"
+                className="text-xs font-bold bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 px-2 py-1 rounded-lg flex items-center gap-1 pressable cursor-pointer"
                 title="إضافة مهمة تنفيذية"
               >
                 <Plus className="w-3 h-3 text-emerald-400" />
@@ -658,7 +658,7 @@ export const GoalsWorkspace: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => handleOpenAddSubgoal(goal)}
-                  className="text-[11px] font-bold bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 px-2 py-1 rounded-lg flex items-center gap-1 pressable cursor-pointer hidden sm:flex"
+                  className="text-xs font-bold bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 px-2 py-1 rounded-lg flex items-center gap-1 pressable cursor-pointer hidden sm:flex"
                   title="إضافة هدف فرعي لهذا الهدف"
                 >
                   <GitFork className="w-3 h-3 text-indigo-400" />
@@ -714,11 +714,11 @@ export const GoalsWorkspace: React.FC = () => {
                   <Milestone className="w-3.5 h-3.5 text-sky-400" />
                   <span>المعالم المرحلية (Milestones)</span>
                 </h4>
-                <span className="text-[10px] text-slate-500">الأوزان تحدد نسبة الإنجاز</span>
+                <span className="text-xs text-slate-500">الأوزان تحدد نسبة الإنجاز</span>
               </div>
 
               {milestones.length === 0 ? (
-                <p className="text-[11px] text-slate-500 italic p-2 bg-slate-900/40 rounded-xl">
+                <p className="text-xs text-slate-500 italic p-2 bg-slate-900/40 rounded-xl">
                   لا توجد معالم مرحلية مضافة بعد. أضف معلماً لتقسيم هذا الهدف الكبير إلى مراحل قابلة للقياس.
                 </p>
               ) : (
@@ -750,11 +750,11 @@ export const GoalsWorkspace: React.FC = () => {
                         </button>
 
                         <div className="flex items-center gap-1.5 shrink-0">
-                          <span className="text-[10px] font-mono font-bold text-sky-400 bg-sky-950/60 px-1.5 py-0.5 rounded">
+                          <span className="text-xs font-mono font-bold text-sky-400 bg-sky-950/60 px-1.5 py-0.5 rounded">
                             وزن {ms.weight}%
                           </span>
                           {ms.targetDate && (
-                            <span className="text-[10px] text-slate-400 font-mono">
+                            <span className="text-xs text-slate-400 font-mono">
                               {formatEgyptianDate(ms.targetDate)}
                             </span>
                           )}
@@ -790,7 +790,7 @@ export const GoalsWorkspace: React.FC = () => {
                     <Sparkles className="w-3.5 h-3.5 text-amber-400" />
                     <span>خطوات ومقترحات تنفيذية جاهزة للتفعيل</span>
                   </h4>
-                  <span className="text-[10px] text-slate-500">اضغط + لإضافتها كمهمة لليوم</span>
+                  <span className="text-xs text-slate-500">اضغط + لإضافتها كمهمة لليوم</span>
                 </div>
                 <div className="space-y-1">
                   {goal.actionTemplates.map((template, idx) => (
@@ -811,7 +811,7 @@ export const GoalsWorkspace: React.FC = () => {
                           );
                           fireConfettiSuccess();
                         }}
-                        className="px-2 py-1 bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/30 rounded-lg text-[11px] font-bold flex items-center gap-1 shrink-0 pressable cursor-pointer"
+                        className="px-2 py-1 bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/30 rounded-lg text-xs font-bold flex items-center gap-1 shrink-0 pressable cursor-pointer"
                         title="إضافة هذه الخطوة كمهمة يومية اليوم"
                       >
                         <Plus className="w-3 h-3" />
@@ -830,13 +830,13 @@ export const GoalsWorkspace: React.FC = () => {
                   <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
                   <span>المهام اليومية المرتبطة بهذا الهدف</span>
                 </h4>
-                <span className="text-[10px] font-mono text-emerald-400">
+                <span className="text-xs font-mono text-emerald-400">
                   {linkedTasks.filter(t => t.status === 'DONE').length} / {linkedTasks.length} منجزة
                 </span>
               </div>
 
               {linkedTasks.length === 0 ? (
-                <p className="text-[11px] text-slate-500 italic p-2 bg-slate-900/40 rounded-xl">
+                <p className="text-xs text-slate-500 italic p-2 bg-slate-900/40 rounded-xl">
                   لا توجد مهام يومية مرتبطة حالياً. يمكنك ربط أي مهمة أو إضافة مهمة جديدة مباشرة.
                 </p>
               ) : (
@@ -869,18 +869,18 @@ export const GoalsWorkspace: React.FC = () => {
                         </button>
                         <div className="flex items-center gap-1.5 shrink-0 self-end sm:self-auto">
                           {t.dueDate && (
-                            <span className="text-[10px] font-mono text-sky-300 bg-sky-950/60 px-2 py-0.5 rounded border border-sky-800/40 flex items-center gap-1">
+                            <span className="text-xs font-mono text-sky-300 bg-sky-950/60 px-2 py-0.5 rounded border border-sky-800/40 flex items-center gap-1">
                               <Calendar className="w-2.5 h-2.5 text-sky-400" />
                               <span>{formatEgyptianDate(t.dueDate)}</span>
                             </span>
                           )}
                           {t.priority === 'P1_URGENT_IMPORTANT' && (
-                            <span className="text-[9px] font-bold text-rose-300 bg-rose-950/80 px-1.5 py-0.5 rounded border border-rose-800/50">
+                            <span className="text-xs font-bold text-rose-300 bg-rose-950/80 px-1.5 py-0.5 rounded border border-rose-800/50">
                               عاجل
                             </span>
                           )}
                           {t.estimatedMinutes > 0 && (
-                            <span className="text-[10px] font-mono text-slate-400 bg-slate-950/40 px-1.5 py-0.5 rounded border border-slate-800/40">
+                            <span className="text-xs font-mono text-slate-400 bg-slate-950/40 px-1.5 py-0.5 rounded border border-slate-800/40">
                               {t.estimatedMinutes} د
                             </span>
                           )}
@@ -955,21 +955,21 @@ export const GoalsWorkspace: React.FC = () => {
       {/* 2. Top Strategic KPIs (Apple HIG Squircles) */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
         <div className="apple-card p-3.5 rounded-3xl">
-          <span className="text-[10px] text-slate-400 font-bold">أهداف نشطة</span>
+          <span className="text-xs text-slate-400 font-bold">أهداف نشطة</span>
           <div className="text-xl font-black text-sky-400 mt-1 font-mono">{activeGoalsCount}</div>
         </div>
         <div className="apple-card p-3.5 rounded-3xl">
-          <span className="text-[10px] text-slate-400 font-bold">معالم منجزة</span>
+          <span className="text-xs text-slate-400 font-bold">معالم منجزة</span>
           <div className="text-xl font-black text-emerald-400 mt-1 font-mono">
             {completedMilestones} <span className="text-xs text-slate-500">/ {totalMilestones}</span>
           </div>
         </div>
         <div className="apple-card p-3.5 rounded-3xl">
-          <span className="text-[10px] text-slate-400 font-bold">أهداف محققة</span>
+          <span className="text-xs text-slate-400 font-bold">أهداف محققة</span>
           <div className="text-xl font-black text-purple-400 mt-1 font-mono">{achievedGoalsCount}</div>
         </div>
         <div className="apple-card p-3.5 rounded-3xl">
-          <span className="text-[10px] text-slate-400 font-bold">إجمالي الأهداف الشهرية</span>
+          <span className="text-xs text-slate-400 font-bold">إجمالي الأهداف الشهرية</span>
           <div className="text-xl font-black text-amber-400 mt-1 font-mono">{totalMonthlyGoals}</div>
         </div>
       </div>
@@ -987,7 +987,7 @@ export const GoalsWorkspace: React.FC = () => {
         >
           <Calendar className="w-3.5 h-3.5" />
           <span>أهداف الشهر الحالي</span>
-          <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-slate-950/20 font-mono">
+          <span className="text-xs px-1.5 py-0.2 rounded-full bg-slate-950/20 font-mono">
             {currentMonthGoals.length}
           </span>
         </button>
@@ -1025,11 +1025,11 @@ export const GoalsWorkspace: React.FC = () => {
           {/* 14-Month Horizontal Carousel Switcher (Nov 2026 - Dec 2027) */}
           <div className="space-y-1.5">
             <div className="flex items-center justify-between px-1">
-              <span className="text-[11px] font-bold text-slate-400 flex items-center gap-1">
+              <span className="text-xs font-bold text-slate-400 flex items-center gap-1">
                 <Calendar className="w-3 h-3 text-sky-400" />
                 <span>اختر شهر التنفيذ (2026 / 2027):</span>
               </span>
-              <span className="text-[10px] font-mono text-sky-400">
+              <span className="text-xs font-mono text-sky-400">
                 {selectedMonth.startsWith('2026') ? '8 أهداف تمهيدية + مهامها ومواعيدها' : '11 هدفاً شهرياً'}
               </span>
             </div>
@@ -1066,11 +1066,11 @@ export const GoalsWorkspace: React.FC = () => {
                   >
                     <span>{m.label}</span>
                     {m.isBridge && (
-                      <span className="text-[9px] px-1 py-0.2 rounded bg-purple-900/80 text-purple-200 border border-purple-700/50">
+                      <span className="text-xs px-1 py-0.2 rounded bg-purple-900/80 text-purple-200 border border-purple-700/50">
                         تمهيد
                       </span>
                     )}
-                    <span className={`text-[10px] px-1.5 py-0.2 rounded-full font-mono ${
+                    <span className={`text-xs px-1.5 py-0.2 rounded-full font-mono ${
                       isSelected ? 'bg-slate-950/30 text-inherit' : 'bg-slate-800 text-slate-400'
                     }`}>
                       {monthGoalsCount}
@@ -1086,7 +1086,7 @@ export const GoalsWorkspace: React.FC = () => {
             <button
               type="button"
               onClick={() => setSelectedDomainFilter('ALL')}
-              className={`px-3 py-1 rounded-xl text-[11px] font-bold whitespace-nowrap border transition-all cursor-pointer ${
+              className={`px-3 py-1 rounded-xl text-xs font-bold whitespace-nowrap border transition-all cursor-pointer ${
                 selectedDomainFilter === 'ALL'
                   ? 'bg-slate-700 text-white border-slate-600'
                   : 'bg-slate-900/60 text-slate-400 border-slate-800 hover:text-slate-200'
@@ -1099,7 +1099,7 @@ export const GoalsWorkspace: React.FC = () => {
                 key={d.id}
                 type="button"
                 onClick={() => setSelectedDomainFilter(d.id)}
-                className={`px-2.5 py-1 rounded-xl text-[11px] font-bold whitespace-nowrap border transition-all cursor-pointer ${
+                className={`px-2.5 py-1 rounded-xl text-xs font-bold whitespace-nowrap border transition-all cursor-pointer ${
                   selectedDomainFilter === d.id
                     ? 'bg-slate-800 text-white border-slate-600'
                     : 'bg-slate-900/60 text-slate-400 border-slate-800 hover:text-slate-200'
@@ -1175,7 +1175,7 @@ export const GoalsWorkspace: React.FC = () => {
             <button
               type="button"
               onClick={() => setSelectedDomainFilter('ALL')}
-              className={`px-3 py-1 rounded-xl text-[11px] font-bold whitespace-nowrap border transition-all cursor-pointer ${
+              className={`px-3 py-1 rounded-xl text-xs font-bold whitespace-nowrap border transition-all cursor-pointer ${
                 selectedDomainFilter === 'ALL'
                   ? 'bg-slate-700 text-white border-slate-600'
                   : 'bg-slate-900/60 text-slate-400 border-slate-800 hover:text-slate-200'
@@ -1188,7 +1188,7 @@ export const GoalsWorkspace: React.FC = () => {
                 key={d.id}
                 type="button"
                 onClick={() => setSelectedDomainFilter(d.id)}
-                className={`px-2.5 py-1 rounded-xl text-[11px] font-bold whitespace-nowrap border transition-all cursor-pointer ${
+                className={`px-2.5 py-1 rounded-xl text-xs font-bold whitespace-nowrap border transition-all cursor-pointer ${
                   selectedDomainFilter === d.id
                     ? 'bg-slate-800 text-white border-slate-600'
                     : 'bg-slate-900/60 text-slate-400 border-slate-800 hover:text-slate-200'
@@ -1273,7 +1273,7 @@ export const GoalsWorkspace: React.FC = () => {
               </button>
             </div>
 
-            <span className="text-[11px] text-slate-400 font-mono">
+            <span className="text-xs text-slate-400 font-mono">
               8 رؤى كبرى ← 11 هدفاً سنوياً ← 44 هدفاً ربع سنوي ← 132 هدفاً شهرياً
             </span>
           </div>
@@ -1283,7 +1283,7 @@ export const GoalsWorkspace: React.FC = () => {
             <button
               type="button"
               onClick={() => setSelectedDomainFilter('ALL')}
-              className={`px-3 py-1 rounded-xl text-[11px] font-bold whitespace-nowrap border transition-all cursor-pointer ${
+              className={`px-3 py-1 rounded-xl text-xs font-bold whitespace-nowrap border transition-all cursor-pointer ${
                 selectedDomainFilter === 'ALL'
                   ? 'bg-slate-700 text-white border-slate-600'
                   : 'bg-slate-900/60 text-slate-400 border-slate-800 hover:text-slate-200'
@@ -1296,7 +1296,7 @@ export const GoalsWorkspace: React.FC = () => {
                 key={d.id}
                 type="button"
                 onClick={() => setSelectedDomainFilter(d.id)}
-                className={`px-2.5 py-1 rounded-xl text-[11px] font-bold whitespace-nowrap border transition-all cursor-pointer ${
+                className={`px-2.5 py-1 rounded-xl text-xs font-bold whitespace-nowrap border transition-all cursor-pointer ${
                   selectedDomainFilter === d.id
                     ? 'bg-slate-800 text-white border-slate-600'
                     : 'bg-slate-900/60 text-slate-400 border-slate-800 hover:text-slate-200'
@@ -1345,16 +1345,16 @@ export const GoalsWorkspace: React.FC = () => {
 
                         <div className="min-w-0">
                           <div className="flex items-center gap-1.5 flex-wrap">
-                            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-950 border border-indigo-700/60 text-indigo-300">
+                            <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-indigo-950 border border-indigo-700/60 text-indigo-300">
                               🔮 رؤية 3-5 سنوات
                             </span>
                             {vision.refId && (
-                              <span className="text-[10px] font-mono font-bold text-indigo-400">
+                              <span className="text-xs font-mono font-bold text-indigo-400">
                                 [{vision.refId}]
                               </span>
                             )}
                             {domain && (
-                              <span className="text-[10px] font-bold" style={{ color: domain.color }}>
+                              <span className="text-xs font-bold" style={{ color: domain.color }}>
                                 {domain.name}
                               </span>
                             )}
@@ -1369,7 +1369,7 @@ export const GoalsWorkspace: React.FC = () => {
                         <span className="text-xs font-mono font-black text-indigo-400">
                           {vision.progressPercentage}%
                         </span>
-                        <span className="text-[10px] font-mono text-slate-400 bg-slate-950/60 px-2 py-0.5 rounded-full border border-slate-800">
+                        <span className="text-xs font-mono text-slate-400 bg-slate-950/60 px-2 py-0.5 rounded-full border border-slate-800">
                           {annualChildren.length} أهداف سنوية
                         </span>
                         <button
@@ -1417,11 +1417,11 @@ export const GoalsWorkspace: React.FC = () => {
 
                                     <div className="min-w-0">
                                       <div className="flex items-center gap-1.5">
-                                        <span className="text-[9px] font-bold px-1.5 py-0.2 rounded-full bg-emerald-950 border border-emerald-700/60 text-emerald-300">
+                                        <span className="text-xs font-bold px-1.5 py-0.2 rounded-full bg-emerald-950 border border-emerald-700/60 text-emerald-300">
                                           🎯 هدف سنوي
                                         </span>
                                         {annual.refId && (
-                                          <span className="text-[9px] font-mono font-bold text-emerald-400">
+                                          <span className="text-xs font-mono font-bold text-emerald-400">
                                             [{annual.refId}]
                                           </span>
                                         )}
@@ -1436,7 +1436,7 @@ export const GoalsWorkspace: React.FC = () => {
                                     <span className="text-xs font-mono font-black text-emerald-400">
                                       {annual.progressPercentage}%
                                     </span>
-                                    <span className="text-[10px] font-mono text-slate-400">
+                                    <span className="text-xs font-mono text-slate-400">
                                       {quarterChildren.length} ربع سنوية
                                     </span>
                                     <button
@@ -1454,7 +1454,7 @@ export const GoalsWorkspace: React.FC = () => {
                                 {isAnnualExpanded && (
                                   <div className="p-2.5 pr-4 border-r-2 border-emerald-500/40 mr-2 space-y-2 bg-slate-950/60">
                                     {quarterChildren.length === 0 ? (
-                                      <p className="text-[11px] text-slate-500 italic py-1">
+                                      <p className="text-xs text-slate-500 italic py-1">
                                         لا توجد أهداف ربع سنوية مرتبطة بعد.
                                       </p>
                                     ) : (
@@ -1484,11 +1484,11 @@ export const GoalsWorkspace: React.FC = () => {
 
                                                 <div className="min-w-0">
                                                   <div className="flex items-center gap-1">
-                                                    <span className="text-[9px] font-bold px-1.5 py-0.2 rounded-full bg-sky-950 border border-sky-700/60 text-sky-300">
+                                                    <span className="text-xs font-bold px-1.5 py-0.2 rounded-full bg-sky-950 border border-sky-700/60 text-sky-300">
                                                       🚀 ربع سنوي Q
                                                     </span>
                                                     {quarter.refId && (
-                                                      <span className="text-[9px] font-mono font-bold text-sky-400">
+                                                      <span className="text-xs font-mono font-bold text-sky-400">
                                                         [{quarter.refId}]
                                                       </span>
                                                     )}
@@ -1500,10 +1500,10 @@ export const GoalsWorkspace: React.FC = () => {
                                               </div>
 
                                               <div className="flex items-center gap-2 shrink-0">
-                                                <span className="text-[11px] font-mono font-bold text-sky-400">
+                                                <span className="text-xs font-mono font-bold text-sky-400">
                                                   {quarter.progressPercentage}%
                                                 </span>
-                                                <span className="text-[9px] font-mono text-slate-400">
+                                                <span className="text-xs font-mono text-slate-400">
                                                   {monthChildren.length} شهرياً
                                                 </span>
                                               </div>
@@ -1513,7 +1513,7 @@ export const GoalsWorkspace: React.FC = () => {
                                             {isQuarterExpanded && (
                                               <div className="p-2 pr-3 border-r-2 border-amber-500/40 mr-1.5 space-y-1.5 bg-slate-950/80">
                                                 {monthChildren.length === 0 ? (
-                                                  <p className="text-[10px] text-slate-500 italic py-0.5">
+                                                  <p className="text-xs text-slate-500 italic py-0.5">
                                                     لا توجد أهداف شهرية مرتبطة بهذا الربع بعد.
                                                   </p>
                                                 ) : (
@@ -1524,16 +1524,16 @@ export const GoalsWorkspace: React.FC = () => {
                                                     >
                                                       <div className="min-w-0 flex-1">
                                                         <div className="flex items-center gap-1">
-                                                          <span className="text-[8px] font-bold px-1 py-0.2 rounded bg-amber-950 text-amber-300 border border-amber-800">
+                                                          <span className="text-xs font-bold px-1 py-0.2 rounded bg-amber-950 text-amber-300 border border-amber-800">
                                                             📅 شهري
                                                           </span>
                                                           {month.refId && (
-                                                            <span className="text-[9px] font-mono font-bold text-amber-400">
+                                                            <span className="text-xs font-mono font-bold text-amber-400">
                                                               [{month.refId}]
                                                             </span>
                                                           )}
                                                           {month.targetDate && (
-                                                            <span className="text-[9px] font-mono text-slate-400">
+                                                            <span className="text-xs font-mono text-slate-400">
                                                               {formatEgyptianDate(month.targetDate)}
                                                             </span>
                                                           )}
@@ -1544,7 +1544,7 @@ export const GoalsWorkspace: React.FC = () => {
                                                       </div>
 
                                                       <div className="flex items-center gap-1.5 shrink-0">
-                                                        <span className="text-[11px] font-mono font-bold text-amber-400">
+                                                        <span className="text-xs font-mono font-bold text-amber-400">
                                                           {month.progressPercentage}%
                                                         </span>
                                                         <button
@@ -2112,7 +2112,7 @@ export const GoalsWorkspace: React.FC = () => {
                     <label className="block text-xs font-bold text-slate-300">
                       الوزن النسبي (%) *
                     </label>
-                    <span className="text-[10px] text-sky-400 font-mono font-bold">
+                    <span className="text-xs text-sky-400 font-mono font-bold">
                       {editMilestoneWeight}%
                     </span>
                   </div>
@@ -2124,7 +2124,7 @@ export const GoalsWorkspace: React.FC = () => {
                     onChange={e => setEditMilestoneWeight(Number(e.target.value))}
                     className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-sky-400 font-mono text-center"
                   />
-                  <span className="text-[9px] text-slate-400 block mt-1 leading-tight">
+                  <span className="text-xs text-slate-400 block mt-1 leading-tight">
                     تعديل الوزن يعيد حساب نسبة إنجاز الهدف تلقائياً
                   </span>
                 </div>

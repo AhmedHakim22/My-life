@@ -70,7 +70,7 @@ export const AnalyticsView: React.FC = () => {
       {/* Header (Trend 9 Bold Typography & Trend 4 Glassmorphism) */}
       <header className="glass-panel rounded-3xl p-4.5 flex items-center justify-between border border-white/10 shadow-xl shadow-black/40">
         <div>
-          <span className="text-[11px] font-bold text-purple-400 tracking-wider uppercase">
+          <span className="text-xs font-bold text-purple-400 tracking-wider uppercase">
             التحفيز العلمي والأكاديمي
           </span>
           <h1 className="text-xl font-black text-white tracking-tight flex items-center gap-2 mt-0.5">
@@ -97,13 +97,13 @@ export const AnalyticsView: React.FC = () => {
             </div>
 
             <div>
-              <span className="text-[10px] text-purple-300 font-mono font-bold uppercase tracking-wider bg-purple-950/80 px-2 py-0.5 rounded-md border border-purple-700/50">
+              <span className="text-xs text-purple-300 font-mono font-bold uppercase tracking-wider bg-purple-950/80 px-2 py-0.5 rounded-md border border-purple-700/50">
                 المستوى {rankProgress.currentRank.level} من 7
               </span>
               <h2 className="text-lg font-black text-white mt-1">
                 {rankProgress.currentRank.titleArabic}
               </h2>
-              <p className="text-[11px] text-slate-400 font-mono">
+              <p className="text-xs text-slate-400 font-mono">
                 {rankProgress.currentRank.titleEnglish}
               </p>
             </div>
@@ -133,7 +133,7 @@ export const AnalyticsView: React.FC = () => {
               />
             </div>
 
-            <p className="text-[11px] text-slate-400 text-left font-mono">
+            <p className="text-xs text-slate-400 text-left font-mono">
               متبقي {rankProgress.nextRank.minXP - rankProgress.totalXP} XP للترقية إلى رتبة {rankProgress.nextRank.titleArabic}
             </p>
           </div>
@@ -150,7 +150,7 @@ export const AnalyticsView: React.FC = () => {
               <Crown className="w-4 h-4 text-amber-400" />
               <span>شرط رتبة أستاذ علوم (6 أشهر موثقة)</span>
             </div>
-            <span className={`text-[10px] px-2.5 py-0.5 rounded-full font-bold ${
+            <span className={`text-xs px-2.5 py-0.5 rounded-full font-bold ${
               rankProgress.isProfessorEligible 
                 ? 'bg-emerald-950 text-emerald-400 border border-emerald-700' 
                 : 'bg-slate-900 text-slate-400 border border-slate-800'
@@ -161,13 +161,13 @@ export const AnalyticsView: React.FC = () => {
 
           <div className="grid grid-cols-2 gap-2 text-center text-xs">
             <div className="bg-slate-950/60 p-2.5 rounded-xl border border-slate-800">
-              <div className="text-[10px] text-slate-400">الأيام التقويمية</div>
+              <div className="text-xs text-slate-400">الأيام التقويمية</div>
               <div className="font-extrabold text-purple-300 font-mono mt-0.5">
                 {rankProgress.calendarDaysSinceStart} من 180 يوم
               </div>
             </div>
             <div className="bg-slate-950/60 p-2.5 rounded-xl border border-slate-800">
-              <div className="text-[10px] text-slate-400">الأيام النشطة المسجلة</div>
+              <div className="text-xs text-slate-400">الأيام النشطة المسجلة</div>
               <div className="font-extrabold text-sky-400 font-mono mt-0.5">
                 {rankProgress.distinctActiveDays} من 120 يوم
               </div>
@@ -175,7 +175,7 @@ export const AnalyticsView: React.FC = () => {
           </div>
 
           {!rankProgress.isProfessorEligible && rankProgress.professorBlockerReason && (
-            <p className="text-[11px] text-amber-300/90 bg-amber-950/40 p-2 rounded-xl border border-amber-800/40 text-center font-medium">
+            <p className="text-xs text-amber-300/90 bg-amber-950/40 p-2 rounded-xl border border-amber-800/40 text-center font-medium">
               ⚠️ {rankProgress.professorBlockerReason}
             </p>
           )}
@@ -189,7 +189,7 @@ export const AnalyticsView: React.FC = () => {
             <History className="w-3.5 h-3.5 text-purple-400" />
             <span>دفتر أستاذ الـ XP الموثق ({xpTransactions.length})</span>
           </h3>
-          <span className="text-[10px] text-slate-500 font-mono">حماية ضد التكرار 🛡️</span>
+          <span className="text-xs text-slate-500 font-mono">حماية ضد التكرار 🛡️</span>
         </div>
 
         <div className="space-y-2 max-h-52 overflow-y-auto pr-1">
@@ -200,7 +200,7 @@ export const AnalyticsView: React.FC = () => {
             >
               <div>
                 <div className="text-xs font-medium text-slate-200 truncate">{tx.reason}</div>
-                <div className="text-[10px] text-slate-500 font-mono mt-0.5">{tx.createdAt.split('T')[0]}</div>
+                <div className="text-xs text-slate-500 font-mono mt-0.5">{tx.createdAt.split('T')[0]}</div>
               </div>
 
               <span className="text-xs font-black font-mono text-purple-300 bg-purple-950/80 px-2.5 py-1 rounded-xl border border-purple-700/40 shrink-0">
@@ -256,11 +256,11 @@ export const AnalyticsView: React.FC = () => {
             <RotateCcw className="w-4 h-4 text-rose-400" />
             <span>نقطة الصفر الصادقة (0 XP Baseline)</span>
           </div>
-          <span className="text-[10px] bg-rose-950 text-rose-300 border border-rose-800/40 px-2 py-0.5 rounded-full font-bold">
+          <span className="text-xs bg-rose-950 text-rose-300 border border-rose-800/40 px-2 py-0.5 rounded-full font-bold">
             محمي بنسخة مسبقة 🛡️
           </span>
         </div>
-        <p className="text-[11px] text-slate-400 leading-relaxed">
+        <p className="text-xs text-slate-400 leading-relaxed">
           إذا كنت تريد تصفير نقاط الخبرة الوهمية والبدء من نقطة الصفر الحقيقية، يقوم النظام بحفظ نسخة احتياطية قابلة للاستعادة قبل التصفير وتوثيق الحدث في سجل الأمان.
         </p>
 

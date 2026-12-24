@@ -20,7 +20,17 @@ import { NotificationSettingsModal } from './components/NotificationSettingsModa
 import { DynamicIslandWidget } from './components/DynamicIslandWidget';
 import { WifiOff, Loader2, BookMarked, GraduationCap, X } from 'lucide-react';
 import { getNotificationSettings, sendLocalNotification } from './lib/notifications';
-import { subscribeToRealtimeSync, registerRemoteChangeHandler, pullAllFromSupabase, flushAutoPush } from './lib/sync';
+import {
+  subscribeToRealtimeSync,
+  unsubscribeFromRealtimeSync,
+  registerRemoteChangeHandler,
+  pullAllFromSupabase,
+  processSyncQueue,
+  scheduleAutoPush,
+  flushAutoPush
+} from './lib/sync';
+import { restorePlanLinksOnce } from './engines/planLinksRepair';
+import { clearOld2026PlanOnce } from './engines/cleanup2026';
 
 export const App: React.FC = () => {
   const { 
@@ -40,20 +50,28 @@ export const App: React.FC = () => {
   const lastNotifiedPrayerRef = useRef<string>('');
 
   useEffect(() => {
-    loadAllData();
+    let cancelled = false;
 
-    // 1. Initialize Realtime Cross-Device WebSocket Listener
     registerRemoteChangeHandler(() => {
       loadAllData(true);
     });
-    subscribeToRealtimeSync();
 
-    // 2. Initial silent cloud pull to catch changes made on other device while offline
-    pullAllFromSupabase().then(res => {
-      if (res.count > 0) {
-        loadAllData(true);
+    // Show what is on the device, then read the cloud, and only then upload.
+    const start = async () => {
+      await processSyncQueue();
+      await loadAllData(true);
+      const pulled = await pullAllFromSupabase();
+      if (cancelled || !pulled.success) return;
+      await restorePlanLinksOnce();
+      const cleared = await clearOld2026PlanOnce();
+      await loadAllData(true);
+      if (cleared.tasksDeleted > 0) {
+        useAppStore.getState().showToast(`اتمسحت ${cleared.tasksDeleted} مهمة قديمة، وبداية جديدة لـ2027 ✨`);
       }
-    }).catch(console.debug);
+      subscribeToRealtimeSync();
+      scheduleAutoPush();
+    };
+    start().catch(err => console.error('Startup sync failed:', err));
 
     // 3. Auto-sync whenever tab or window gains focus (switching from Phone to Laptop or vice versa)
     const handleSyncOnResume = async () => {
@@ -78,7 +96,7 @@ export const App: React.FC = () => {
     window.addEventListener('pagehide', handleFlushOnLeave);
     window.addEventListener('beforeunload', handleFlushOnLeave);
 
-    // 5. Periodic background sync every 60s
+    // 5. Periodic safety pull; realtime already delivers changes as they happen
     const periodicSync = setInterval(async () => {
       if (navigator.onLine && document.visibilityState === 'visible') {
         const res = await pullAllFromSupabase();
@@ -86,10 +104,11 @@ export const App: React.FC = () => {
           await loadAllData(true);
         }
       }
-    }, 60000);
+    }, 5 * 60000);
 
     const handleOnline = () => {
       setIsOnline(true);
+      scheduleAutoPush();
       setIsOfflineBannerDismissed(false);
     };
     const handleOffline = () => setIsOnline(false);
@@ -98,6 +117,8 @@ export const App: React.FC = () => {
     window.addEventListener('offline', handleOffline);
 
     return () => {
+      cancelled = true;
+      unsubscribeFromRealtimeSync();
       window.removeEventListener('focus', handleSyncOnResume);
       document.removeEventListener('visibilitychange', handleSyncOnResume);
       document.removeEventListener('visibilitychange', handleFlushOnLeave);
@@ -150,7 +171,7 @@ export const App: React.FC = () => {
     <div className="min-h-screen bg-transparent text-slate-100 flex flex-col justify-between selection:bg-sky-500 selection:text-slate-950 font-sans">
       {/* Offline Status Banner */}
       {!isOnline && !isOfflineBannerDismissed && (
-        <div className="bg-amber-950/90 border-b border-amber-800/60 py-1.5 px-3.5 text-center text-[11px] font-bold text-amber-300 flex items-center justify-between shadow-md sticky top-0 z-50 backdrop-blur-md animate-in slide-in-from-top-2 duration-150">
+        <div className="bg-amber-950/90 border-b border-amber-800/60 py-1.5 px-3.5 text-center text-xs font-bold text-amber-300 flex items-center justify-between shadow-md sticky top-0 z-50 backdrop-blur-md animate-in slide-in-from-top-2 duration-150">
           <div className="flex items-center gap-2 mx-auto">
             <WifiOff className="w-3.5 h-3.5 text-amber-400 shrink-0" />
             <span>أنت تعمل أوفلاين.. جميع تعديلاتك محفوظة بأمان محلياً في المتصفح</span>
@@ -169,8 +190,8 @@ export const App: React.FC = () => {
       {/* Responsive Top Header Navigation (Tablet & Desktop) */}
       <HeaderNav />
 
-      {/* Apple Dynamic Island Live Activity Floating Widget */}
-      <DynamicIslandWidget />
+      {/* Shows the next prayer and step on every screen except Today, which already shows both */}
+      {activeTab !== 'TODAY' && <DynamicIslandWidget />}
 
       {/* Main Responsive Container with Safe Area Clearance for Mobile Floating Dock */}
       <main className="flex-1 max-w-md sm:max-w-3xl lg:max-w-6xl w-full mx-auto px-3 sm:px-6 pb-[calc(7rem+env(safe-area-inset-bottom,0px))]">

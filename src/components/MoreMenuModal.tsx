@@ -77,7 +77,7 @@ export const MoreMenuModal: React.FC<MoreMenuModalProps> = ({ isOpen, onClose })
         {
           id: 'JOURNAL' as ActiveTab,
           label: 'اليوميات والتأمل الخاص',
-          desc: 'تدوين حر وتأملات موجهة بخصوصية تامة محلياً',
+          desc: 'تدوين حر وتأملات موجهة ومحدش يفتحها غير حسابك',
           icon: <BookMarked className="w-5 h-5 text-sky-400" />,
           color: 'from-sky-500/10 to-blue-500/10 border-sky-500/20'
         }
@@ -134,7 +134,7 @@ export const MoreMenuModal: React.FC<MoreMenuModalProps> = ({ isOpen, onClose })
         <div className="space-y-4 max-h-[70vh] overflow-y-auto scrollbar-none">
           {menuSections.map((sec, idx) => (
             <div key={idx} className="space-y-2">
-              <span className="text-[10px] font-bold text-[#8e8e93] uppercase tracking-wider px-1">
+              <span className="text-xs font-bold text-[#8e8e93] uppercase tracking-wider px-1">
                 {sec.title}
               </span>
               <div className="grid grid-cols-1 gap-2">
@@ -150,7 +150,7 @@ export const MoreMenuModal: React.FC<MoreMenuModalProps> = ({ isOpen, onClose })
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="text-xs font-bold text-white">{item.label}</div>
-                      <div className="text-[10px] text-[#8e8e93] truncate">{item.desc}</div>
+                      <div className="text-xs text-[#8e8e93] truncate">{item.desc}</div>
                     </div>
                   </button>
                 ))}
@@ -175,17 +175,17 @@ export const MoreMenuModal: React.FC<MoreMenuModalProps> = ({ isOpen, onClose })
             <div className="flex-1 min-w-0">
               <div className="text-xs font-bold text-white flex items-center gap-2">
                 <span>الإشعارات والتنبيهات الذكية</span>
-                <span className="text-[10px] text-sky-400 bg-sky-400/15 px-2 py-0.5 rounded-full font-bold">تخصيص</span>
+                <span className="text-xs text-sky-400 bg-sky-400/15 px-2 py-0.5 rounded-full font-bold">تخصيص</span>
               </div>
-              <div className="text-[10px] text-[#8e8e93]">تفعيل إشعارات مواقيت الصلاة، الورد القرآني، والمبيعات</div>
+              <div className="text-xs text-[#8e8e93]">تفعيل إشعارات مواقيت الصلاة، الورد القرآني، والمبيعات</div>
             </div>
           </button>
         </div>
 
         <div className="pt-2 border-t border-white/[0.08] text-center">
-          <span className="text-[10px] text-[#8e8e93] flex items-center justify-center gap-1 font-mono">
+          <span className="text-xs text-[#8e8e93] flex items-center justify-center gap-1 font-mono">
             <ShieldCheck className="w-3 h-3 text-emerald-400" />
-            مَسار الإصدار 2.0 — خصوصية محلية أولاً 🔒
+            مَسار الإصدار 2.0 — بياناتك لحسابك فقط 🔒
           </span>
         </div>
       </div>
