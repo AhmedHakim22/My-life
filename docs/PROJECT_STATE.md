@@ -8,7 +8,7 @@
 
 > **Phase 1 (2026-12-24):** sign-in, owner-only lock, sync rewrite and the 2026 cleanup are implemented and tested locally. Deployment and running `supabase/migrations/20261224_owner_only_lock.sql` are pending. The security and test status above describes the October release.
 
-> **Challenge arena (2026-12-24):** implemented and tested locally. Rollout order: owner account, `20261224_owner_only_lock.sql`, deploy, `20261225_challenge_arena.sql`, then share the entry link.
+> **Challenge arena (2026-12-24):** live at `/arena/`. Anyone with the entry link can join challenges and propose new ones; the owner approves each one. There is no password recovery or notification yet.
 
 ## Core MASAAR V2 Highlights:
 1. **Ahmed 181 Classified Books Library Integration (`LifeOS_Library_Codex_Ready.md`):**

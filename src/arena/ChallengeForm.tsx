@@ -12,8 +12,10 @@ const COLOR_NAMES: Record<ChallengeColor, string> = { sun: 'شمسي', coral: '�
 export const ChallengeForm: React.FC<{
   today: string;
   busy: boolean;
+  /** Everyone except the owner sends a proposal that waits for approval. */
+  isProposal: boolean;
   onSubmit: (input: ChallengeInput) => void;
-}> = ({ today, busy, onSubmit }) => {
+}> = ({ today, busy, isProposal, onSubmit }) => {
   const [title, setTitle] = useState('');
   const [icon, setIcon] = useState(ICONS[0]);
   const [color, setColor] = useState<ChallengeColor>('sun');
@@ -132,10 +134,14 @@ export const ChallengeForm: React.FC<{
         </div>
       </fieldset>
 
-      <ShareToggle checked={share} onChange={setShare} />
+      {isProposal ? (
+        <p className="text-sm text-[var(--muted)]">اقتراحك بيروح لصاحب الساحة، ولما يوافق بينزل للكل. لو وافق بعد يوم البداية، التحدي بيبدأ من يوم الموافقة.</p>
+      ) : (
+        <ShareToggle checked={share} onChange={setShare} />
+      )}
 
       <button type="submit" disabled={busy} className="arena-btn arena-btn-light w-full">
-        نزّل التحدي
+        {isProposal ? 'ابعت الاقتراح' : 'نزّل التحدي'}
       </button>
 
       <div className="space-y-2 pt-4 border-t border-[var(--line)]">

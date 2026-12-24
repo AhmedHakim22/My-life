@@ -8,7 +8,7 @@ const person = (userId: string, completedDays: string[], joinedOn = '2027-01-01'
 });
 // Friday 1 January 2027, for 14 days. Weeks start on Saturday.
 const challenge = (participants: ArenaParticipant[]): ArenaChallenge => ({
-  id: 'c', title: 'c', icon: '🔥', color: 'sun', createdBy: null, startDate: '2027-01-01', durationDays: 14, tasks: [], participants, cheersToday: []
+  id: 'c', title: 'c', icon: '🔥', color: 'sun', createdBy: null, status: 'APPROVED', startDate: '2027-01-01', durationDays: 14, tasks: [], participants, cheersToday: []
 });
 const at = (today: string, yesterdayOpen = false) => ({ today, yesterdayOpen });
 

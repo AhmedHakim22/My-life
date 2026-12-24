@@ -23,6 +23,8 @@ export interface ArenaChallenge {
   icon: string;
   color: ChallengeColor;
   createdBy: string | null;
+  /** Only published challenges reach everyone. A proposal reaches its author and the owner. */
+  status: 'PENDING' | 'APPROVED' | 'REJECTED';
   startDate: string;
   durationDays: number;
   tasks: { id: string; title: string }[];
@@ -56,13 +58,14 @@ const ERROR_TEXT: Record<string, string> = {
   NOT_FOUND: 'التحدي ده اتمسح',
   BAD_CODE: 'لينك الدخول قديم أو ناقص. اطلب لينك جديد',
   ARENA_FULL: 'الساحة كملت',
-  CHALLENGE_FULL: 'التحدي كمل، فيه 50 شخص',
+  CHALLENGE_FULL: 'التحدي كمل، فيه 300 شخص',
+  HAS_PENDING: 'عندك اقتراح مستني موافقة. استنى الرد عليه أو اسحبه',
+  ALREADY_REVIEWED: 'الاقتراح ده اتسحب أو اترد عليه خلاص',
   TEXT_REQUIRED: 'فيه خانة فاضية، كمّلها',
   TEXT_TOO_LONG: 'النص طويل، اختصره شوية',
   BAD_START: 'البداية لازم تكون من النهارده لحد 30 يوم قدام',
   BAD_DURATION: 'المدة لازم تكون من 3 لـ90 يوم',
   BAD_TASKS: 'اكتب من مهمة لـ7 مهام',
-  TOO_MANY_CHALLENGES: 'عندك 3 تحديات منزّلها وشغالة. استنى واحد يخلص',
   CHALLENGE_ENDED: 'التحدي ده خلص',
   DAY_CLOSED: 'اليوم ده اتقفل. التسجيل بيقفل الظهر تاني يوم',
   DAY_OUTSIDE_CHALLENGE: 'اليوم ده بره أيام التحدي',
@@ -96,6 +99,8 @@ export const arenaApi = {
       p_tasks: input.tasks,
       p_share: input.share
     }),
+  review: (challengeId: string, approve: boolean) =>
+    call('arena_review', { p_challenge: challengeId, p_approve: approve }),
   join: (challengeId: string, share: boolean) => call('arena_join', { p_challenge: challengeId, p_share: share }),
   leave: (challengeId: string) => call('arena_leave', { p_challenge: challengeId }),
   remove: (challengeId: string) => call('arena_delete', { p_challenge: challengeId }),

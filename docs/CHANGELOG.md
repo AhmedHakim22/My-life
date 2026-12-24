@@ -4,8 +4,9 @@ All notable changes to this project are documented in this file.
 
 ## [Unreleased] - 2026-12-24
 ### Added
-- Challenge arena: people enter with one link, see every open challenge and join any of them. Daily check-ins, a track that moves one step per finished day, a weekly commitment ranking and one cheer per person per day. Available in MASAAR (Challenges) and on a separate page at `/arena/`.
-- `20261225_challenge_arena.sql`. It must run after the owner-only lock.
+- Challenge arena: anyone proposes a challenge and the owner publishes it; people enter with one link, see every open challenge and join any of them, up to 300 people each. Daily check-ins, a track that moves one step per finished day, a weekly commitment ranking and one cheer per person per day. Available in MASAAR (Challenges) and on a separate page at `/arena/`.
+- `20261225_challenge_arena.sql`, then `20261226_arena_approval.sql`. Both must run after the owner-only lock.
+- The arena sign-up tells people to save their password, because it cannot be recovered, and lets them see it while typing.
 - MASAAR itself opens only for the owner's account. Other accounts are sent to `/arena/`.
 
 ### Changed

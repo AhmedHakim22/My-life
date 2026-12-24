@@ -13,6 +13,7 @@ const AccountForm: React.FC<{ code: string; onDone: () => void }> = ({ code, onD
   const [isNew, setIsNew] = useState(code !== '');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [name, setName] = useState('');
   const [avatar, setAvatar] = useState(randomAvatar);
   const [error, setError] = useState<string | null>(null);
@@ -52,7 +53,7 @@ const AccountForm: React.FC<{ code: string; onDone: () => void }> = ({ code, onD
       </Field>
       <Field label={isNew ? 'كلمة سر، 8 حروف أو أكتر' : 'كلمة السر'}>
         <input
-          type="password"
+          type={showPassword ? 'text' : 'password'}
           dir="ltr"
           required
           minLength={isNew ? 8 : undefined}
@@ -62,6 +63,15 @@ const AccountForm: React.FC<{ code: string; onDone: () => void }> = ({ code, onD
           className="arena-input"
         />
       </Field>
+      <label className="flex items-center gap-3 min-h-[44px] text-sm font-bold text-white cursor-pointer">
+        <input type="checkbox" checked={showPassword} onChange={e => setShowPassword(e.target.checked)} className="w-6 h-6 shrink-0 [color-scheme:light]" />
+        <span>ورّيني كلمة السر</span>
+      </label>
+      <p className={isNew ? 'rounded-2xl p-3.5 text-base font-medium bg-[#ffc94d] text-[var(--ink)]' : 'text-sm text-[var(--muted)]'}>
+        {isNew
+          ? 'اكتب كلمة السر دي في مكان عندك قبل ما تكمّل. مش بنبعت إيميلات، فلو نسيتها مش هنعرف نرجّعهالك.'
+          : 'نسيت كلمة السر؟ مش بنقدر نرجّعها. اعمل حساب جديد بإيميل تاني من لينك الدعوة.'}
+      </p>
       {error && <p role="alert" className="text-base font-bold text-[#ff917a]">{error}</p>}
       <button type="submit" disabled={busy} className="arena-btn arena-btn-light w-full">
         {busy && <Loader2 className="w-5 h-5 animate-spin" />}

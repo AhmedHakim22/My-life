@@ -4,6 +4,7 @@ import { arenaApi, entryLink, parseEntryLink, type ArenaState } from './api';
 import { challengePhase } from './compliance';
 import { ChallengeDetail, ChallengeTile } from './ChallengeCard';
 import { ChallengeForm } from './ChallengeForm';
+import { ProposalCard } from './ProposalCard';
 import { Field, ProfileFields, randomAvatar, type ArenaContext } from './ui';
 import './arena.css';
 
@@ -195,13 +196,17 @@ export const ArenaPanel: React.FC<{ entryCode?: string; openChallengeId?: string
   } else {
     const context: ArenaContext = { state, busy, run };
     const isMine = (c: ArenaState['challenges'][number]) => c.participants.some(p => p.userId === state.me);
-    const mine = state.challenges.filter(c => isMine(c) && challengePhase(c, state) !== 'ENDED');
-    const finished = state.challenges.filter(c => isMine(c) && challengePhase(c, state) === 'ENDED');
-    const open = state.challenges
+    const published = state.challenges.filter(c => c.status === 'APPROVED');
+    const proposals = state.challenges.filter(c => c.status !== 'APPROVED');
+    const canPost = state.isOwner || !proposals.some(c => c.status === 'PENDING');
+    const postLabel = state.isOwner ? 'نزّل تحدي' : 'اقترح تحدي';
+    const mine = published.filter(c => isMine(c) && challengePhase(c, state) !== 'ENDED');
+    const finished = published.filter(c => isMine(c) && challengePhase(c, state) === 'ENDED');
+    const open = published
       .filter(c => !isMine(c) && challengePhase(c, state) !== 'ENDED')
       .sort((a, b) => b.participants.length - a.participants.length);
     const tab = picked ?? (mine.length > 0 ? 'MINE' : 'OPEN');
-    const challenge = view.name === 'CHALLENGE' ? state.challenges.find(c => c.id === view.id) : undefined;
+    const challenge = view.name === 'CHALLENGE' ? published.find(c => c.id === view.id) : undefined;
 
     if (view.name !== 'HOME') {
       content = (
@@ -212,15 +217,16 @@ export const ArenaPanel: React.FC<{ entryCode?: string; openChallengeId?: string
           </button>
           {view.name === 'CREATE' && (
             <div className="arena-panel text-white">
-              <h2 className="arena-title text-2xl mb-4">نزّل تحدي</h2>
+              <h2 className="arena-title text-2xl mb-4">{postLabel}</h2>
               <ChallengeForm
+                isProposal={!state.isOwner}
                 today={state.today}
                 busy={busy}
                 onSubmit={input => {
                   let id = '';
                   void run(async () => {
                     id = await arenaApi.create(input);
-                  }).then(created => created && go({ name: 'CHALLENGE', id }));
+                  }).then(created => created && go(state.isOwner ? { name: 'CHALLENGE', id } : { name: 'HOME' }));
                 }}
               />
             </div>
@@ -251,11 +257,20 @@ export const ArenaPanel: React.FC<{ entryCode?: string; openChallengeId?: string
               {state.people[state.me].avatar}
             </button>
             <p className="arena-title flex-1 min-w-0 truncate text-2xl text-white">{state.people[state.me].name}</p>
-            <button type="button" onClick={() => go({ name: 'CREATE' })} className="arena-btn arena-btn-light">
-              <Plus className="w-5 h-5" />
-              <span>نزّل تحدي</span>
-            </button>
+            {canPost && (
+              <button type="button" onClick={() => go({ name: 'CREATE' })} className="arena-btn arena-btn-light">
+                <Plus className="w-5 h-5" />
+                <span>{postLabel}</span>
+              </button>
+            )}
           </div>
+
+          {proposals.length > 0 && (
+            <section className="space-y-3">
+              <h3 className="text-base font-bold text-white">{state.isOwner ? `مستنيين موافقتك (${proposals.length})` : 'اقتراحك'}</h3>
+              {proposals.map(p => <ProposalCard key={p.id} proposal={p} {...context} />)}
+            </section>
+          )}
 
           <div className="grid grid-cols-2 border-b-2 border-[var(--line)]">
             {tabs.map(({ id, label, count }) => (
@@ -287,8 +302,12 @@ export const ArenaPanel: React.FC<{ entryCode?: string; openChallengeId?: string
           )}
           {tab === 'OPEN' && open.length === 0 && (
             <div className="arena-panel space-y-4 text-center">
-              <p className="text-base text-white">مفيش تحديات تانية دلوقتي. نزّل واحد واعزم ناس عليه.</p>
-              <button type="button" onClick={() => go({ name: 'CREATE' })} className="arena-btn arena-btn-light w-full">نزّل تحدي</button>
+              <p className="text-base text-white">
+                {state.isOwner ? 'مفيش تحديات تانية دلوقتي. نزّل واحد واعزم ناس عليه.' : 'مفيش تحديات تانية دلوقتي. أول ما ينزل تحدي جديد هتلاقيه هنا، أو اقترح واحد.'}
+              </p>
+              {canPost && (
+                <button type="button" onClick={() => go({ name: 'CREATE' })} className="arena-btn arena-btn-light w-full">{postLabel}</button>
+              )}
             </div>
           )}
 

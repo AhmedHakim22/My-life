@@ -146,10 +146,15 @@ const DAY_LOOK: Record<DayState, { className: string; label: string }> = {
   OUTSIDE: { className: 'text-[#5d6b8f]', label: 'مش محسوب' }
 };
 
+const RANKS_SHOWN = 20;
+
 const Ranking: React.FC<ArenaContext & { challenge: ArenaChallenge }> = ({ challenge, state, busy, run }) => {
+  const [showAll, setShowAll] = useState(false);
   const phase = challengePhase(challenge, state);
   const iAmIn = challenge.participants.some(p => p.userId === state.me);
   const firstDay = weekStart(phase === 'ENDED' ? lastDay(challenge) : state.today);
+  const ranked = standings(challenge, state);
+  const shown = showAll ? ranked : ranked.filter((row, i) => i < RANKS_SHOWN || row.participant.userId === state.me);
   const week = DAY_LETTERS.map((letter, i) => ({ letter, date: addDays(firstDay, i) }));
 
   return (
@@ -159,7 +164,7 @@ const Ranking: React.FC<ArenaContext & { challenge: ArenaChallenge }> = ({ chall
         {phase !== 'ENDED' && <p className="text-sm text-[var(--muted)]">الترتيب بيبدأ من جديد كل سبت.</p>}
       </div>
       <ol className="space-y-5">
-        {standings(challenge, state).map(({ participant, rank, compliance, streak }) => {
+        {shown.map(({ participant, rank, compliance, streak }) => {
           const person = state.people[participant.userId];
           if (!person) return null;
           const isMe = participant.userId === state.me;
@@ -227,6 +232,11 @@ const Ranking: React.FC<ArenaContext & { challenge: ArenaChallenge }> = ({ chall
           );
         })}
       </ol>
+      {shown.length < ranked.length && (
+        <button type="button" onClick={() => setShowAll(true)} className="arena-btn arena-btn-line w-full">
+          شوف الـ{ranked.length} كلهم
+        </button>
+      )}
     </section>
   );
 };
@@ -240,7 +250,6 @@ export const ChallengeDetail: React.FC<ArenaContext & { challenge: ArenaChalleng
   const { state, busy, run } = context;
   const me = challenge.participants.find(p => p.userId === state.me);
   const isRunning = challengePhase(challenge, state) !== 'ENDED';
-  const canDelete = challenge.createdBy === state.me || state.isOwner;
 
   return (
     <div className="space-y-4">
@@ -272,7 +281,7 @@ export const ChallengeDetail: React.FC<ArenaContext & { challenge: ArenaChalleng
             اخرج من التحدي
           </button>
         )}
-        {canDelete && (
+        {state.isOwner && (
           <button
             type="button"
             disabled={busy}
