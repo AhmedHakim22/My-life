@@ -27,13 +27,17 @@ export const countDays = (n: number): string => (n === 0 ? '0' : count(n, 'يو�
 
 export const countPoints = (n: number): string => count(n, 'نقطة', 'نقطتين', 'نقاط', 'نقطة');
 
+/** «بكرة» or «بعد 8 أيام». */
+export function startsIn(challenge: ArenaChallenge, state: ArenaState): string {
+  const wait = daysBetween(state.today, challenge.startDate);
+  return wait === 1 ? 'بكرة' : `بعد ${countDays(wait)}`;
+}
+
 export function describeTiming(challenge: ArenaChallenge, state: ArenaState): string {
   const { startDate, durationDays } = challenge;
   switch (challengePhase(challenge, state)) {
-    case 'UPCOMING': {
-      const wait = daysBetween(state.today, startDate);
-      return `${countDays(durationDays)}، يبدأ ${wait === 1 ? 'بكرة' : `بعد ${countDays(wait)}`}`;
-    }
+    case 'UPCOMING':
+      return `${countDays(durationDays)}، يبدأ ${startsIn(challenge, state)}`;
     case 'ENDED':
       return `خلص، كان ${countDays(durationDays)}`;
     default: {

@@ -4,7 +4,8 @@ import { arenaApi, type ArenaChallenge } from './api';
 import { challengePhase, standings, type Period, type Standing } from './compliance';
 import { Runner } from './Runner';
 import { shortName } from './names';
-import { count, countDays, type ArenaContext } from './ui';
+import { myUpcoming } from './tiers';
+import { count, countDays, startsIn, type ArenaContext } from './ui';
 import { WeekRanking } from './WeekRanking';
 
 /** The first three, then only the people around you, so nobody is shown up for being last. */
@@ -49,6 +50,15 @@ export const RankingScreen: React.FC<RankingProps> = props => {
 const ChallengeRanking: React.FC<RankingProps> = ({ challenges, challenge, state, busy, run, onPick, onChoose }) => {
   const [wanted, setPeriod] = useState<Period>('WEEK');
   if (!challenge) {
+    const next = myUpcoming(state).find(c => !c.isWorship);
+    if (next) {
+      return (
+        <div className="arena-panel text-center">
+          <p className="font-bold">{next.title}</p>
+          <p className="mt-1 text-[var(--muted)]">يبدأ {startsIn(next, state)}، والترتيب هيظهر هنا معاه.</p>
+        </div>
+      );
+    }
     return (
       <div className="arena-panel space-y-4 text-center">
         <p>ادخل تحدي، وترتيبك هيظهر هنا.</p>

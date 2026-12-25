@@ -21,6 +21,20 @@ export const tierOf = (days: number): TierInfo => TIERS.find(t => days <= t.max)
 const isMine = (c: ArenaChallenge, state: ArenaState) => c.participants.some(p => p.userId === state.me);
 
 /** My challenges of this length that are not over yet, nearest first. */
+/** Challenges you are in that have not begun, the nearest first. */
+export const myUpcoming = (state: ArenaState): ArenaChallenge[] =>
+  state.challenges
+    .filter(c => c.status === 'APPROVED' && c.startDate > state.today && c.participants.some(p => p.userId === state.me && !p.waiting))
+    .sort((a, b) => a.startDate.localeCompare(b.startDate));
+
+/** Everyone else in your challenge: your friends, then the rest in the order they came. The server leaves worship empty. */
+export function groupOf(challenge: ArenaChallenge, state: ArenaState): ArenaChallenge['participants'] {
+  const isFriend = (id: string) => challenge.friendsIn.includes(id);
+  return challenge.participants
+    .filter(p => p.userId !== state.me && !p.waiting && state.people[p.userId])
+    .sort((a, b) => Number(isFriend(b.userId)) - Number(isFriend(a.userId)));
+}
+
 export const mineInTier = (tier: Tier, state: ArenaState): ArenaChallenge[] =>
   state.challenges
     .filter(c => c.status === 'APPROVED' && isMine(c, state) && lastDay(c) >= state.today && tierOf(c.durationDays).id === tier)

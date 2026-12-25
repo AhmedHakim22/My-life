@@ -1,9 +1,11 @@
 import React, { useEffect, useState } from 'react';
-import { Share2 } from 'lucide-react';
+import { Check, Share2 } from 'lucide-react';
 import { arenaApi, entryLink, type ArenaChallenge, type FriendLink } from './api';
+import { challengePhase } from './compliance';
 import { CopyButton } from './CopyLine';
 import { shortName } from './names';
 import { Runner } from './Runner';
+import { groupOf } from './tiers';
 import { count, Logo, type ArenaContext } from './ui';
 
 /** The rule of the whole place, in one line. */
@@ -79,7 +81,39 @@ const Rider: React.FC<{ avatar?: string; name: string; note?: string }> = ({ ava
   </div>
 );
 
-/** You and a friend facing each other, or an empty place while you wait for one. */
+const SHOWN = 9;
+
+/** Everyone in the challenge, whoever invited them. No order of rank here, so nobody is shown as last. */
+const Group: React.FC<Pick<ArenaContext, 'state'> & { challenge: ArenaChallenge; others: ArenaChallenge['participants'] }> = ({ state, challenge, others }) => {
+  const [all, setAll] = useState(false);
+  const me = challenge.participants.find(p => p.userId === state.me)!;
+  const everyone = [me, ...others];
+  const shown = all ? everyone : everyone.slice(0, SHOWN);
+  return (
+    <section className="arena-panel space-y-4" aria-labelledby="arena-group">
+      <h2 id="arena-group" className="arena-title text-xl">كلنا في التحدي ({everyone.length})</h2>
+      <ul className="grid grid-cols-3 gap-x-2 gap-y-4">
+        {shown.map(p => {
+          const person = state.people[p.userId];
+          return (
+            <li key={p.userId} className="min-w-0 flex flex-col items-center text-center">
+              <Runner avatar={person.avatar} days={person.days} size={64} />
+              <span className="mt-2 max-w-full text-[15px] font-bold leading-snug break-words">{p === me ? 'إنت' : shortName(person.name)}</span>
+              {p.completedDays.includes(state.today) && (
+                <span className="mt-0.5 flex items-center gap-1 text-[13px] text-[var(--accent)]"><Check className="w-3.5 h-3.5 stroke-[3]" aria-hidden="true" />خلّص النهارده</span>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+      {everyone.length > shown.length && (
+        <button type="button" onClick={() => setAll(true)} className="arena-btn arena-btn-line w-full">شوف الباقي ({everyone.length - shown.length})</button>
+      )}
+    </section>
+  );
+};
+
+/** You and the other person facing each other, the whole group when there are more, or an empty place while you wait. */
 export const FaceToFace: React.FC<Pick<ArenaContext, 'state'> & { challenge: ArenaChallenge; onInvite: () => void }> = ({ state, challenge, onInvite }) => {
   const me = challenge.participants.find(p => p.userId === state.me);
   if (!me) return null;
@@ -107,19 +141,20 @@ export const FaceToFace: React.FC<Pick<ArenaContext, 'state'> & { challenge: Are
     );
   }
   if (challenge.isWorship || !state.started) return null;
-  const friends = challenge.participants.filter(p => challenge.friendsIn.includes(p.userId) && state.people[p.userId]).sort((a, b) => b.completedDays.length - a.completedDays.length);
-  if (friends.length === 0) {
-    return <p className="arena-panel text-[15px] leading-relaxed">مفيش حد من أصحابك هنا دلوقتي. كمّل عادي، أيامك ونقاطك زي ما هي.</p>;
+  const others = groupOf(challenge, state);
+  if (others.length === 0) {
+    return <p className="arena-panel text-[15px] leading-relaxed">مفيش حد معاك هنا دلوقتي. كمّل عادي، أيامك ونقاطك زي ما هي.</p>;
   }
-  const note = (days: string[]) => (days.includes(state.today) ? 'خلّص النهارده' : 'لسه النهارده');
-  const more = friends.length - 1;
+  if (others.length > 1) return <Group state={state} challenge={challenge} others={others} />;
+  const [other] = others;
+  const isRunning = challengePhase(challenge, state) === 'RUNNING';
+  const note = (days: string[], done: string) => (isRunning ? (days.includes(state.today) ? done : 'لسه النهارده') : undefined);
   return (
-    <section className="arena-panel" aria-label="إنت وأصحابك">
+    <section className="arena-panel" aria-label="إنت واللي معاك">
       <div className="flex items-start">
-        <Rider avatar={mine.avatar} name="إنت" note={me.completedDays.includes(state.today) ? 'خلّصت النهارده' : 'لسه النهارده'} />
-        <Rider avatar={state.people[friends[0].userId].avatar} name={shortName(state.people[friends[0].userId].name)} note={note(friends[0].completedDays)} />
+        <Rider avatar={mine.avatar} name="إنت" note={note(me.completedDays, 'خلّصت النهارده')} />
+        <Rider avatar={state.people[other.userId].avatar} name={shortName(state.people[other.userId].name)} note={note(other.completedDays, 'خلّص النهارده')} />
       </div>
-      {more > 0 && <p className="mt-3 text-center text-sm text-[var(--muted)]">ومعاكم {count(more, 'صاحب كمان', 'اتنين كمان من أصحابك', 'كمان من أصحابك', 'كمان من أصحابك')}</p>}
     </section>
   );
 };

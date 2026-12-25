@@ -2,15 +2,15 @@ import React, { useState } from 'react';
 import { KeyRound, Plus, Share2, X, Zap } from 'lucide-react';
 import { fireConfettiSuccess } from '../lib/confetti';
 import { arenaApi, type ArenaChallenge, type ArenaState } from './api';
-import { isFullDay } from './tiers';
+import { groupOf, isFullDay, myUpcoming } from './tiers';
 import { LAW } from './Friends';
-import { addDays, challengePhase, dayState, daysBetween, isDayOpen, soonest, weekStart, type RingDay } from './compliance';
+import { addDays, challengePhase, dayState, isDayOpen, soonest, weekStart, type RingDay } from './compliance';
 import { Runner } from './Runner';
 import { AdhkarBanner } from './AdhkarBanner';
 import { useHijri } from './hijri';
 import { shortName } from './names';
 import { countedTasks } from './outbox';
-import { count, countDays, describeTiming, PrivateHeading, TaskButton, type ArenaContext } from './ui';
+import { count, describeTiming, PrivateHeading, startsIn, TaskButton, type ArenaContext } from './ui';
 
 const OWN_TASKS_A_DAY = 3;
 
@@ -79,8 +79,11 @@ export const TodayScreen: React.FC<ArenaContext & { onOpen: (id: string) => void
   const waiting = published.filter(c => challengePhase(c, state) !== 'ENDED' && c.participants.some(p => p.userId === state.me && p.waiting));
   // A friend is already in a challenge you have not entered.
   const calling = soonest(published.filter(c => c.friendsIn.some(id => state.people[id]) && challengePhase(c, state) !== 'ENDED' && !c.participants.some(p => p.userId === state.me)), state.today);
-  const wait = calling ? daysBetween(state.today, calling.startDate) : 0;
   const caller = calling && shortName(state.people[calling.friendsIn.find(id => state.people[id])!].name);
+  // You are in, and it has not begun.
+  const [next] = myUpcoming(state);
+  const withYou = next ? groupOf(next, state) : [];
+  const company = withYou.length === 1 ? `، ومعاك ${shortName(state.people[withYou[0].userId].name)}` : withYou.length > 1 ? `، ومعاك ${count(withYou.length, '', 'اتنين', 'أشخاص', 'شخص')}` : '';
   // Nothing to do today, because the challenges you chose wait for a friend.
   const alone = !state.started || (active.length === 0 && waiting.length > 0);
 
@@ -113,13 +116,13 @@ export const TodayScreen: React.FC<ArenaContext & { onOpen: (id: string) => void
 
       <section className="arena-hero" aria-label="يومك">
         <p className="arena-title text-[32px]">
-          {alone ? (state.started ? 'مستنيين الفارس التاني' : 'مين هيبقى قدامك؟') : total === 0 ? (calling ? 'صاحبك مستنيك' : 'ابدأ أول تحدي') : left === 0 ? (fullDay ? 'يوم كامل!' : 'خلّصت يومك') : `فاضلك ${count(left, 'مهمة بس', 'مهمتين', 'مهام', 'مهمة')}`}
+          {alone ? (state.started ? 'مستنيين الفارس التاني' : 'مين هيبقى قدامك؟') : total === 0 ? (next ? `البداية ${startsIn(next, state)}` : calling ? 'صاحبك مستنيك' : 'ابدأ أول تحدي') : left === 0 ? (fullDay ? 'يوم كامل!' : 'خلّصت يومك') : `فاضلك ${count(left, 'مهمة بس', 'مهمتين', 'مهام', 'مهمة')}`}
         </p>
         <p className="text-[15px] font-medium leading-relaxed">
           {alone
             ? state.started ? `"${waiting[0].title}" هيبدأ أول ما واحد من أصحابك يدخله.` : `${LAW} ابعت لينكك لصاحبك، وأول ما يدخل معاك نفس التحدي هتبدأوا سوا.`
             : total === 0
-            ? calling ? `${caller} في تحدي "${calling.title}". ${wait > 0 ? `هيبدأ ${wait === 1 ? 'بكرة' : `بعد ${countDays(wait)}`}، ادخلوه سوا من دلوقتي.` : 'ادخلوه سوا، وابدأوا من النهارده.'}` : 'اختار تحدي يعجبك، ومهامه هتظهرلك هنا كل يوم.'
+            ? next ? `إنت في "${next.title}"${company}. مهامه هتظهرلك هنا أول ما يبدأ.` : calling ? `${caller} في تحدي "${calling.title}". ${calling.startDate > state.today ? `هيبدأ ${startsIn(calling, state)}، ادخلوه سوا من دلوقتي.` : 'ادخلوه سوا، وابدأوا من النهارده.'}` : 'اختار تحدي يعجبك، ومهامه هتظهرلك هنا كل يوم.'
             : left === 0
               ? fullDay ? 'خلّصت جولة وشوط ورحلة في يوم واحد.' : isToday ? 'برافو. أشوفك بكرة.' : 'كده امبارح اتحسب.'
               : 'خلّص مهام أي تحدي كلها، وخد 20 نقطة زيادة.'}
@@ -138,7 +141,7 @@ export const TodayScreen: React.FC<ArenaContext & { onOpen: (id: string) => void
           </button>
         )}
         {total === 0 && !alone && (
-          <button type="button" onClick={() => (calling ? onOpen(calling.id) : onChoose())} className="arena-btn w-full mt-4 bg-[var(--on)] text-[var(--accent)]">{calling ? 'شوف التحدي' : 'اختار تحدي'}</button>
+          <button type="button" onClick={() => (next ?? calling ? onOpen((next ?? calling)!.id) : onChoose())} className="arena-btn w-full mt-4 bg-[var(--on)] text-[var(--accent)]">{next ?? calling ? 'شوف التحدي' : 'اختار تحدي'}</button>
         )}
       </section>
 

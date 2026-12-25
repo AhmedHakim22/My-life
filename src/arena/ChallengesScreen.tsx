@@ -5,8 +5,8 @@ import { challengePhase, daysBetween, lastDay, measure } from './compliance';
 import { shortName } from './names';
 import { ProposalCard } from './ProposalCard';
 import { Runner } from './Runner';
-import { busyUntil, kitParts, lockedBy, mineInTier, seriesSteps, shortDate, tierOf, TIERS } from './tiers';
-import { count, countDays, CreditLine, describeTiming, TaskList, WORSHIP_NOTE, type ArenaContext } from './ui';
+import { busyUntil, kitParts, lockedBy, mineInTier, myUpcoming, seriesSteps, shortDate, tierOf, TIERS } from './tiers';
+import { count, countDays, CreditLine, describeTiming, startsIn, TaskList, WORSHIP_NOTE, type ArenaContext } from './ui';
 
 const RULES: Record<Tier, string> = {
   SHORT: 'تحدي سريع، بيخلص في أسبوع أو أقل.',
@@ -140,6 +140,7 @@ export const ChallengesScreen: React.FC<ArenaContext & {
         {TIERS.map(t => {
           const current = mineInTier(t.id, state).filter(c => c.startDate <= state.today);
           const first = current[0];
+          const [booked] = myUpcoming(state).filter(c => tierOf(c.durationDays).id === t.id);
           const day = first ? daysBetween(first.startDate, state.today) + 1 : 0;
           const left = first ? daysBetween(state.today, lastDay(first)) + 1 : 0;
           const places = state.rules[t.id].slots;
@@ -157,7 +158,7 @@ export const ChallengesScreen: React.FC<ArenaContext & {
                 <span className="block h-full rounded-full bg-[var(--accent)]" style={{ width: first ? `${(day / first.durationDays) * 100}%` : 0 }} />
               </span>
               <span className="text-[13px] font-semibold">
-                {!first ? 'لسه فاضية' : places > 1 ? `معاك ${current.length} من ${places}` : left === 1 ? 'آخر يوم' : `فاضل ${countDays(left)}`}
+                {!first ? (booked ? `يبدأ ${startsIn(booked, state)}` : 'لسه فاضية') : places > 1 ? `معاك ${current.length} من ${places}` : left === 1 ? 'آخر يوم' : `فاضل ${countDays(left)}`}
               </span>
             </button>
           );

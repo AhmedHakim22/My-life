@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { ArenaChallenge, ArenaState } from '../../arena/api';
 import { addDays } from '../../arena/compliance';
 import { KIT_PRESETS, PRESETS, SERIES_PRESETS } from '../../arena/presets';
-import { busyUntil, daysToOpenNext, lockedBy, isFullDay, mineInTier, stationsOf, tierOf } from '../../arena/tiers';
+import { busyUntil, daysToOpenNext, groupOf, lockedBy, isFullDay, mineInTier, myUpcoming, stationsOf, tierOf } from '../../arena/tiers';
 
 const TODAY = '2027-01-10';
 const challenge = (id: string, startsIn: number, durationDays: number, mine: string[] | null = null, more: Partial<ArenaChallenge> = {}): ArenaChallenge => ({
@@ -31,6 +31,20 @@ describe('Arena lengths', () => {
     expect(busyUntil(longer, state(longer))).toBeNull();
     expect(busyUntil(sameDays, state(sameDays, 2))).toBeNull();
     expect(mineInTier('SHORT', state(after)).map(c => c.id)).toEqual(['mine']);
+  });
+
+  it('shows everyone in a challenge to each other, friends first', () => {
+    const person = (userId: string, waiting = false) => ({ userId, joinedOn: TODAY, completedDays: [], sharesDetails: false, waiting, recentTasks: null });
+    const c = challenge('c', 0, 7, null, { friendsIn: ['friend'], participants: [person('stranger'), person('me'), person('friend'), person('late', true), person('gone')] });
+    const people = Object.fromEntries(['me', 'stranger', 'friend', 'late'].map(id => [id, { name: id, avatar: 'owl', days: 0, week: 0 }]));
+    expect(groupOf(c, { ...arena([c]), people }).map(p => p.userId)).toEqual(['friend', 'stranger']);
+  });
+
+  it('knows which of your challenges have not begun, the nearest first', () => {
+    const waiting = challenge('waiting', 1, 7, []);
+    waiting.participants[0].waiting = true;
+    const list = [challenge('later', 5, 7, []), challenge('soon', 1, 7, []), challenge('today', 0, 7, []), challenge('not mine', 1, 7), waiting];
+    expect(myUpcoming(arena(list)).map(c => c.id)).toEqual(['soon', 'later']);
   });
 
   it('opens the next step after 7 days in 10, and for everyone on its first day', () => {
