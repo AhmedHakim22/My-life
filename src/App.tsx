@@ -1,6 +1,9 @@
 import React, { useEffect, useState, useRef } from 'react';
 import { useAppStore } from './stores/appStore';
 import { HeaderNav } from './components/HeaderNav';
+import { SectionSwitch } from './components/SectionSwitch';
+import { SectionsHub } from './components/SectionsHub';
+import './arena/arena.css';
 import { BottomNav } from './components/BottomNav';
 import { SmartToday } from './components/SmartToday';
 import { GoalsWorkspace } from './components/GoalsWorkspace';
@@ -37,6 +40,7 @@ export const App: React.FC = () => {
     isLoaded, 
     loadAllData, 
     activeTab, 
+    setActiveTab,
     toastMessage, 
     prayers,
     isSyncModalOpen,
@@ -46,7 +50,6 @@ export const App: React.FC = () => {
   } = useAppStore();
   const [isOnline, setIsOnline] = useState(navigator.onLine);
   const [isOfflineBannerDismissed, setIsOfflineBannerDismissed] = useState(false);
-  const [journalSubTab, setJournalSubTab] = useState<'JOURNAL' | 'ANALYTICS'>('JOURNAL');
   const lastNotifiedPrayerRef = useRef<string>('');
 
   useEffect(() => {
@@ -158,6 +161,9 @@ export const App: React.FC = () => {
     return () => clearInterval(interval);
   }, [prayers]);
 
+  // Pages that already have the new look bring their own header on phones.
+  const hasNewLook = activeTab === 'TODAY' || activeTab === 'SECTIONS';
+
   if (!isLoaded) {
     return (
       <div className="min-h-screen bg-[#070a12] flex flex-col items-center justify-center text-slate-400 space-y-3">
@@ -168,7 +174,11 @@ export const App: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen bg-transparent text-slate-100 flex flex-col justify-between selection:bg-sky-500 selection:text-slate-950 font-sans">
+    <div
+      className={`min-h-screen flex flex-col justify-between selection:bg-sky-500 selection:text-slate-950 ${
+        hasNewLook ? 'arena look-sky' : 'bg-transparent text-slate-100 font-sans'
+      }`}
+    >
       {/* Offline Status Banner */}
       {!isOnline && !isOfflineBannerDismissed && (
         <div className="bg-amber-950/90 border-b border-amber-800/60 py-1.5 px-3.5 text-center text-xs font-bold text-amber-300 flex items-center justify-between shadow-md sticky top-0 z-50 backdrop-blur-md animate-in slide-in-from-top-2 duration-150">
@@ -188,14 +198,18 @@ export const App: React.FC = () => {
       )}
 
       {/* Responsive Top Header Navigation (Tablet & Desktop) */}
-      <HeaderNav />
+      <div className={hasNewLook ? 'hidden sm:contents font-sans' : 'contents'}>
+        <HeaderNav />
+      </div>
 
       {/* Shows the next prayer and step on every screen except Today, which already shows both */}
-      {activeTab !== 'TODAY' && <DynamicIslandWidget />}
+      {!hasNewLook && <DynamicIslandWidget />}
 
       {/* Main Responsive Container with Safe Area Clearance for Mobile Floating Dock */}
       <main className="flex-1 max-w-md sm:max-w-3xl lg:max-w-6xl w-full mx-auto px-3 sm:px-6 pb-[calc(7rem+env(safe-area-inset-bottom,0px))]">
+        <SectionSwitch />
         {activeTab === 'TODAY' && <SmartToday />}
+        {activeTab === 'SECTIONS' && <SectionsHub />}
         {activeTab === 'GOALS' && <GoalsWorkspace />}
         {activeTab === 'UNIVERSITY' && <UniversityWorkspace />}
         {activeTab === 'LEARNING' && <LearningWorkspace />}
@@ -205,15 +219,15 @@ export const App: React.FC = () => {
         {activeTab === 'FITNESS' && <FitnessWorkspace />}
         {activeTab === 'BOOKS' && <BookLibrary />}
         {activeTab === 'FALCON' && <FalconWorkspace />}
-        {activeTab === 'JOURNAL' && (
+        {(activeTab === 'JOURNAL' || activeTab === 'ANALYTICS') && (
           <div className="space-y-3 pb-24 pt-3">
             {/* Segmented Switcher between Journaling & Scientific Ladder Analytics */}
             <div className="apple-segmented-container grid grid-cols-2 text-xs font-bold max-w-md mx-auto">
               <button
                 type="button"
-                onClick={() => setJournalSubTab('JOURNAL')}
+                onClick={() => setActiveTab('JOURNAL')}
                 className={`py-2 px-3 rounded-xl transition-all flex items-center justify-center gap-2 pressable cursor-pointer ${
-                  journalSubTab === 'JOURNAL'
+                  activeTab === 'JOURNAL'
                     ? 'apple-pill-active'
                     : 'text-[#8e8e93] hover:text-white'
                 }`}
@@ -223,9 +237,9 @@ export const App: React.FC = () => {
               </button>
               <button
                 type="button"
-                onClick={() => setJournalSubTab('ANALYTICS')}
+                onClick={() => setActiveTab('ANALYTICS')}
                 className={`py-2 px-3 rounded-xl transition-all flex items-center justify-center gap-2 pressable cursor-pointer ${
-                  journalSubTab === 'ANALYTICS'
+                  activeTab === 'ANALYTICS'
                     ? 'apple-pill-active'
                     : 'text-[#8e8e93] hover:text-white'
                 }`}
@@ -235,7 +249,7 @@ export const App: React.FC = () => {
               </button>
             </div>
 
-            {journalSubTab === 'JOURNAL' ? <JournalWorkspace /> : <AnalyticsView />}
+            {activeTab === 'JOURNAL' ? <JournalWorkspace /> : <AnalyticsView />}
           </div>
         )}
       </main>
@@ -258,7 +272,7 @@ export const App: React.FC = () => {
 
       {/* Global Toast Notification */}
       {toastMessage && (
-        <div className="fixed bottom-20 left-4 right-4 max-w-sm mx-auto z-50 apple-card border border-white/[0.12] text-white px-4 py-3 rounded-2xl shadow-2xl backdrop-blur-3xl text-xs font-bold text-center animate-in fade-in slide-in-from-bottom duration-150">
+        <div className="fixed bottom-[calc(6.5rem+env(safe-area-inset-bottom,0px))] sm:bottom-20 left-4 right-4 max-w-sm mx-auto z-50 apple-card border border-white/[0.12] text-white px-4 py-3 rounded-2xl shadow-2xl backdrop-blur-3xl text-xs font-bold text-center animate-in fade-in slide-in-from-bottom duration-150">
           {toastMessage}
         </div>
       )}

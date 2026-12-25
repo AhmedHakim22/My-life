@@ -107,4 +107,24 @@ describe('Atomic Read 2 Pages Action & Guardrails', () => {
     const xpEntries = await db.xpTransactions.where('category').equals('READING').toArray();
     expect(xpEntries.length).toBe(0);
   });
+
+  it('ticks the reading habit and never the Quran habit, which is also counted in pages', async () => {
+    const now = new Date().toISOString();
+    const base = { targetType: 'PAGES' as const, streakCount: 0, consecutiveMisses: 0, restDays: [], createdAt: now, updatedAt: now };
+    await db.habits.bulkPut([
+      { ...base, id: 'habit-quran', title: 'الورد القرآني', targetValue: 3 },
+      { ...base, id: 'habit-read-2-pages', title: 'قراءة', targetValue: 2 }
+    ]);
+    await db.bookDetails.put({ resourceId: 'book-quran-check', totalPages: 100, currentPage: 10, shelf: 'Reading' });
+    await useAppStore.getState().loadAllData();
+
+    await useAppStore.getState().readTwoPagesAction('book-quran-check');
+    expect((await db.habits.get('habit-quran'))?.lastCompletedDate).toBeUndefined();
+    expect((await db.habits.get('habit-read-2-pages'))?.streakCount).toBe(1);
+
+    await useAppStore.getState().undoReadTwoPagesAction('book-quran-check');
+    expect((await db.habits.get('habit-quran'))?.streakCount).toBe(0);
+    expect((await db.habits.get('habit-read-2-pages'))?.lastCompletedDate).toBeUndefined();
+    expect((await db.bookDetails.get('book-quran-check'))?.currentPage).toBe(10);
+  });
 });

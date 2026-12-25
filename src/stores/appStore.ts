@@ -60,6 +60,10 @@ import {
 
 export type DeviceRole = 'PRIMARY' | 'SECONDARY';
 
+/** The book-reading habit. Quran is also counted in pages, and reading a book must never tick it. */
+const findReadingHabit = (habits: Habit[]): Habit | undefined =>
+  habits.find(h => h.id === 'habit-read-2-pages') ?? habits.find(h => h.targetType === 'PAGES' && h.id !== 'habit-quran');
+
 export type ActiveTab = 
   | 'TODAY' 
   | 'GOALS' 
@@ -75,6 +79,8 @@ export type ActiveTab =
   | 'FITNESS' 
   | 'SCHEDULE' 
   | 'CHALLENGES'
+  /** Every section, with search */
+  | 'SECTIONS'
   | 'MORE';
 
 interface AppState {
@@ -731,7 +737,7 @@ export const useAppStore = create<AppState>((set, get) => ({
       });
 
       // C. Update or Complete Reading Habit
-      const readingHabit = get().habits.find(h => h.id === 'habit-read-2-pages' || h.targetType === 'PAGES');
+      const readingHabit = findReadingHabit(get().habits);
       if (readingHabit) {
         const evalRes = evaluateHabitStreak(
           readingHabit,
@@ -815,7 +821,7 @@ export const useAppStore = create<AppState>((set, get) => ({
         .where('date').equals(todayStr)
         .toArray();
 
-      const readingHabit = get().habits.find(h => h.id === 'habit-read-2-pages' || h.targetType === 'PAGES');
+      const readingHabit = findReadingHabit(get().habits);
       if (readingHabit && remainingTodaySessions.length === 0) {
         await db.habitLogs.where({ habitId: readingHabit.id, date: todayStr }).delete();
         await db.habits.update(readingHabit.id, {

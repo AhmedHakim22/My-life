@@ -17,6 +17,7 @@ All notable changes to this project are documented in this file.
 - Owner pages in the arena: activity, people (search, remove, let back), rules, series, and editing a challenge.
 
 ### Changed
+- Today is rebuilt around one next step and the day split between prayers, with a focus timer, and a four-item menu (Today, Plan, Study, Me) replaces the More menu. All sections, with search, are under Me. Local only, not uploaded yet.
 - Arena redesign: four screens (today, challenges, ranking, me), drawn animals with a ring that has one dash per day, badges, and four looks each person picks for their own device.
 - The arena ranking combines commitment and the longest run instead of commitment alone (DEC-029).
 - Today shows one next step first, then the day's progress and habits. The next prayer, class and step appear once instead of twice.
@@ -29,6 +30,7 @@ All notable changes to this project are documented in this file.
 - Corrected the journal's "100% locally encrypted" label. Entries are stored in the cloud and restricted to the owner's account.
 
 ### Fixed
+- "I read two pages" ticked the Quran habit instead of the reading habit.
 - Arena: a link opened while the page is already open now goes to its challenge or to sign-up. New people start with a random picture. A busy sign-up says to try again in 5 minutes.
 - Goals no longer lists November and December 2027 goals under 2026. The 2026 months appear only in the archive.
 - Postponing a stuck task moves it one week ahead instead of to November 2026.
