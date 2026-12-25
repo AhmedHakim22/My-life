@@ -20,7 +20,7 @@ All notable changes to this project are documented in this file.
 - مِرماح has its own site, `mirmah.vercel.app`, from a second Vercel project on the same code and database.
 - Arena: a clear gap under every title, and long names shortened instead of cut with dots.
 - The story and origin of the name مِرماح, for videos: `design/mermah/story/`.
-- Built locally, not uploaded yet: a banner for morning, evening and Friday adhkar, and the Hijri date from دار الإفتاء. No database change.
+- A banner for morning, evening and Friday adhkar, and the Hijri date from دار الإفتاء. No database change.
 - Frames from plain to legendary, a weekly ranking of everyone, and an invite link that copies on tap. `20261231_arena_commitment.sql` has been run on the live database.
 - Routines in the arena, starting with «روتين 90» as one challenge: 5 counted tasks and 2 private ones, with credit to its creator.
 - Badges no longer disappear after leaving a challenge, and 7 days in a row may cross challenges. Unearned ones show progress.
