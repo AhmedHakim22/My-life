@@ -53,7 +53,7 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
-        globIgnores: ['arena/**'],
+        globIgnores: ['arena/**', '**/alexandria-*'], // مِرماح's own
         navigateFallbackDenylist: [/^\/arena(\/|$)/]
       }
     }),

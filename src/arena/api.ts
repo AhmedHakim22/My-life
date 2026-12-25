@@ -195,16 +195,21 @@ export const ERROR_TEXT: Record<string, string> = {
 
 /** The server was not reached, so trying again later can work. */
 export class OfflineError extends Error {}
+const NO_CONNECTION = 'مفيش نت دلوقتي. اتصل وجرّب تاني';
+/** The connection came back a moment before the session was renewed. Our own refusals use other codes. */
+const NOT_SIGNED_IN_YET = ['42501', 'PGRST301', 'PGRST303'];
 
 async function call<T = void>(fn: string, args: Record<string, unknown> = {}): Promise<T> {
   if (!supabase) throw new Error('السحابة مش متظبطة على النسخة دي');
+  // Without this, an old session is tried again for half a minute first.
+  if (navigator.onLine === false) throw new OfflineError(NO_CONNECTION);
   const { data, error } = await supabase.rpc(fn, args);
   if (!error) return data as T;
   if (error.code === 'PGRST202') throw new Error('مِرماح لسه مش متفعّلة في قاعدة البيانات');
   if (ERROR_TEXT[error.message]) throw new Error(ERROR_TEXT[error.message]);
   console.warn(`${fn} failed:`, error);
   // The database always gives a code. Without one, the request never got there.
-  if (!error.code) throw new OfflineError('مفيش نت دلوقتي. اتصل وجرّب تاني');
+  if (!error.code || NOT_SIGNED_IN_YET.includes(error.code)) throw new OfflineError(NO_CONNECTION);
   throw new Error('حصلت مشكلة. جرّب تاني كمان شوية');
 }
 

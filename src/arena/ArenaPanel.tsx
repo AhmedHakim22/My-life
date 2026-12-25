@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowRight, Flag, ListChecks, Loader2, Trophy, UserRound } from 'lucide-react';
-import { arenaApi, entryLink, parseEntryLink, type ArenaChallenge, type ArenaState, type Tier } from './api';
+import { arenaApi, entryLink, OfflineError, parseEntryLink, type ArenaChallenge, type ArenaState, type Tier } from './api';
 import { applyTick, keepTick, sendTick, waitingTicks, type Tick } from './outbox';
 import { AdminScreens, type AdminPage } from './AdminScreens';
 import { ChallengeForm } from './ChallengeForm';
@@ -16,6 +16,7 @@ import { MeScreen } from './MeScreen';
 import { PrivacyLink } from './Privacy';
 import { RankingScreen } from './RankingScreen';
 import { randomAvatar } from './Runner';
+import { keepState, onThisDay, readState } from './saved';
 import { SeriesForm } from './SeriesForm';
 import { SeriesScreen } from './SeriesScreen';
 import { FriendOffer, invitesLeft, LAW } from './Friends';
@@ -27,10 +28,12 @@ import { countDays, Field, ProfileFields, type ArenaContext, type RunAction } fr
 import './arena.css';
 
 const REFRESH_MS = 180000;
+/** After this long without an answer, the kept state is shown while waiting. */
+const PATIENCE_MS = 3000;
 const withTicks = (state: ArenaState | null): ArenaState | null => state && waitingTicks(state.me).reduce(applyTick, state);
 
-/** Loads the arena and keeps it fresh while the page is visible. */
-function useArena() {
+/** Loads the arena and keeps it fresh while the page is visible. `keeps`: it also opens without a connection. */
+function useArena(keeps: boolean) {
   const [state, setState] = useState<ArenaState | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -48,13 +51,27 @@ function useArena() {
       // A slow older answer must not replace a newer one, or a tick that is still being saved.
       if (request !== latest.current || waiting.current > 0) return;
       confirmed.current = next;
+      if (keeps) keepState(next);
       setState(withTicks(next));
+      setOffline(false);
       if (!quiet) setError(null);
       flush.current(next.me);
     } catch (e) {
-      if (!quiet && request === latest.current) setError((e as Error).message);
+      if (request !== latest.current) return;
+      if (e instanceof OfflineError && showKept()) return;
+      if (!quiet) setError((e as Error).message);
     }
   }, []);
+
+  /** What is on the screen or kept on this phone, moved to today. false when there is nothing to show. */
+  const showKept = (): boolean => {
+    const last = confirmed.current ?? (keeps ? readState() : null);
+    if (!last) return false;
+    confirmed.current = onThisDay(last);
+    setState(withTicks(confirmed.current));
+    setOffline(true);
+    return true;
+  };
 
   /** Sends one kept tick after everything before it. true unless the server refused it. */
   const deliver = useCallback(
@@ -103,6 +120,7 @@ function useArena() {
 
   useEffect(() => {
     void refresh(false);
+    const slow = window.setTimeout(() => confirmed.current || showKept(), PATIENCE_MS);
     const refreshIfVisible = () => {
       if (document.visibilityState === 'visible') void refresh(true);
     };
@@ -111,6 +129,7 @@ function useArena() {
     window.addEventListener('online', refreshIfVisible);
     return () => {
       latest.current++;
+      window.clearTimeout(slow);
       window.clearInterval(timer);
       document.removeEventListener('visibilitychange', refreshIfVisible);
       window.removeEventListener('online', refreshIfVisible);
@@ -208,7 +227,7 @@ export const ArenaPanel: React.FC<{
   onSignOut?: () => void;
   onDeleted?: OnDeleted;
 }> = ({ entryCode = '', openChallengeId = null, fullPage = false, onSignOut, onDeleted }) => {
-  const { state, error, busy, offline, run, tick, retry } = useArena();
+  const { state, error, busy, offline, run, tick, retry } = useArena(fullPage);
   const [view, setView] = useState<View>(
     () => (fullPage && placeNow()?.view) || (openChallengeId ? { name: 'CHALLENGE', id: openChallengeId } : { name: 'TODAY' })
   );
@@ -226,8 +245,8 @@ export const ArenaPanel: React.FC<{
   // Counted once a day. The owner sees rough times only, and the privacy page says so.
   const openedOn = state?.isMember ? state.today : null;
   useEffect(() => {
-    if (openedOn) arenaApi.seen().catch(e => console.warn('Visit not counted:', e));
-  }, [openedOn]);
+    if (openedOn && !offline) arenaApi.seen().catch(e => console.warn('Visit not counted:', e));
+  }, [openedOn, offline]);
 
   const show = (next: View) => {
     setNotice(null);
@@ -552,7 +571,7 @@ export const ArenaPanel: React.FC<{
       <div className="space-y-5">
         {!fullPage && menu}
         {error && <p role="alert" className="rounded-[18px] p-3.5 font-bold bg-[var(--danger)] text-[var(--bg)]">{error}</p>}
-        {offline && <p role="status" className="rounded-[18px] p-3.5 font-semibold bg-[var(--raise)]">مفيش نت. علاماتك محفوظة على الموبايل، وهتتبعت لوحدها أول ما النت يرجع.</p>}
+        {offline && <p role="status" className="rounded-[18px] p-3.5 font-semibold bg-[var(--raise)]">النت مقطوع أو ضعيف. دي آخر حاجة اتحفظت عندك، وعلاماتك هتتبعت لوحدها أول ما النت يرجع.</p>}
         {state?.isMember && entryCode && <FriendOffer {...{ state, busy, run, tick }} code={entryCode} />}
         {content}
       </div>

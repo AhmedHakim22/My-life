@@ -40,5 +40,6 @@ This project respectfully acknowledges and builds upon the work of the open-sour
 - **`@xyflow/react`**: Copyright (c) xyflow. Licensed under the MIT License.
 - **`dexie`**: Copyright (c) David Fahlander. Licensed under the Apache License, Version 2.0.
 - **`@block65/webcrypto-web-push`** (encrypts and signs the daily reminder): Copyright (c) Block65. Licensed under the MIT License.
+- **Alexandria font** (through `@fontsource-variable/alexandria`): Copyright 2022 The Alexandria Project Authors. Licensed under the SIL Open Font License 1.1.
 - **`lucide-react`**: Copyright (c) Lucide Contributors. Licensed under the ISC License.
 - **`shadcn/ui`**: Copyright (c) shadcn. Licensed under the MIT License.

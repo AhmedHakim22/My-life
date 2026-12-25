@@ -1,7 +1,7 @@
 /* Challenge arena: a calm ground and one strong colour. Each person picks the look. */
 .arena {
   --danger: #ff9c8a;
-  font-family: 'Alexandria', var(--font-sans);
+  font-family: 'Alexandria Variable', 'Alexandria', var(--font-sans);
   background: var(--bg);
   color: var(--text);
 }

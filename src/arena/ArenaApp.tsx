@@ -7,12 +7,13 @@ import { parseEntryLink } from './api';
 import { ArenaPanel } from './ArenaPanel';
 import { LOOKS, useLook } from './look';
 import { forgetReminder } from './reminder';
+import { dropSession, forgetState, keptUser, readState } from './saved';
 import { Logo, NAME_STORY } from './ui';
 
 const readEntry = () => parseEntryLink(window.location.hash.includes('join=') ? window.location.hash : '#join=');
 
 export const ArenaApp: React.FC = () => {
-  const [signedIn, setSignedIn] = useState<boolean | null>(null);
+  const [signedIn, setSignedIn] = useState<boolean | null>(() => (readState() ? true : null));
   const [entry, setEntry] = useState(readEntry);
   const [linksOpened, setLinksOpened] = useState(0);
   const [deleted, setDeleted] = useState<{ vaultGone: boolean } | null>(null);
@@ -24,7 +25,8 @@ export const ArenaApp: React.FC = () => {
   }, [look]);
 
   useEffect(() => {
-    void hasCloudSession().then(setSignedIn);
+    // Without a connection an old session cannot be renewed, so the answer would be a wrong "no".
+    if (signedIn === null) void hasCloudSession().then(setSignedIn);
     // Opening a link while the page is already open changes only the hash.
     const onHashChange = () => {
       setEntry(readEntry());
@@ -34,6 +36,7 @@ export const ArenaApp: React.FC = () => {
     const subscription = supabase?.auth.onAuthStateChange(event => {
       if (event !== 'SIGNED_OUT') return;
       setSignedIn(false);
+      forgetState();
       void forgetReminder(); // Also when the session ended by itself.
     });
     return () => {
@@ -45,7 +48,14 @@ export const ArenaApp: React.FC = () => {
   const leave = () => {
     // The next person on this phone starts from the first screen.
     window.history.replaceState(null, '');
-    void forgetReminder().then(signOut);
+    void (async () => {
+      await forgetReminder();
+      if (navigator.onLine) await Promise.race([signOut(), new Promise(done => setTimeout(done, 5000))]).catch(e => console.warn('Signed out on this device only:', e));
+      forgetState();
+      if (!keptUser()) return;
+      dropSession();
+      window.location.reload(); // Nothing of the session may stay in memory.
+    })();
   };
 
   const leaveForGood = (vaultGone: boolean) => {

@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync } from 'node:fs';
 import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
@@ -12,12 +13,19 @@ const ownSite: Plugin = {
     bundle['arena/index.html'].fileName = 'index.html';
     const add = (fileName: string, from: string) => this.emitFile({ type: 'asset', fileName, source: readFileSync(`public/arena/${from}`) });
     for (const name of readdirSync('public/arena')) if (name !== 'app.webmanifest') add(`arena/${name}`, name);
-    this.emitFile({ type: 'asset', fileName: 'sw.js', source: readFileSync('arena/sw.js') });
     // Some browsers and Vercel look for these two names whatever the page says.
     add('favicon.ico', 'icon-192.png');
     add('apple-touch-icon.png', 'icon-180.png');
     const app = JSON.parse(readFileSync('public/arena/app.webmanifest', 'utf8'));
     this.emitFile({ type: 'asset', fileName: 'app.webmanifest', source: JSON.stringify({ ...app, id: '/', start_url: '/', scope: '/' }) });
+
+    // What opens without a connection: the script, the styles, the Arabic and English letters and the small icons.
+    const page = String((bundle['arena/index.html'] as { source: string | Uint8Array }).source);
+    const files = [...Object.keys(bundle).filter(f => /^assets\/(?!.*\.woff2$)|alexandria-(arabic|latin)-wght/.test(f)), 'arena/icon.svg', 'arena/icon-180.png', 'arena/icon-192.png'].map(f => `/${f}`).sort();
+    const script = page.match(/<script[^>]+src="([^"]+)"/)![1];
+    const version = createHash('sha256').update(page + files.join()).digest('hex').slice(0, 12);
+    const worker = readFileSync('arena/sw.js', 'utf8').replace('__VERSION__', version).replace('__SCRIPT__', script).replace("['__FILES__']", JSON.stringify(files));
+    this.emitFile({ type: 'asset', fileName: 'sw.js', source: worker });
   }
 };
 
