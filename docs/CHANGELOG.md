@@ -11,7 +11,7 @@ All notable changes to this project are documented in this file.
 
 - Arena points (10 a task, 20 for a finished challenge day, 15 for coming back the day after a missed one) and up to 3 private tasks a day, counted by the server. Needs `20261227_arena_points.sql`, which must run before this version of the site goes live.
 
-- The arena is now called مِرماح, with its own logo and home-screen icon, and 40 cartoon characters to pick from. Not deployed yet. No database change.
+- The arena is now called مِرماح, with its own logo and home-screen icon, and 40 cartoon characters to pick from. No database change.
 
 ### Changed
 - Arena redesign: four screens (today, challenges, ranking, me), drawn animals with a ring that has one dash per day, badges, and four looks each person picks for their own device.
