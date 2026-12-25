@@ -175,7 +175,7 @@ export const App: React.FC = () => {
 
   return (
     <div
-      className={`min-h-screen flex flex-col justify-between selection:bg-sky-500 selection:text-slate-950 ${
+      className={`min-h-screen overflow-x-clip flex flex-col justify-between selection:bg-sky-500 selection:text-slate-950 ${
         hasNewLook ? 'arena look-sky' : 'bg-transparent text-slate-100 font-sans'
       }`}
     >
@@ -198,7 +198,7 @@ export const App: React.FC = () => {
       )}
 
       {/* Responsive Top Header Navigation (Tablet & Desktop) */}
-      <div className={hasNewLook ? 'hidden sm:contents font-sans' : 'contents'}>
+      <div className={hasNewLook ? 'hidden lg:contents font-sans' : 'contents'}>
         <HeaderNav />
       </div>
 

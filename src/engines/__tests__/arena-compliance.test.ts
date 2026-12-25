@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import type { ArenaChallenge, ArenaParticipant } from '../../arena/api';
-import { addDays, challengePhase, dayState, measure, standings, weekStart } from '../../arena/compliance';
+import { addDays, challengePhase, dayState, measure, soonest, standings, weekStart } from '../../arena/compliance';
 import { parseEntryLink } from '../../arena/api';
 
 const person = (userId: string, completedDays: string[], joinedOn = '2027-01-01'): ArenaParticipant => ({
@@ -57,6 +57,14 @@ describe('Arena commitment', () => {
     const ring = (durationDays: number) => measure({ startDate: '2027-01-01', durationDays }, p, at('2027-01-05'), 'ALL');
     expect([ring(7).ring.join(''), ring(7).longest]).toEqual(['ddmdfff', 2]);
     expect([ring(8).ring.join(''), ring(8).longest]).toEqual(['ddrdffff', 3]);
+  });
+
+  it('points a new person at a challenge they can start today before a later one', () => {
+    const pick = (...dates: string[]) => soonest(dates.map(startDate => ({ startDate, durationDays: 3 })), '2027-01-05')?.startDate;
+    expect(pick('2027-01-13', '2027-01-04')).toBe('2027-01-04');
+    expect(pick('2027-01-13', '2027-01-07', '2027-01-09')).toBe('2027-01-07');
+    expect(pick('2027-01-05', '2027-01-01')).toBe('2027-01-05');
+    expect(pick()).toBeUndefined();
   });
 
   it('puts the longer run first when commitment is equal', () => {

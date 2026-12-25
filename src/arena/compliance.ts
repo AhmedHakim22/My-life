@@ -52,6 +52,10 @@ export function weekStart(date: string): string {
   return addDays(date, -((dayOfWeek + 1) % 7));
 }
 
+/** The friend's challenge to point someone at: one they can start today before one that starts later. */
+export const soonest = <T extends ChallengeDates>(list: T[], today: string): T | undefined =>
+  list.reduce<T | undefined>((best, c) => (!best || (best.startDate > today && c.startDate < best.startDate) ? c : best), undefined);
+
 export const lastDay = (c: ChallengeDates): string => addDays(c.startDate, c.durationDays - 1);
 
 export function isDayOpen(date: string, clock: ArenaClock): boolean {

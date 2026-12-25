@@ -27,10 +27,13 @@ import {
   Globe
 } from 'lucide-react';
 import { useAppStore } from '../stores/appStore';
+import { lectureEnd } from '../engines/scheduler';
 import type { StudySessionStatus, StudySession, Skill, UniversitySubject, AcademicQuiz, AcademicAssignment, StudentActivityTask, TimetableSlot } from '../types';
 import { fireConfettiSuccess } from '../lib/confetti';
 import { getCalendarDaysDiff } from '../engines/recommender';
 import { inDays, nextExam } from '../engines/exams';
+
+const END_BEFORE_START = 'وقت النهاية لازم يبقى بعد البداية. الساعة 2 الضهر بتتكتب 14:00';
 
 export const UniversityWorkspace: React.FC = () => {
   const { 
@@ -495,6 +498,10 @@ export const UniversityWorkspace: React.FC = () => {
       showToast('يرجى تحديد وقت بداية الحصة');
       return;
     }
+    if (slotEndTime.trim() && !lectureEnd({ startTime: slotStartTime.trim(), endTime: slotEndTime.trim() })) {
+      showToast(END_BEFORE_START);
+      return;
+    }
 
     try {
       await addTimetableSlot({
@@ -537,6 +544,10 @@ export const UniversityWorkspace: React.FC = () => {
     }
     if (!editSlotStartTime.trim()) {
       showToast('يرجى تحديد وقت البداية');
+      return;
+    }
+    if (editSlotEndTime.trim() && !lectureEnd({ startTime: editSlotStartTime.trim(), endTime: editSlotEndTime.trim() })) {
+      showToast(END_BEFORE_START);
       return;
     }
 
@@ -1491,6 +1502,7 @@ export const UniversityWorkspace: React.FC = () => {
                             <span className="inline-flex items-center gap-1 text-slate-300 font-mono">
                               <Clock className="w-3 h-3 text-sky-400" />
                               <span>{slot.startTime} {slot.endTime ? `– ${slot.endTime}` : '(غير محدد النهاية)'}</span>
+                              {slot.endTime && !lectureEnd(slot) && <span className="font-sans font-bold text-amber-300">راجع وقت النهاية</span>}
                             </span>
                             <span className="inline-flex items-center gap-1 text-emerald-400">
                               <MapPin className="w-3 h-3" />

@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useRef, useLayoutEffect } from 'react';
 import { 
   Calendar, 
   Clock, 
@@ -30,6 +30,8 @@ import {
   timeStringToMinutes 
 } from '../engines/scheduler';
 import { 
+  getArabicDayFromDate,
+  getCairoDateString,
   getCairoSaturdayWeekStart, 
   getWeekDates, 
   addDaysToDateString,
@@ -59,7 +61,8 @@ export const WeeklyScheduleWorkspace: React.FC = () => {
 
   // Navigation State: Saturday of target week
   const [currentWeekStart, setCurrentWeekStart] = useState<string>(() => getCairoSaturdayWeekStart());
-  const [selectedDay, setSelectedDay] = useState<ArabicDay>('السبت');
+  const [selectedDay, setSelectedDay] = useState<ArabicDay>(() => getArabicDayFromDate(getCairoDateString()));
+  const dayTabs = useRef<HTMLDivElement>(null);
   const [selectedMode] = useState<WeekMode>('NORMAL');
   const [showUnscheduled, setShowUnscheduled] = useState<boolean>(true);
 
@@ -67,6 +70,16 @@ export const WeeklyScheduleWorkspace: React.FC = () => {
   const [movingBlock, setMovingBlock] = useState<ScheduleBlock | null>(null);
   const [targetMoveDay, setTargetMoveDay] = useState<ArabicDay>('السبت');
   const [targetMoveStartTime, setTargetMoveStartTime] = useState<string>('09:00');
+
+  // The strip scrolls sideways on a phone, so bring the chosen day into it without moving the page.
+  useLayoutEffect(() => {
+    const strip = dayTabs.current;
+    const tab = strip?.querySelector('[aria-pressed="true"]');
+    if (!strip || !tab) return;
+    const box = strip.getBoundingClientRect();
+    const day = tab.getBoundingClientRect();
+    strip.scrollLeft += day.left + day.width / 2 - (box.left + box.width / 2);
+  }, [selectedDay, currentWeekStart]);
 
   // Compute 7 calendar dates for current week (Saturday -> Friday)
   const weekDays = useMemo(() => getWeekDates(currentWeekStart), [currentWeekStart]);
@@ -279,7 +292,10 @@ export const WeeklyScheduleWorkspace: React.FC = () => {
             </button>
             <button
               type="button"
-              onClick={() => setCurrentWeekStart(getCairoSaturdayWeekStart())}
+              onClick={() => {
+                setCurrentWeekStart(getCairoSaturdayWeekStart());
+                setSelectedDay(getArabicDayFromDate(getCairoDateString()));
+              }}
               className="text-xs font-bold text-sky-300 px-2.5 py-1 rounded-xl hover:bg-sky-500/10 transition-colors pressable cursor-pointer"
             >
               هذا الأسبوع
@@ -373,7 +389,7 @@ export const WeeklyScheduleWorkspace: React.FC = () => {
       )}
 
       {/* 3. 7-Day Horizontal Scroll Tabs */}
-      <div className="flex gap-1.5 overflow-x-auto pb-1 scrollbar-none">
+      <div ref={dayTabs} className="flex gap-1.5 overflow-x-auto pb-1 scrollbar-none">
         {weekDays.map(({ dateStr, arabicDay }) => {
           const isSelected = selectedDay === arabicDay;
           const count = displayBlocks.filter(b => b.day === arabicDay).length;
@@ -383,6 +399,7 @@ export const WeeklyScheduleWorkspace: React.FC = () => {
             <button
               key={dateStr}
               type="button"
+              aria-pressed={isSelected}
               onClick={() => setSelectedDay(arabicDay)}
               className={`px-3 py-2 rounded-2xl text-xs font-bold whitespace-nowrap border transition-all cursor-pointer flex flex-col items-center gap-1 pressable min-w-[72px] shrink-0 ${
                 isSelected

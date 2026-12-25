@@ -74,7 +74,10 @@ const NewPin: React.FC<{ label: string; button: string; onPin: (pin: string) => 
     <form
       onSubmit={e => {
         e.preventDefault();
-        if (pin !== again) return setProblem('الرقمين مش زي بعض.');
+        if (pin !== again) {
+          setAgain('');
+          return setProblem('الرقمين مش زي بعض. اكتب التاني من جديد.');
+        }
         setBusy(true);
         setProblem(null);
         onPin(pin).catch(error => {
@@ -84,7 +87,7 @@ const NewPin: React.FC<{ label: string; button: string; onPin: (pin: string) => 
       }}
       className="space-y-6"
     >
-      <PinField label={label} value={pin} onChange={value => { setPin(value); setProblem(null); }} />
+      <PinField label={label} value={pin} onChange={value => { setPin(value); setAgain(''); setProblem(null); }} />
       {easy && <Problem text="ده أول رقم أي حد هيجرّبه. اختار غيره." />}
       {pin.length === PIN_LENGTH && !easy && <PinField label="اكتبه تاني" value={again} onChange={value => { setAgain(value); setProblem(null); }} autoFocus />}
       <Problem text={problem} />
@@ -93,6 +96,37 @@ const NewPin: React.FC<{ label: string; button: string; onPin: (pin: string) => 
         <span>{button}</span>
       </button>
     </form>
+  );
+};
+
+/** Asks for the current PIN first, so whoever picks up a phone with an open vault cannot lock its owner out. */
+const ChangePin: React.FC<{ user: string; onPin: (pin: string) => Promise<void> }> = ({ user, onPin }) => {
+  const [pin, setPin] = useState('');
+  const [problem, setProblem] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [known, setKnown] = useState(false);
+  if (known) return <NewPin label="الرقم السري الجديد" button="غيّره" onPin={onPin} />;
+  return (
+    <div className="space-y-6">
+      <PinField
+        label={busy ? 'لحظة...' : 'اكتب الرقم السري الحالي'}
+        value={pin}
+        disabled={busy}
+        autoFocus
+        onChange={value => {
+          setPin(value);
+          setProblem(null);
+          if (value.length < PIN_LENGTH) return;
+          setBusy(true);
+          unlockVault(user, value).then(() => setKnown(true), error => {
+            setBusy(false);
+            setPin('');
+            setProblem(error instanceof VaultError && error.problem === 'WAIT' ? 'محاولات كتير غلط. استنى شوية وجرّب تاني.' : explain(error));
+          });
+        }}
+      />
+      <Problem text={problem} />
+    </div>
   );
 };
 
@@ -257,12 +291,13 @@ const Home: React.FC<{ data: VaultData; backedUpAt: number | null; onPage: (page
         <div className="grid grid-cols-2 gap-2.5">
           {TOPICS.map(topic => {
             const work = data.prompts[topic.id];
+            const isAnswered = work && topic.questions.every((_, i) => work.answers[i] !== undefined);
             return (
               <button key={topic.id} type="button" onClick={() => onPage({ at: 'PROMPT', id: topic.id })} className="arena-panel min-h-[128px] flex flex-col items-start gap-2 text-start cursor-pointer">
                 <span className="text-2xl" aria-hidden="true">{topic.icon}</span>
                 <span>
                   <span className="block font-bold">{topic.title}</span>
-                  <span className="block mt-0.5 text-[13px] leading-snug text-[var(--muted)]">{work?.reply ? 'فيه رد محفوظ' : work ? 'كمّل إجاباتك' : topic.hint}</span>
+                  <span className="block mt-0.5 text-[13px] leading-snug text-[var(--muted)]">{work?.reply ? 'فيه رد محفوظ' : isAnswered ? 'البرومبت جاهز' : work ? 'كمّل إجاباتك' : topic.hint}</span>
                 </span>
               </button>
             );
@@ -329,7 +364,7 @@ const APPS = [
 ];
 
 /** One question on each screen, then the prompt, then a place for what the AI answered. */
-const PromptPage: React.FC<{ topic: Topic; work: PromptWork | undefined; onChange: (work: PromptWork) => void }> = ({ topic, work, onChange }) => {
+const PromptPage: React.FC<{ topic: Topic; work: PromptWork | undefined; onChange: (work: PromptWork) => void; onRestart: () => void }> = ({ topic, work, onChange, onRestart }) => {
   const total = topic.questions.length;
   const answers = work?.answers ?? [];
   const [step, setStep] = useState(() => {
@@ -401,6 +436,17 @@ const PromptPage: React.FC<{ topic: Topic; work: PromptWork | undefined; onChang
         <textarea maxLength={20000} rows={6} value={work?.reply ?? ''} onChange={e => onChange({ answers, reply: e.target.value })} placeholder="الصقها هنا، وهتفضل في خزنتك" className="arena-input !py-4 leading-relaxed" />
       </label>
       <button type="button" onClick={() => show(0)} className="arena-btn arena-btn-line w-full">غيّر إجاباتي</button>
+      <button
+        type="button"
+        onClick={() => {
+          if (!window.confirm(work?.reply.trim() ? 'تبدأ من الأول؟ إجاباتك هتتمسح، والخلاصة هتتنقل لملاحظاتك.' : 'تبدأ من الأول؟ إجاباتك هتتمسح.')) return;
+          onRestart();
+          show(0);
+        }}
+        className="mx-auto block min-h-[44px] px-4 text-[15px] font-semibold text-[var(--muted)] underline underline-offset-4 cursor-pointer"
+      >
+        ابدأ من الأول
+      </button>
     </>
   );
 };
@@ -560,14 +606,23 @@ export const VaultScreens: React.FC<{ user: string; page: VaultPage; onPage: (pa
           }}
         />
       ) : topic ? (
-        <PromptPage key={topic.id} topic={topic} work={data.prompts[topic.id]} onChange={work => update({ ...data, prompts: { ...data.prompts, [topic.id]: work } })} />
+        <PromptPage
+          key={topic.id}
+          topic={topic}
+          work={data.prompts[topic.id]}
+          onChange={work => update({ ...data, prompts: { ...data.prompts, [topic.id]: work } })}
+          onRestart={() => {
+            const { [topic.id]: old, ...prompts } = data.prompts;
+            const kept: Note[] = old?.reply.trim() ? [{ id: crypto.randomUUID(), text: `خلاصة: ${topic.title}\n${old.reply.trim()}`, updatedAt: Date.now() }] : [];
+            update({ notes: [...data.notes, ...kept], prompts });
+          }}
+        />
       ) : page.at === 'BACKUP' ? (
         <Backup user={user} data={data} onDone={() => void look().then(home)} />
       ) : page.at === 'PIN' ? (
         <section className="arena-panel !py-6">
-          <NewPin
-            label="الرقم السري الجديد"
-            button="غيّره"
+          <ChangePin
+            user={user}
             onPin={async pin => {
               await saving.current;
               setOpen({ vault: await changePin(vault, pin, data), data });

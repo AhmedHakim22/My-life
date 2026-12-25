@@ -4,13 +4,13 @@ import { fireConfettiSuccess } from '../lib/confetti';
 import { arenaApi, type ArenaChallenge, type ArenaState } from './api';
 import { isFullDay } from './tiers';
 import { LAW } from './Friends';
-import { addDays, challengePhase, dayState, isDayOpen, weekStart, type RingDay } from './compliance';
+import { addDays, challengePhase, dayState, daysBetween, isDayOpen, soonest, weekStart, type RingDay } from './compliance';
 import { Runner } from './Runner';
 import { AdhkarBanner } from './AdhkarBanner';
 import { useHijri } from './hijri';
 import { shortName } from './names';
 import { countedTasks } from './outbox';
-import { count, describeTiming, PrivateHeading, TaskButton, type ArenaContext } from './ui';
+import { count, countDays, describeTiming, PrivateHeading, TaskButton, type ArenaContext } from './ui';
 
 const OWN_TASKS_A_DAY = 3;
 
@@ -78,7 +78,8 @@ export const TodayScreen: React.FC<ArenaContext & { onOpen: (id: string) => void
   const own = isToday ? state.ownTasks : [];
   const waiting = published.filter(c => challengePhase(c, state) !== 'ENDED' && c.participants.some(p => p.userId === state.me && p.waiting));
   // A friend is already in a challenge you have not entered.
-  const calling = published.find(c => c.friendsIn.some(id => state.people[id]) && challengePhase(c, state) !== 'ENDED' && !c.participants.some(p => p.userId === state.me));
+  const calling = soonest(published.filter(c => c.friendsIn.some(id => state.people[id]) && challengePhase(c, state) !== 'ENDED' && !c.participants.some(p => p.userId === state.me)), state.today);
+  const wait = calling ? daysBetween(state.today, calling.startDate) : 0;
   const caller = calling && shortName(state.people[calling.friendsIn.find(id => state.people[id])!].name);
   // Nothing to do today, because the challenges you chose wait for a friend.
   const alone = !state.started || (active.length === 0 && waiting.length > 0);
@@ -118,7 +119,7 @@ export const TodayScreen: React.FC<ArenaContext & { onOpen: (id: string) => void
           {alone
             ? state.started ? `"${waiting[0].title}" هيبدأ أول ما واحد من أصحابك يدخله.` : `${LAW} ابعت لينكك لصاحبك، وأول ما يدخل معاك نفس التحدي هتبدأوا سوا.`
             : total === 0
-            ? calling ? `${caller} في تحدي "${calling.title}". ادخلوه سوا، وابدأوا من النهارده.` : 'اختار تحدي يعجبك، ومهامه هتظهرلك هنا كل يوم.'
+            ? calling ? `${caller} في تحدي "${calling.title}". ${wait > 0 ? `هيبدأ ${wait === 1 ? 'بكرة' : `بعد ${countDays(wait)}`}، ادخلوه سوا من دلوقتي.` : 'ادخلوه سوا، وابدأوا من النهارده.'}` : 'اختار تحدي يعجبك، ومهامه هتظهرلك هنا كل يوم.'
             : left === 0
               ? fullDay ? 'خلّصت جولة وشوط ورحلة في يوم واحد.' : isToday ? 'برافو. أشوفك بكرة.' : 'كده امبارح اتحسب.'
               : 'خلّص مهام أي تحدي كلها، وخد 20 نقطة زيادة.'}

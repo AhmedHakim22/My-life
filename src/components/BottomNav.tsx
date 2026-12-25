@@ -16,7 +16,7 @@ export const BottomNav: React.FC = () => {
   const active = menuItemFor(activeTab);
 
   return (
-    <div className="sm:hidden">
+    <div className="lg:hidden">
       <nav aria-label="القائمة" className="arena look-sky arena-nav arena-nav-page">
         {ITEMS.map(({ id, label, icon: Icon }) => (
           <button

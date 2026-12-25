@@ -41,7 +41,7 @@ export const HeaderNav: React.FC = () => {
 
   return (
     <header className="sticky top-0 z-40 bg-[#07080b]/80 backdrop-blur-3xl border-b border-white/[0.08] px-4 py-2.5 shadow-[0_4px_24px_rgba(0,0,0,0.4)]">
-      <div className="max-w-6xl mx-auto flex items-center justify-between gap-4">
+      <div className="max-w-6xl 2xl:max-w-[1480px] mx-auto flex items-center justify-between gap-3">
         {/* Brand Logo & Title */}
         <div className="flex items-center gap-2.5 shrink-0">
           <div className="w-8 h-8 rounded-xl bg-[#1c1d24] border border-white/[0.12] flex items-center justify-center text-sky-400 font-black text-sm shadow-sm">
@@ -52,12 +52,12 @@ export const HeaderNav: React.FC = () => {
               <span>مَسار</span>
               <span className="text-xs text-sky-400 font-mono font-bold bg-sky-500/10 border border-sky-400/20 px-2 py-0.2 rounded-full">V2.0</span>
             </div>
-            <span className="text-xs text-[#8e8e93] hidden sm:inline">Personal Life Coach & Study OS</span>
+            <span className="text-xs text-[#8e8e93] hidden sm:inline lg:hidden">Personal Life Coach & Study OS</span>
           </div>
         </div>
 
-        {/* Desktop / Tablet Navigation Pills */}
-        <nav className="hidden sm:flex items-center gap-1 bg-white/[0.04] p-1 rounded-2xl border border-white/[0.08] backdrop-blur-xl">
+        {/* Laptop pages. Below lg the bottom menu takes over, and the icons need a wide screen. */}
+        <nav aria-label="الأقسام" className="hidden lg:flex items-center gap-1 bg-white/[0.04] p-1 rounded-2xl border border-white/[0.08] backdrop-blur-xl">
           {desktopNavItems.map(item => {
             const isActive = activeTab === item.id;
             return (
@@ -65,13 +65,13 @@ export const HeaderNav: React.FC = () => {
                 key={item.id}
                 type="button"
                 onClick={() => setActiveTab(item.id)}
-                className={`px-3 py-1.5 rounded-xl text-xs transition-all flex items-center gap-1.5 pressable cursor-pointer ${
+                className={`px-1.5 xl:px-2 2xl:px-2.5 py-2 rounded-xl text-xs whitespace-nowrap transition-all flex items-center gap-1.5 pressable cursor-pointer ${
                   isActive
                     ? 'apple-pill-active'
                     : 'text-[#8e8e93] hover:text-white hover:bg-white/5'
                 }`}
               >
-                {item.icon}
+                <span className="hidden 2xl:inline">{item.icon}</span>
                 <span>{item.label}</span>
               </button>
             );
@@ -113,6 +113,7 @@ export const HeaderNav: React.FC = () => {
                 : 'bg-white/[0.04] border-white/[0.08] text-[#8e8e93] hover:text-white'
             }`}
             title="سحابة سوبا بيز"
+            aria-label="سحابة سوبا بيز"
           >
             <Cloud className={`w-3.5 h-3.5 ${syncStatus.isSyncing ? 'animate-spin text-sky-400' : ''}`} />
             <span className={`w-2 h-2 rounded-full shrink-0 ${
@@ -122,7 +123,7 @@ export const HeaderNav: React.FC = () => {
                 ? 'bg-amber-400'
                 : 'bg-slate-500'
             }`} />
-            <span className="hidden md:inline text-xs">
+            <span className="hidden md:inline lg:hidden 2xl:inline text-xs whitespace-nowrap">
               {syncStatus.isConnected && syncStatus.tablesFound ? 'سوبا بيز متصل' : syncStatus.isConnected ? 'إعداد الجداول' : 'محلي'}
             </span>
           </button>
@@ -130,10 +131,11 @@ export const HeaderNav: React.FC = () => {
           <button
             type="button"
             onClick={() => setQuickCaptureOpen(true)}
+            aria-label="تسجيل سريع"
             className="apple-btn-primary text-xs font-bold px-3.5 py-1.5 rounded-xl flex items-center gap-1.5 shadow-sm pressable cursor-pointer"
           >
             <Plus className="w-4 h-4 stroke-[3]" />
-            <span className="hidden sm:inline">تسجيل سريع</span>
+            <span className="hidden sm:inline lg:hidden xl:inline whitespace-nowrap">تسجيل سريع</span>
           </button>
         </div>
       </div>

@@ -2,7 +2,7 @@ import React from 'react';
 import { useAppStore } from '../stores/appStore';
 import { SECTION_GROUPS } from './sections';
 
-/** On phones, moves between the pages that share one bottom menu item. */
+/** On phones and tablets, moves between the pages that share one bottom menu item. */
 export const SectionSwitch: React.FC = () => {
   const activeTab = useAppStore(s => s.activeTab);
   const setActiveTab = useAppStore(s => s.setActiveTab);
@@ -10,7 +10,7 @@ export const SectionSwitch: React.FC = () => {
   if (!group) return null;
 
   return (
-    <div className="sm:hidden pt-3">
+    <div className="lg:hidden pt-3">
       <div role="group" aria-label={group.title} className="arena look-sky rounded-[20px] p-1 flex gap-1 !bg-[var(--panel)]">
         {group.items.map(({ tab, label }) => (
           <button

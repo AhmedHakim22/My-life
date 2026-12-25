@@ -55,6 +55,11 @@ export function minutesToTimeString(totalMinutes: number): string {
   return `${h.toString().padStart(2, '0')}:${m.toString().padStart(2, '0')}`;
 }
 
+/** A lecture's end, or null when it is missing or not after its start (12:00 to 02:00). */
+export function lectureEnd(slot: Pick<TimetableSlot, 'startTime' | 'endTime'>): string | null {
+  return slot.endTime && timeStringToMinutes(slot.endTime) > timeStringToMinutes(slot.startTime) ? slot.endTime : null;
+}
+
 /**
  * Computes interval union to prevent double-subtracting overlapping fixed commitments.
  * Mathematical interval merging algorithm.
@@ -118,9 +123,10 @@ export function computeDayCapacity(
   // A. University Timetable Slots
   for (const slot of daySlots) {
     const start = timeStringToMinutes(slot.startTime);
+    const knownEnd = lectureEnd(slot);
     let end: number;
-    if (slot.endTime) {
-      end = timeStringToMinutes(slot.endTime);
+    if (knownEnd) {
+      end = timeStringToMinutes(knownEnd);
     } else {
       // Monday Molecular Spectroscopy unknown end: Model conservatively as 90 min provisional window
       end = start + 90;
@@ -312,6 +318,7 @@ export function generateWeeklySchedulePlan(
 
     // Add fixed university slots as locked blocks
     for (const slot of daySlots) {
+      const knownEnd = lectureEnd(slot);
       scheduleBlocks.push({
         id: `block-slot-${dateStr}-${slot.id}`,
         planId,
@@ -319,9 +326,9 @@ export function generateWeeklySchedulePlan(
         day: arabicDay,
         title: slot.subjectName,
         startTime: slot.startTime,
-        endTime: slot.endTime || minutesToTimeString(timeStringToMinutes(slot.startTime) + 90),
-        durationMinutes: slot.endTime 
-          ? timeStringToMinutes(slot.endTime) - timeStringToMinutes(slot.startTime)
+        endTime: knownEnd || minutesToTimeString(timeStringToMinutes(slot.startTime) + 90),
+        durationMinutes: knownEnd
+          ? timeStringToMinutes(knownEnd) - timeStringToMinutes(slot.startTime)
           : 90,
         type: 'FIXED_CLASS',
         isLocked: true,

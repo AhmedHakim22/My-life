@@ -5,7 +5,7 @@ import { useAppStore } from '../stores/appStore';
 import { fireConfettiSuccess } from '../lib/confetti';
 import { addDaysToDateString, getArabicDayFromDate, getCairoDateString, getCairoSaturdayWeekStart, getCairoTimeString } from '../lib/dateUtils';
 import { getCairoPrayerTimes } from '../engines/prayer';
-import { generateWeeklySchedulePlan } from '../engines/scheduler';
+import { generateWeeklySchedulePlan, lectureEnd } from '../engines/scheduler';
 import {
   describeTask, leftLabel, minutesLabel, nextLectureStep, nextPart, planDay, prayerName, splitTitle, type PlannedItem
 } from '../engines/dayPlan';
@@ -196,14 +196,14 @@ export const SmartToday: React.FC = () => {
           }];
     }),
     ...lectures
-      .filter(s => s.day === day && (s.endTime ?? s.startTime) > clock)
+      .filter(s => s.day === day && (lectureEnd(s) ?? s.startTime) > clock)
       .map((s): TodayItem => ({
         id: s.id,
         tick: false,
         minutes: 0,
         startsAt: s.startTime,
         title: s.subjectName,
-        note: `${s.startTime}${s.endTime ? ` لـ${s.endTime}` : ''}، ${s.format === 'Online' ? 'أونلاين' : s.hall}`,
+        note: `${s.startTime}${lectureEnd(s) ? ` لـ${s.endTime}` : ''}، ${s.format === 'Online' ? 'أونلاين' : s.hall}`,
         onTap: () => setActiveTab('UNIVERSITY')
       })),
     {

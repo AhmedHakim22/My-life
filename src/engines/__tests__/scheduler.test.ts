@@ -3,6 +3,7 @@ import {
   mergeIntervals, 
   computeDayCapacity, 
   generateWeeklySchedulePlan,
+  lectureEnd,
   timeStringToMinutes,
   minutesToTimeString
 } from '../scheduler';
@@ -54,6 +55,19 @@ describe('Sprint 4: Weekly Constraint-Based Scheduler Engine', () => {
       expect(Number.isNaN(cap.availableFlexibleMinutes)).toBe(false);
       expect(cap.availableFlexibleMinutes).toBeGreaterThan(0);
       expect(cap.fixedCommitmentMinutes).toBeGreaterThan(0);
+    });
+
+    it('treats a lecture that ends before it starts as one with no known end', () => {
+      const slot = (endTime: string | null): TimetableSlot => ({
+        id: 'slot-sat', subjectName: 'Molecular Spectroscopy', subjectCode: 'CHEM-401', day: 'السبت', startTime: '12:00', endTime, format: 'Campus', hall: '1'
+      });
+      expect([lectureEnd(slot('02:00')), lectureEnd(slot('12:00')), lectureEnd(slot('14:00')), lectureEnd(slot(null))]).toEqual([null, null, '14:00', null]);
+      const free = (endTime: string | null) => computeDayCapacity('السبت', [slot(endTime)], dummyPrayers).availableFlexibleMinutes;
+      expect(free('02:00')).toBe(free(null));
+      const { scheduleBlocks } = generateWeeklySchedulePlan({
+        tasks: [], timetableSlots: [slot('02:00')], availabilityRules: [], goals: [], weekStartDate: '2026-12-26', mode: 'NORMAL', pinnedBlocks: [], quizzes: []
+      });
+      expect(scheduleBlocks.map(b => [b.startTime, b.endTime, b.durationMinutes])).toEqual([['12:00', '13:30', 90]]);
     });
 
     it('Acceptance 18: Preserves user-locked sessions and availability rules (sleep/work)', () => {
