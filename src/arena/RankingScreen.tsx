@@ -3,6 +3,7 @@ import { PartyPopper } from 'lucide-react';
 import { arenaApi, type ArenaChallenge } from './api';
 import { challengePhase, standings, type Period, type Standing } from './compliance';
 import { Runner } from './Runner';
+import { shortName } from './names';
 import { count, countDays, type ArenaContext } from './ui';
 
 /** The first three, then only the people around you, so nobody is shown up for being last. */
@@ -38,7 +39,7 @@ export const RankingScreen: React.FC<ArenaContext & {
   const near = rows.filter((_, i) => i >= start && Math.abs(i - mine) <= NEIGHBOURS);
   const hidden = rows.length - near.length - (showsPodium ? 3 : 0);
 
-  const nameOf = (s: Standing) => (s.participant.userId === state.me ? 'إنت' : state.people[s.participant.userId].name);
+  const nameOf = (s: Standing) => (s.participant.userId === state.me ? 'إنت' : shortName(state.people[s.participant.userId].name));
   const cheer = (s: Standing) => {
     const to = s.participant.userId;
     if (phase !== 'RUNNING' || to === state.me) return null;
@@ -106,7 +107,7 @@ export const RankingScreen: React.FC<ArenaContext & {
             return (
               <li key={s.participant.userId} className="flex-1 min-w-0 flex flex-col items-center" style={{ order: [1, 0, 2].indexOf(i) }}>
                 <Runner avatar={state.people[s.participant.userId].avatar} size={place === 0 ? 92 : 72} ring={s.ring} />
-                <p className="mt-2 mb-2.5 max-w-full truncate text-[15px] font-bold">{nameOf(s)}</p>
+                <p className="mt-2 mb-2.5 max-w-full break-words text-center text-[15px] font-bold">{nameOf(s)}</p>
                 <div
                   className={`w-full rounded-t-[20px] flex flex-col items-center justify-center ${place === 0 ? 'bg-[var(--accent)] text-[var(--on)]' : 'bg-[var(--raise)]'}`}
                   style={{ height: PODIUM_HEIGHT[place] + (phase === 'RUNNING' ? 24 : 0) }}
@@ -139,8 +140,8 @@ export const RankingScreen: React.FC<ArenaContext & {
                 <span className="min-w-[20px] text-lg font-extrabold text-center">{s.rank ?? '–'}</span>
                 <Runner avatar={state.people[s.participant.userId].avatar} size={48} ring={s.ring} />
                 <div className="flex-1 min-w-0">
-                  <p className="text-[15px] font-bold truncate">{nameOf(s)}</p>
-                  <p className="text-[13px] text-[var(--muted)]">
+                  <p className="text-[15px] font-bold break-words">{nameOf(s)}</p>
+                  <p className="mt-1 text-[13px] text-[var(--muted)]">
                     {s.percent === null ? 'لسه أول يوم' : `خلّص ${s.percent}% من أيامه، وأطول فترة ${countDays(s.longest)}`}
                   </p>
                   <span className="mt-2 flex gap-0.5 h-2 rounded-full overflow-hidden bg-[var(--line)]">

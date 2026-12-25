@@ -7,6 +7,7 @@ import { RecoveryCode } from './RecoveryCode';
 import { Runner } from './Runner';
 import { isFullDay, stationsOf } from './tiers';
 import { myWeek } from './TodayScreen';
+import { shortName } from './names';
 import { count, NAME_STORY, ProfileFields, type ArenaContext } from './ui';
 
 const Badge: React.FC<{ label: string; earned: boolean; icon: React.ReactNode }> = ({ label, earned, icon }) => (
@@ -80,7 +81,7 @@ export const MeScreen: React.FC<ArenaContext & { onShareWeek: (days: number) => 
     <>
       <header className="flex flex-col items-center text-center">
         <Runner avatar={me.avatar} size={132} ring={week} />
-        <h1 className="arena-title mt-3 text-[26px] max-w-full break-words">{me.name}</h1>
+        <h1 className="arena-title mt-3 text-[26px] max-w-full break-words">{shortName(me.name)}</h1>
         <p className="text-[15px] text-[var(--muted)]">{running === 0 ? 'لسه مادخلتش تحدي' : `في ${count(running, 'تحدي واحد', 'تحديين', 'تحديات', 'تحدي')} دلوقتي`}</p>
         <button type="button" onClick={() => setEditing(!editing)} aria-expanded={editing} className="min-h-[44px] px-3 text-[15px] font-semibold underline underline-offset-4 cursor-pointer">
           غيّر اسمك أو شخصيتك

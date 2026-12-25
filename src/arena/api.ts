@@ -225,7 +225,7 @@ export const arenaApi = {
 
 /** The details sit after "#", so they are never sent to the web server or saved in its logs. */
 export const entryLink = (code: string, challengeId?: string): string =>
-  `${window.location.origin}/arena/#join=${code}${challengeId ? `&c=${challengeId}` : ''}`;
+  `${window.location.origin}${import.meta.env.MODE === 'mermah' ? '/' : '/arena/'}#join=${code}${challengeId ? `&c=${challengeId}` : ''}`;
 
 /** Accepts a whole link or the code alone. */
 export function parseEntryLink(text: string): { code: string; challengeId: string | null } {

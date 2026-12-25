@@ -1,6 +1,7 @@
 import React from 'react';
 import { arenaApi, type ArenaChallenge } from './api';
 import { tierOf } from './tiers';
+import { shortName } from './names';
 import { countDays, type ArenaContext } from './ui';
 
 /** A challenge that is not published yet: the owner decides on it, the author follows it. */
@@ -18,7 +19,7 @@ export const ProposalCard: React.FC<ArenaContext & { proposal: ArenaChallenge; o
         <div className="min-w-0 flex-1">
           <h3 className="arena-title text-xl break-words">{proposal.title}</h3>
           <p className="text-sm text-[var(--muted)]">
-            {tierOf(proposal.durationDays).name}، {countDays(proposal.durationDays)}{proposal.isWorship && '، عبادة'}{!isMine && author && `، اقتراح ${author}`}
+            {tierOf(proposal.durationDays).name}، {countDays(proposal.durationDays)}{proposal.isWorship && '، عبادة'}{!isMine && author && `، اقتراح ${shortName(author)}`}
           </p>
         </div>
         <span className="text-3xl" aria-hidden="true">{proposal.icon}</span>

@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",
+    "build:mermah": "tsc && vite build --config vite.mermah.config.ts --mode mermah",
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest"

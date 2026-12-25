@@ -53,7 +53,7 @@ const OpenChallenge: React.FC<ArenaContext & { challenge: ArenaChallenge; onOpen
     <button type="button" onClick={onOpen} className="w-full min-h-[44px] flex items-start gap-3 text-start cursor-pointer">
       <span className="flex-1 min-w-0">
         <span className="block arena-title text-xl break-words">{challenge.title}</span>
-        <span className="block text-sm text-[var(--muted)]">{describeTiming(challenge, context.state)}</span>
+        <span className="block mt-1.5 text-sm text-[var(--muted)]">{describeTiming(challenge, context.state)}</span>
       </span>
       <span className="text-3xl" aria-hidden="true">{challenge.icon}</span>
     </button>

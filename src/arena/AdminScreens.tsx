@@ -244,7 +244,7 @@ const People: React.FC<ArenaContext & { admin: AdminState; reload: () => void; o
            <div className="min-h-[72px] py-2 flex items-center gap-3">
             <Runner avatar={state.people[id].avatar} size={48} />
             <div className="flex-1 min-w-0">
-              <p className="font-bold truncate">{state.people[id].name}</p>
+              <p className="font-bold break-words">{state.people[id].name}</p>
               {hasContact(state.people[id].name) && <p className="text-sm font-bold text-[var(--danger)]">اسمه فيه رقم أو لينك</p>}
               <p className="text-sm text-[var(--muted)]">{SEEN[seen]}، {challenges === 0 ? 'مش في تحدي' : `في ${count(challenges, 'تحدي واحد', 'تحديين', 'تحديات', 'تحدي')}`}</p>
             </div>
@@ -287,7 +287,7 @@ const People: React.FC<ArenaContext & { admin: AdminState; reload: () => void; o
               <li key={person.id} className="min-h-[60px] flex items-center gap-3">
                 <Runner avatar={person.avatar} size={36} />
                 <span className="flex-1 min-w-0 py-2">
-                  <span className="block truncate">{person.name}</span>
+                  <span className="block break-words">{person.name}</span>
                   <span className="block text-sm text-[var(--muted)] break-words">{person.canReturn ? 'خرج، ويقدر يرجع' : 'بلوك'}{person.reason && `: ${person.reason}`}</span>
                 </span>
                 <button type="button" disabled={busy} onClick={() => void run(() => arenaApi.unblock(person.id)).then(reload)} className="min-h-[44px] px-2 text-sm font-bold cursor-pointer">رجّعه</button>

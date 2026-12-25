@@ -5,6 +5,7 @@ import { arenaApi, type ArenaChallenge, type ArenaState } from './api';
 import { isFullDay } from './tiers';
 import { addDays, dayState, isDayOpen, weekStart, type RingDay } from './compliance';
 import { Runner } from './Runner';
+import { shortName } from './names';
 import { count, describeTiming, TaskButton, type ArenaContext } from './ui';
 
 const OWN_TASKS_A_DAY = 3;
@@ -55,15 +56,15 @@ export const TodayScreen: React.FC<ArenaContext & { onOpen: (id: string) => void
   const left = total - done;
   const fullDay = left === 0 && isFullDay(day, state);
   const me = state.people[state.me];
-  const fans = [...new Set(published.flatMap(c => c.cheersToday.filter(x => x.to === state.me).map(x => state.people[x.from]?.name)))].filter(Boolean);
+  const fans = [...new Set(published.flatMap(c => c.cheersToday.filter(x => x.to === state.me).map(x => state.people[x.from])))].filter(Boolean).map(p => shortName(p.name));
 
   return (
     <>
       <header className="flex items-center gap-2.5">
         <Runner avatar={me.avatar} size={52} ring={myWeek(state)} />
         <div className="flex-1 min-w-0">
-          <h1 className={`font-bold leading-snug break-words ${me.name.length > 10 ? 'text-base' : 'text-lg'}`}>أهلًا يا {me.name}</h1>
-          <p className="text-[13px] text-[var(--muted)]">{longDate(state.today)}</p>
+          <h1 className="text-lg font-bold leading-snug break-words">أهلًا يا {shortName(me.name)}</h1>
+          <p className="mt-1 text-[13px] text-[var(--muted)]">{longDate(state.today)}</p>
         </div>
         <p className="shrink-0 h-10 px-3 rounded-full bg-[var(--panel)] flex items-center gap-1.5 text-[15px] font-bold">
           <Zap className="w-[18px] h-[18px] text-[var(--accent)] fill-current" aria-hidden="true" />
@@ -75,7 +76,7 @@ export const TodayScreen: React.FC<ArenaContext & { onOpen: (id: string) => void
         <p className="arena-title text-[32px]">
           {total === 0 ? 'ابدأ أول تحدي' : left === 0 ? (fullDay ? 'يوم كامل!' : 'خلّصت يومك') : `فاضلك ${count(left, 'مهمة بس', 'مهمتين', 'مهام', 'مهمة')}`}
         </p>
-        <p className="mt-1 text-[15px] font-medium">
+        <p className="text-[15px] font-medium leading-relaxed">
           {total === 0
             ? 'اختار تحدي يعجبك، ومهامه هتظهرلك هنا كل يوم.'
             : left === 0
