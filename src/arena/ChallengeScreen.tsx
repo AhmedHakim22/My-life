@@ -41,7 +41,7 @@ export const ChallengeScreen: React.FC<ArenaContext & {
       </div>
 
       <header className="flex flex-col items-center text-center">
-        {all ? <Runner avatar={state.people[state.me].avatar} size={196} ring={all.ring} /> : <span className="text-7xl" aria-hidden="true">{challenge.icon}</span>}
+        {all ? <Runner avatar={state.people[state.me].avatar} days={state.people[state.me].days} size={196} ring={all.ring} /> : <span className="text-7xl" aria-hidden="true">{challenge.icon}</span>}
         <h1 className="arena-title mt-4 text-[28px] break-words max-w-full">{challenge.title}</h1>
         <p className="text-[15px] text-[var(--muted)] text-balance">
           {describeTiming(challenge, state)}

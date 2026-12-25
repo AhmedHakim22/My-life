@@ -84,3 +84,16 @@
   background: var(--bg);
   color: var(--text);
 }
+
+/* Frames a person earns. Each one is a metal, lit from the top. */
+.arena-frame { position: absolute; border-radius: 50%; background: var(--metal); }
+.arena-frame-bronze { --metal: conic-gradient(from 210deg, #7a431d, #e0a06a, #a9622f, #f3c79c, #8a4d22, #d08b52, #7a431d); }
+.arena-frame-silver { --metal: conic-gradient(from 210deg, #7d858f, #f4f7fa, #a3abb5, #ffffff, #8a929c, #dfe4ea, #7d858f); }
+.arena-frame-gold { --metal: conic-gradient(from 210deg, #a56a00, #ffe28a, #d99a12, #fff3c0, #b87a05, #ffcf4d, #a56a00); }
+.arena-frame-platinum { --metal: conic-gradient(from 210deg, #3f7f86, #d9fbf7, #74b9bd, #ffffff, #4d949a, #b5ece8, #3f7f86); }
+.arena-frame-diamond { --metal: conic-gradient(from 210deg, #2563d8, #bfe6ff, #5b8dff, #ffffff, #7c5cff, #9fd8ff, #2563d8); box-shadow: 0 0 12px #6fa8ff80; }
+.arena-frame-legend { --metal: conic-gradient(from var(--turn), #ff7a18, #ffd24a, #ff3d81, #a44bff, #38c6ff, #ffd24a, #ff7a18); box-shadow: 0 0 16px #ff9d3c99; animation: arena-turn 7s linear infinite; }
+.arena-crest { position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); display: grid; place-items: center; border-radius: 50%; border: 2px solid var(--bg); background: var(--metal); color: #14131a; }
+@property --turn { syntax: '<angle>'; inherits: false; initial-value: 210deg; }
+@keyframes arena-turn { to { --turn: 570deg; } }
+@media (prefers-reduced-motion: reduce) { .arena-frame-legend { animation: none; } }

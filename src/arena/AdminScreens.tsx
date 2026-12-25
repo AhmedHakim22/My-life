@@ -251,7 +251,7 @@ const People: React.FC<ArenaContext & { admin: AdminState; reload: () => void; o
         {shown.map(({ id, seen, challenges, invitedBy }) => (
           <li key={id}>
            <div className="min-h-[72px] py-2 flex items-center gap-3">
-            <Runner avatar={state.people[id].avatar} size={48} />
+            <Runner avatar={state.people[id].avatar} days={state.people[id].days} size={48} />
             <div className="flex-1 min-w-0">
               <p className="font-bold break-words">{state.people[id].name}</p>
               {hasContact(state.people[id].name) && <p className="text-sm font-bold text-[var(--danger)]">اسمه فيه رقم أو لينك</p>}

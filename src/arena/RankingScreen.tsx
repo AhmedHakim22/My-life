@@ -5,27 +5,55 @@ import { challengePhase, standings, type Period, type Standing } from './complia
 import { Runner } from './Runner';
 import { shortName } from './names';
 import { count, countDays, type ArenaContext } from './ui';
+import { WeekRanking } from './WeekRanking';
 
 /** The first three, then only the people around you, so nobody is shown up for being last. */
 const NEIGHBOURS = 2;
 const PODIUM_HEIGHT = [128, 100, 84];
 
-export const RankingScreen: React.FC<ArenaContext & {
+const Tabs = <T extends string>({ options, value, onPick }: { options: readonly (readonly [T, string])[]; value: T; onPick: (id: T) => void }) => (
+  <div className="grid grid-cols-2 gap-1 p-1 rounded-[18px] bg-[var(--panel)]">
+    {options.map(([id, label]) => (
+      <button
+        key={id}
+        type="button"
+        aria-pressed={value === id}
+        onClick={() => onPick(id)}
+        className={`min-h-[46px] rounded-[14px] text-[15px] font-bold cursor-pointer ${value === id ? 'bg-[var(--accent)] text-[var(--on)]' : 'text-[var(--muted)]'}`}
+      >
+        {label}
+      </button>
+    ))}
+  </div>
+);
+
+type RankingProps = ArenaContext & {
   challenges: ArenaChallenge[];
   challenge: ArenaChallenge | undefined;
   onPick: (id: string) => void;
   onChoose: () => void;
-}> = ({ challenges, challenge, state, busy, run, onPick, onChoose }) => {
+};
+
+/** Two rankings: one challenge at a time, and the whole week for everyone. */
+export const RankingScreen: React.FC<RankingProps> = props => {
+  const [view, setView] = useState<'CHALLENGE' | 'WEEK'>('CHALLENGE');
+  return (
+    <>
+      <h1 className="arena-title text-[28px]">الترتيب</h1>
+      <Tabs options={[['CHALLENGE', 'التحدي'], ['WEEK', 'الالتزام العام']] as const} value={view} onPick={setView} />
+      {view === 'WEEK' ? <WeekRanking state={props.state} /> : <ChallengeRanking {...props} />}
+    </>
+  );
+};
+
+const ChallengeRanking: React.FC<RankingProps> = ({ challenges, challenge, state, busy, run, onPick, onChoose }) => {
   const [wanted, setPeriod] = useState<Period>('WEEK');
   if (!challenge) {
     return (
-      <>
-        <h1 className="arena-title text-[28px]">الترتيب</h1>
-        <div className="arena-panel space-y-4 text-center">
-          <p>ادخل تحدي، وترتيبك هيظهر هنا.</p>
-          <button type="button" onClick={onChoose} className="arena-btn arena-btn-main w-full">اختار تحدي</button>
-        </div>
-      </>
+      <div className="arena-panel space-y-4 text-center">
+        <p>ادخل تحدي، وترتيبك هيظهر هنا.</p>
+        <button type="button" onClick={onChoose} className="arena-btn arena-btn-main w-full">اختار تحدي</button>
+      </div>
     );
   }
 
@@ -61,7 +89,6 @@ export const RankingScreen: React.FC<ArenaContext & {
 
   return (
     <>
-      <h1 className="arena-title text-[28px]">الترتيب</h1>
       {challenges.length > 1 ? (
         <div className="flex gap-2 overflow-x-auto -mx-4 px-4 [scrollbar-width:none]">
           {challenges.map(c => (
@@ -77,20 +104,20 @@ export const RankingScreen: React.FC<ArenaContext & {
           ))}
         </div>
       ) : (
-        <p className="!mt-1 text-[15px] text-[var(--muted)]">{challenge.title}</p>
+        <p className="text-[15px] font-bold">{challenge.title}</p>
       )}
 
       {phase === 'ENDED' ? (
         <p className="font-bold">الترتيب النهائي</p>
       ) : (
-        <div className="grid grid-cols-2 gap-1 p-1 rounded-[18px] bg-[var(--panel)]">
+        <div className="flex gap-5 border-b border-[var(--line)]">
           {([['WEEK', 'الأسبوع ده'], ['ALL', 'التحدي كله']] as const).map(([id, label]) => (
             <button
               key={id}
               type="button"
               aria-pressed={period === id}
               onClick={() => setPeriod(id)}
-              className={`min-h-[46px] rounded-[14px] text-[15px] font-bold cursor-pointer ${period === id ? 'bg-[var(--accent)] text-[var(--on)]' : 'text-[var(--muted)]'}`}
+              className={`min-h-[44px] -mb-px border-b-2 text-[15px] font-bold cursor-pointer ${period === id ? 'border-[var(--accent)]' : 'border-transparent text-[var(--muted)]'}`}
             >
               {label}
             </button>
@@ -106,7 +133,7 @@ export const RankingScreen: React.FC<ArenaContext & {
             const place = s.rank! - 1;
             return (
               <li key={s.participant.userId} className="flex-1 min-w-0 flex flex-col items-center" style={{ order: [1, 0, 2].indexOf(i) }}>
-                <Runner avatar={state.people[s.participant.userId].avatar} size={place === 0 ? 92 : 72} ring={s.ring} />
+                <Runner avatar={state.people[s.participant.userId].avatar} days={state.people[s.participant.userId].days} size={place === 0 ? 92 : 72} ring={s.ring} />
                 <p className="mt-2 mb-2.5 max-w-full break-words text-center text-[15px] font-bold">{nameOf(s)}</p>
                 <div
                   className={`w-full rounded-t-[20px] flex flex-col items-center justify-center ${place === 0 ? 'bg-[var(--accent)] text-[var(--on)]' : 'bg-[var(--raise)]'}`}
@@ -138,7 +165,7 @@ export const RankingScreen: React.FC<ArenaContext & {
             return (
               <li key={s.participant.userId} className={`flex items-center gap-3 p-3 rounded-[20px] border-[1.5px] ${isMe ? 'bg-[var(--raise)] border-[var(--accent)]' : 'bg-[var(--panel)] border-transparent'}`}>
                 <span className="min-w-[20px] text-lg font-extrabold text-center">{s.rank ?? '–'}</span>
-                <Runner avatar={state.people[s.participant.userId].avatar} size={48} ring={s.ring} />
+                <Runner avatar={state.people[s.participant.userId].avatar} days={state.people[s.participant.userId].days} size={48} ring={s.ring} />
                 <div className="flex-1 min-w-0">
                   <p className="text-[15px] font-bold break-words">{nameOf(s)}</p>
                   <p className="mt-1 text-[13px] text-[var(--muted)]">

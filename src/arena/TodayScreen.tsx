@@ -91,7 +91,7 @@ export const TodayScreen: React.FC<ArenaContext & { onOpen: (id: string) => void
   return (
     <>
       <header className="flex items-center gap-2.5">
-        <Runner avatar={me.avatar} size={52} ring={myWeek(state)} />
+        <Runner avatar={me.avatar} days={me.days} size={52} ring={myWeek(state)} />
         <div className="flex-1 min-w-0">
           <h1 className="text-lg font-bold leading-snug break-words">أهلًا يا {shortName(me.name)}</h1>
           <p className="mt-1 text-[13px] text-[var(--muted)]">{longDate(state.today)}</p>

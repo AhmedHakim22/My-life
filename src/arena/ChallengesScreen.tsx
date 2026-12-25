@@ -108,7 +108,7 @@ export const ChallengesScreen: React.FC<ArenaContext & {
 
   const row = (c: ArenaChallenge, note: string) => (
     <button key={c.id} type="button" onClick={() => onOpen(c.id)} className="arena-panel w-full flex items-center gap-3.5 text-start cursor-pointer">
-      <Runner avatar={state.people[state.me].avatar} size={56} ring={measure(c, mineIn(c)!, state, 'ALL').ring} />
+      <Runner avatar={state.people[state.me].avatar} days={state.people[state.me].days} size={56} ring={measure(c, mineIn(c)!, state, 'ALL').ring} />
       <span className="flex-1 min-w-0">
         <span className="block font-bold break-words">{c.title}</span>
         <span className="block text-sm text-[var(--muted)]">{note}</span>

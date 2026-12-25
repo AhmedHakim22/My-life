@@ -3,6 +3,10 @@ import { supabase } from '../lib/supabase';
 export interface Person {
   name: string;
   avatar: string;
+  /** Days on which they finished a challenge. Worship is left out of both numbers. */
+  days: number;
+  /** Points since Saturday. */
+  week: number;
 }
 
 export interface ArenaParticipant {

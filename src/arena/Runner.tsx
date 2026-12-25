@@ -1,6 +1,8 @@
 import React from 'react';
+import { Crown, Gem } from 'lucide-react';
 import { CHARACTERS } from './characters';
 import type { RingDay } from './compliance';
+import { frameOf } from './frames';
 
 const PICTURES = import.meta.glob<string>('./characters/*.svg', { eager: true, query: '?url', import: 'default' });
 const ANIMALS = CHARACTERS.filter(c => c.group === 'ANIMALS');
@@ -20,8 +22,9 @@ const RING_LOOK: Record<RingDay, { stroke: string; width: number }> = {
   d: { stroke: 'var(--accent)', width: 6.5 }
 };
 
-/** A person's character inside a ring with one dash for each day. */
-export const Runner: React.FC<{ avatar: string; size: number; ring?: RingDay[] }> = ({ avatar, size, ring }) => {
+/** A person's character inside the frame their finished days earned, and a ring with one dash for each day. */
+export const Runner: React.FC<{ avatar: string; size: number; ring?: RingDay[]; days?: number }> = ({ avatar, size, ring, days = 0 }) => {
+  const { id: frame } = frameOf(days).frame;
   const picture = PICTURES[`./characters/${avatar}.svg`];
   const slot = 360 / (ring?.length || 1);
   const gap = Math.min(slot * 0.3, 7);
@@ -41,12 +44,18 @@ export const Runner: React.FC<{ avatar: string; size: number; ring?: RingDay[] }
           ))}
         </svg>
       )}
+      {frame !== 'plain' && <span className={`arena-frame arena-frame-${frame}`} style={{ inset: ring ? '11%' : 0 }} />}
       <span
         className="absolute rounded-full overflow-hidden grid place-items-center"
-        style={{ inset: ring ? '11%' : 0, background: '#fff', fontSize: size * 0.45 }}
+        style={{ inset: `${(ring ? 11 : 0) + (frame === 'plain' ? 0 : 5.5)}%`, background: '#fff', fontSize: size * 0.45 }}
       >
         {picture ? <img src={picture} alt="" className="w-full h-full" /> : avatar}
       </span>
+      {size >= 72 && (frame === 'legend' || frame === 'diamond') && (
+        <span className={`arena-crest arena-frame-${frame}`} style={{ width: size * 0.26, height: size * 0.26 }}>
+          {frame === 'legend' ? <Crown className="w-[62%] h-[62%]" strokeWidth={2.4} /> : <Gem className="w-[62%] h-[62%]" strokeWidth={2.4} />}
+        </span>
+      )}
     </span>
   );
 };

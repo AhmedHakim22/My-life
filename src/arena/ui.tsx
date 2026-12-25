@@ -25,6 +25,8 @@ export const count = (n: number, one: string, two: string, few: string, many: st
   n === 1 ? one : n === 2 ? two : `${n} ${n >= 3 && n <= 10 ? few : many}`;
 export const countDays = (n: number): string => (n === 0 ? '0' : count(n, 'يوم', 'يومين', 'أيام', 'يوم'));
 
+export const countPoints = (n: number): string => count(n, 'نقطة', 'نقطتين', 'نقاط', 'نقطة');
+
 export function describeTiming(challenge: ArenaChallenge, state: ArenaState): string {
   const { startDate, durationDays } = challenge;
   switch (challengePhase(challenge, state)) {

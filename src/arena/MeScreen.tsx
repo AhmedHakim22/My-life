@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Check, ChevronLeft, KeyRound, Layers, Lock, Milestone, RotateCcw, Settings2, Share2, Trophy, Zap } from 'lucide-react';
 import { arenaApi } from './api';
+import { FRAMES, frameOf } from './frames';
 import { badgesOf, myRecord, type BadgeId, type BadgeState } from './badges';
 import { challengePhase } from './compliance';
 import { InviteCard } from './Friends';
@@ -10,7 +11,7 @@ import { RecoveryCode } from './RecoveryCode';
 import { Runner } from './Runner';
 import { myWeek } from './TodayScreen';
 import { shortName } from './names';
-import { count, NAME_STORY, ProfileFields, type ArenaContext } from './ui';
+import { count, countDays, NAME_STORY, ProfileFields, type ArenaContext } from './ui';
 
 const BADGE_ICONS: Record<BadgeId, React.ReactNode> = {
   FIRST_DAY: <Check className="w-7 h-7 stroke-[3]" />,
@@ -62,6 +63,40 @@ const EditProfile: React.FC<ArenaContext & { onDone: () => void }> = ({ state, b
   );
 };
 
+/** The frame you have, how far the next one is, and the whole way up when opened. */
+const FrameCard: React.FC<{ avatar: string; days: number }> = ({ avatar, days }) => {
+  const { frame, next } = frameOf(days);
+  return (
+    <section className="arena-panel space-y-3">
+      <div className="flex items-baseline justify-between gap-3">
+        <h2 className="font-bold">إطارك {frame.name}</h2>
+        {next && <span className="text-sm text-[var(--muted)]">الجاي {next.name}</span>}
+      </div>
+      {next && (
+        <span className="block h-2 rounded-full overflow-hidden bg-[var(--line)]" aria-hidden="true">
+          <span className="block h-full rounded-full bg-[var(--accent)]" style={{ width: `${(100 * (days - frame.days)) / (next.days - frame.days)}%` }} />
+        </span>
+      )}
+      <p className="text-[15px]">{next ? `فاضلك ${countDays(next.days - days)}، تخلّص في كل يوم منهم تحدي.` : 'وصلت لأعلى إطار في مِرماح. ما شاء الله!'}</p>
+      <details>
+        <summary className="min-h-[44px] flex items-center text-sm font-semibold underline underline-offset-4 cursor-pointer">شوف كل الإطارات</summary>
+        <ul className="mt-2 grid grid-cols-4 gap-x-2 gap-y-4 text-center">
+          {FRAMES.map(f => (
+            <li key={f.id} className="flex flex-col items-center gap-2">
+              <Runner avatar={avatar} days={f.days} size={56} />
+              <span className="text-[13px] leading-snug">
+                <b className="block">{f.name}</b>
+                <span className="text-[var(--muted)]">{f.days === 0 ? 'البداية' : countDays(f.days)}</span>
+              </span>
+            </li>
+          ))}
+        </ul>
+        <p className="mt-4 text-sm text-[var(--muted)]">الإطار عمره ما بيرجع لورا. وأيام تحديات العبادة مش بتتحسب فيه، عشان الناس بتشوفه.</p>
+      </details>
+    </section>
+  );
+};
+
 export const MeScreen: React.FC<ArenaContext & { onShareWeek: (days: number) => void; onInvite: () => void; onVault?: () => void; onAdmin: () => void; onSignOut?: () => void }> = ({ onShareWeek, onInvite, onVault, onAdmin, onSignOut, ...context }) => {
   const { state, busy, run } = context;
   const [newCode, setNewCode] = useState<string | null>(null);
@@ -87,7 +122,7 @@ export const MeScreen: React.FC<ArenaContext & { onShareWeek: (days: number) => 
   return (
     <>
       <header className="flex flex-col items-center text-center">
-        <Runner avatar={me.avatar} size={132} ring={week} />
+        <Runner avatar={me.avatar} days={me.days} size={132} ring={week} />
         <h1 className="arena-title mt-3 text-[26px] max-w-full break-words">{shortName(me.name)}</h1>
         <p className="text-[15px] text-[var(--muted)]">{running === 0 ? 'لسه مادخلتش تحدي' : `في ${count(running, 'تحدي واحد', 'تحديين', 'تحديات', 'تحدي')} دلوقتي`}</p>
         <button type="button" onClick={() => setEditing(!editing)} aria-expanded={editing} className="min-h-[44px] px-3 text-[15px] font-semibold underline underline-offset-4 cursor-pointer">
@@ -113,6 +148,8 @@ export const MeScreen: React.FC<ArenaContext & { onShareWeek: (days: number) => 
           </div>
         ))}
       </dl>
+
+      <FrameCard avatar={me.avatar} days={me.days} />
 
       {onVault && (
         <button type="button" onClick={onVault} className="arena-btn arena-btn-line w-full !min-h-[68px] !justify-between text-start">
