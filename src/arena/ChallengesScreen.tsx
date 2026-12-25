@@ -6,12 +6,12 @@ import { shortName } from './names';
 import { ProposalCard } from './ProposalCard';
 import { Runner } from './Runner';
 import { busyUntil, kitParts, lockedBy, mineInTier, seriesSteps, shortDate, tierOf, TIERS } from './tiers';
-import { count, countDays, describeTiming, WORSHIP_NOTE, type ArenaContext } from './ui';
+import { count, countDays, CreditLine, describeTiming, TaskList, WORSHIP_NOTE, type ArenaContext } from './ui';
 
 const RULES: Record<Tier, string> = {
-  SHORT: 'قصيرة وسريعة، ومن غير يوم راحة.',
-  MEDIUM: 'أطول شوية، وليك يوم راحة كل أسبوع.',
-  LONG: 'حاجة صغيرة كل يوم، وليك يوم راحة كل أسبوع.'
+  SHORT: 'تحدي سريع، بيخلص في أسبوع أو أقل.',
+  MEDIUM: 'تحدي متوسط، لحد شهر. ومعاك يوم راحة كل أسبوع.',
+  LONG: 'تحدي طويل، لحد 3 شهور. ومعاك يوم راحة كل أسبوع.'
 };
 
 const joinLabel = (c: ArenaChallenge, booking: boolean, state: ArenaState): string => {
@@ -60,13 +60,12 @@ const OpenChallenge: React.FC<ArenaContext & { challenge: ArenaChallenge; onOpen
     <button type="button" onClick={onOpen} className="w-full min-h-[44px] flex items-start gap-3 text-start cursor-pointer">
       <span className="flex-1 min-w-0">
         <span className="block arena-title text-xl break-words">{challenge.title}</span>
-        <span className="block mt-1.5 text-sm text-[var(--muted)]">{describeTiming(challenge, context.state)}</span>
+        <span className="block mt-1.5 text-sm text-[var(--muted)]">{describeTiming(challenge, context.state)}{challenge.isRoutine && `، ${count(challenge.tasks.length, 'حاجة واحدة', 'حاجتين', 'حاجات', 'حاجة')} كل يوم`}</span>
       </span>
       <span className="text-3xl" aria-hidden="true">{challenge.icon}</span>
     </button>
-    <ul className="space-y-1.5 list-disc ps-5 break-words">
-      {challenge.tasks.map(t => <li key={t.id}>{t.title}</li>)}
-    </ul>
+    <TaskList challenge={challenge} />
+    <CreditLine challenge={challenge} />
     {challenge.isWorship && <p className="text-sm text-[var(--muted)]">{WORSHIP_NOTE}</p>}
     <JoinButton {...context} challenge={challenge} onJoined={onOpen} />
   </article>
@@ -105,7 +104,7 @@ export const ChallengesScreen: React.FC<ArenaContext & {
     .map(([id, title]) => ({ id, title, steps: seriesSteps(id, state) }))
     .filter(s => s.steps.some(c => !ended(c)));
   const canPost = state.isOwner || !proposals.some(c => c.status === 'PENDING');
-  const { slots, tasks } = state.rules[tier];
+  const { slots } = state.rules[tier];
 
   const row = (c: ArenaChallenge, note: string) => (
     <button key={c.id} type="button" onClick={() => onOpen(c.id)} className="arena-panel w-full flex items-center gap-3.5 text-start cursor-pointer">
@@ -165,7 +164,10 @@ export const ChallengesScreen: React.FC<ArenaContext & {
         })}
       </div>
       <p className="arena-panel text-[15px] leading-relaxed">
-        {RULES[tier]} <span className="text-[var(--muted)]">{count(tasks, 'مهمة واحدة', 'مهمتين', 'مهام', 'مهمة')} في اليوم بالكتير. تقدر تاخد جولة وشوط ورحلة مع بعض، {count(slots, 'واحد', 'اتنين', 'تحديات', 'تحدي')} من كل نوع.</span>
+        {RULES[tier]}
+        <span className="mt-1 block text-[var(--muted)]">
+          {slots === 1 ? 'تقدر تلعب جولة وشوط ورحلة في نفس الوقت.' : `تقدر تدخل ${count(slots, 'واحد', 'اتنين', 'تحديات', 'تحدي')} من النوع ده في نفس الوقت، ومعاهم الأنواع التانية.`}
+        </span>
       </p>
 
       {mine.length > 0 && (

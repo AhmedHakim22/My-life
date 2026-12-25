@@ -6,6 +6,7 @@ import { arenaApi, ERROR_TEXT, parseEntryLink, type FriendLink } from './api';
 import { hasContact } from './contact';
 import { RecoveryCode } from './RecoveryCode';
 import { shortName } from './names';
+import { PrivacyLink } from './Privacy';
 import { LAW } from './Friends';
 import { randomAvatar, Runner } from './Runner';
 import { Field, ProfileFields } from './ui';
@@ -189,6 +190,7 @@ export const AccountForm: React.FC<{ code: string; onDone: () => void }> = ({ co
         {step === 'ACCOUNT' && other('ارجع خطوة', 'PROFILE')}
         {step !== 'SIGN_IN' && other(step === 'FORGOT' ? 'ارجع للدخول' : 'عندي حساب', 'SIGN_IN')}
         {step === 'FORGOT' && <p className="mt-2 text-sm text-[var(--muted)]">مش لاقي الكود؟ مش هنعرف نرجّع الحساب من غيره. اعمل حساب جديد بإيميل تاني.</p>}
+        {(step === 'PROFILE' || step === 'ACCOUNT') && <PrivacyLink />}
       </div>
     </form>
   );

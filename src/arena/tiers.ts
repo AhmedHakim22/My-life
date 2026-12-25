@@ -1,4 +1,4 @@
-import type { ArenaChallenge, ArenaState, Tier } from './api';
+import type { ArenaChallenge, ArenaParticipant, ArenaState, Tier } from './api';
 import { addDays, challengePhase, daysBetween, lastDay } from './compliance';
 
 export interface TierInfo {
@@ -66,14 +66,28 @@ export interface Station {
 export const kitParts = (kitId: string, state: ArenaState): ArenaChallenge[] =>
   state.challenges.filter(c => c.kitId === kitId && c.status === 'APPROVED').sort((a, b) => a.durationDays - b.durationDays);
 
+type Dates = Pick<ArenaChallenge, 'startDate' | 'durationDays'>;
+
+/** Every challenge you have days in: the ones you are in now, and the ones you left or the owner removed. */
+export const myHistory = (state: ArenaState): { challenge: Dates; participant: ArenaParticipant }[] => [
+  ...state.challenges.flatMap(challenge => {
+    const participant = challenge.status === 'APPROVED' && challenge.participants.find(p => p.userId === state.me);
+    return participant && !participant.waiting ? [{ challenge, participant }] : [];
+  }),
+  ...state.past.map(p => ({
+    challenge: p,
+    participant: { userId: state.me, joinedOn: p.joinedOn, completedDays: p.completedDays, sharesDetails: false, waiting: false, recentTasks: null }
+  }))
+];
+
 /** True when a person finished a جولة, a شوط and a رحلة on the same day. */
 export function isFullDay(day: string, state: ArenaState): boolean {
-  const finished = state.challenges.filter(c => c.participants.some(p => p.userId === state.me && p.completedDays.includes(day)));
-  return TIERS.every(t => finished.some(c => tierOf(c.durationDays).id === t.id));
+  const finished = myHistory(state).filter(h => h.participant.completedDays.includes(day));
+  return TIERS.every(t => finished.some(h => tierOf(h.challenge.durationDays).id === t.id));
 }
 
 /** A long challenge is split into parts of 30 days; the last part takes the days left over. */
-export function stationsOf(challenge: ArenaChallenge, completedDays: string[], state: ArenaState): Station[] {
+export function stationsOf(challenge: Dates, completedDays: string[], state: ArenaState): Station[] {
   if (tierOf(challenge.durationDays).id !== 'LONG') return [];
   const total = Math.floor(challenge.durationDays / 30);
   const today = daysBetween(challenge.startDate, state.today);

@@ -19,6 +19,19 @@ export interface ArenaParticipant {
 /** 1 to 7 days, 8 to 30, and 31 to 90. */
 export type Tier = 'SHORT' | 'MEDIUM' | 'LONG';
 
+/** `private`: only you see it. It earns nothing and does not decide whether the day is finished. */
+export interface ArenaTask {
+  id: string;
+  title: string;
+  private?: boolean;
+}
+
+/** Whose idea a challenge is. */
+export interface Credit {
+  name: string;
+  url: string | null;
+}
+
 /** For each length: challenges a person can be in on the same day, and daily tasks a challenge can ask for. */
 export type ArenaRules = Record<Tier, { slots: number; tasks: number }>;
 
@@ -35,13 +48,16 @@ export interface ArenaChallenge {
   step: number | null;
   /** Three challenges, one of each length, that complete each other. */
   kitId: string | null;
+  /** A whole package in one challenge, posted by the owner: more tasks than its length allows, and private things. */
+  isRoutine: boolean;
+  credit: Credit | null;
   /** Everyone in it. `participants` holds only you when the challenge is worship. */
   peopleCount: number;
   /** Your friends who are in it or waiting in it. Always empty for worship. */
   friendsIn: string[];
   startDate: string;
   durationDays: number;
-  tasks: { id: string; title: string }[];
+  tasks: ArenaTask[];
   participants: ArenaParticipant[];
   cheersToday: { from: string; to: string }[];
 }
@@ -77,6 +93,8 @@ export interface ArenaState {
   series: Record<string, string>;
   /** Kit titles by id. */
   kits: Record<string, string>;
+  /** Your finished days in challenges you left or the owner removed. */
+  past: { startDate: string; durationDays: number; joinedOn: string; completedDays: string[] }[];
   /** False for people who joined before recovery codes existed. */
   hasRecovery: boolean;
   /** Set when the owner removed you. */
@@ -97,6 +115,10 @@ export interface ChallengeInput {
   days: number;
   tasks: string[];
   isWorship: boolean;
+  /** Owner only, with the three below. */
+  isRoutine: boolean;
+  privateTasks: string[];
+  credit: Credit | null;
 }
 
 export interface SeriesInput {
@@ -209,9 +231,12 @@ export const arenaApi = {
       p_color: 'sun', // The column stays required; each person's look now sets the colours.
       p_start: input.startDate,
       p_days: input.days,
-      p_tasks: input.tasks,
+      p_tasks: [...input.tasks, ...input.privateTasks.map(title => ({ title, private: true }))],
       p_share: false,
-      p_worship: input.isWorship
+      p_worship: input.isWorship,
+      p_routine: input.isRoutine,
+      p_credit_name: input.credit?.name ?? null,
+      p_credit_url: input.credit?.url ?? null
     }),
   createSeries: (input: SeriesInput) =>
     call<string>('arena_create_series', {
@@ -236,7 +261,8 @@ export const arenaApi = {
       p_icon: input.icon,
       p_start: input.startDate,
       p_days: input.days,
-      p_tasks: input.tasks,
+      // In the order they are stored. The server remembers which ones are private.
+      p_tasks: [...input.tasks, ...input.privateTasks],
       p_worship: input.isWorship
     }),
   review: (challengeId: string, approve: boolean) =>

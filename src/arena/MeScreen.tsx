@@ -1,18 +1,30 @@
 import React, { useState } from 'react';
 import { Check, ChevronLeft, KeyRound, Layers, Lock, Milestone, RotateCcw, Settings2, Share2, Trophy, Zap } from 'lucide-react';
 import { arenaApi } from './api';
-import { challengePhase, measure } from './compliance';
+import { badgesOf, myRecord, type BadgeId, type BadgeState } from './badges';
+import { challengePhase } from './compliance';
 import { InviteCard } from './Friends';
 import { LOOKS, setLook, useLook } from './look';
+import { PrivacyLink } from './Privacy';
 import { RecoveryCode } from './RecoveryCode';
 import { Runner } from './Runner';
-import { isFullDay, stationsOf } from './tiers';
 import { myWeek } from './TodayScreen';
 import { shortName } from './names';
 import { count, NAME_STORY, ProfileFields, type ArenaContext } from './ui';
 
-const Badge: React.FC<{ label: string; earned: boolean; icon: React.ReactNode }> = ({ label, earned, icon }) => (
-  <li className="flex flex-col items-center gap-2 text-center" aria-label={`${label}: ${earned ? 'معاك' : 'لسه'}`}>
+const BADGE_ICONS: Record<BadgeId, React.ReactNode> = {
+  FIRST_DAY: <Check className="w-7 h-7 stroke-[3]" />,
+  SEVEN_IN_A_ROW: <Zap className="w-7 h-7" />,
+  CAME_BACK: <RotateCcw className="w-7 h-7" />,
+  THIRTY_DAYS: <Trophy className="w-7 h-7" />,
+  FULL_DAY: <Layers className="w-7 h-7" />,
+  STATION_1: <Milestone className="w-7 h-7" />,
+  STATION_2: <Milestone className="w-7 h-7" />,
+  STATION_3: <Milestone className="w-7 h-7" />
+};
+
+const Badge: React.FC<BadgeState> = ({ id, label, earned, progress }) => (
+  <li className="flex flex-col items-center gap-2 text-center" aria-label={`${label}: ${earned ? 'معاك' : progress ? `${progress.done} من ${progress.of}` : 'لسه'}`}>
     <span className="relative w-16 h-16 grid place-items-center" aria-hidden="true">
       <svg viewBox="0 0 64 64" className="absolute inset-0" fill="none">
         <path
@@ -20,9 +32,12 @@ const Badge: React.FC<{ label: string; earned: boolean; icon: React.ReactNode }>
           {...(earned ? { fill: 'var(--accent)' } : { stroke: 'var(--miss)', strokeWidth: 2.5, strokeDasharray: '5 5' })}
         />
       </svg>
-      <span className={`relative ${earned ? 'text-[var(--on)]' : 'text-[var(--miss)]'}`}>{icon}</span>
+      <span className={`relative ${earned ? 'text-[var(--on)]' : 'text-[var(--miss)]'}`}>{BADGE_ICONS[id]}</span>
     </span>
-    <span className={`text-[13px] leading-snug ${earned ? '' : 'text-[var(--muted)]'}`}>{label}</span>
+    <span className={`text-[13px] leading-snug ${earned ? '' : 'text-[var(--muted)]'}`}>
+      {label}
+      {!earned && progress && <span className="block">{progress.done} من {progress.of}</span>}
+    </span>
   </li>
 );
 
@@ -54,19 +69,10 @@ export const MeScreen: React.FC<ArenaContext & { onShareWeek: (days: number) => 
   const [editing, setEditing] = useState(false);
   const me = state.people[state.me];
 
-  const joined = state.challenges
-    .filter(c => c.status === 'APPROVED')
-    .flatMap(challenge => {
-      const participant = challenge.participants.find(p => p.userId === state.me);
-      return participant && !participant.waiting ? [{ challenge, participant, all: measure(challenge, participant, state, 'ALL') }] : [];
-    });
-  const ended = joined.filter(j => challengePhase(j.challenge, state) === 'ENDED').length;
+  const joined = state.challenges.filter(c => c.status === 'APPROVED' && c.participants.some(p => p.userId === state.me && !p.waiting));
+  const ended = joined.filter(c => challengePhase(c, state) === 'ENDED').length;
   const running = joined.length - ended;
-  const longest = Math.max(0, ...joined.map(j => j.all.longest));
-  const days = [...new Set(joined.flatMap(j => j.participant.completedDays))];
-  const finishedDays = days.length;
-  const stations = joined.flatMap(j => stationsOf(j.challenge, j.participant.completedDays, state)).filter(s => s.state === 'DONE').length;
-  const cameBack = joined.some(j => /[rm]f*d/.test(j.all.ring.join('')));
+  const { longest } = myRecord(state);
   const week = myWeek(state);
   const makeCode = () => {
     if (state.hasRecovery && !window.confirm('تعمل كود جديد؟ الكود القديم هيقف.')) return;
@@ -124,14 +130,7 @@ export const MeScreen: React.FC<ArenaContext & { onShareWeek: (days: number) => 
       <section className="space-y-3.5">
         <h2 className="font-bold">شاراتك</h2>
         <ul className="grid grid-cols-4 gap-2">
-          <Badge label="أول يوم" earned={finishedDays >= 1} icon={<Check className="w-7 h-7 stroke-[3]" />} />
-          <Badge label="7 أيام ورا بعض" earned={longest >= 7} icon={<Zap className="w-7 h-7" />} />
-          <Badge label="رجعت بعد يوم فات" earned={cameBack} icon={<RotateCcw className="w-7 h-7" />} />
-          <Badge label="30 يوم مخلّصين" earned={finishedDays >= 30} icon={<Trophy className="w-7 h-7" />} />
-          <Badge label="جولة وشوط ورحلة في يوم" earned={days.some(d => isFullDay(d, state))} icon={<Layers className="w-7 h-7" />} />
-          {[1, 2, 3].map(n => (
-            <Badge key={n} label={['أول محطة', 'تاني محطة', 'تالت محطة'][n - 1]} earned={stations >= n} icon={<Milestone className="w-7 h-7" />} />
-          ))}
+          {badgesOf(state).map(badge => <Badge key={badge.id} {...badge} />)}
         </ul>
       </section>
 
@@ -167,6 +166,7 @@ export const MeScreen: React.FC<ArenaContext & { onShareWeek: (days: number) => 
         <summary className="min-h-[28px] font-bold cursor-pointer">يعني إيه مِرماح؟</summary>
         <p className="mt-2 text-[15px] leading-relaxed text-[var(--muted)]">{NAME_STORY}</p>
       </details>
+      <PrivacyLink />
       {onSignOut && (
         <button type="button" onClick={onSignOut} className="mx-auto block min-h-[44px] px-4 text-[15px] font-semibold text-[var(--muted)] cursor-pointer">
           خروج

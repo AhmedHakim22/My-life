@@ -1,4 +1,7 @@
-import { arenaApi, OfflineError, type ArenaState } from './api';
+import { arenaApi, OfflineError, type ArenaChallenge, type ArenaState } from './api';
+
+/** The tasks that earn points and decide whether a day is finished. */
+export const countedTasks = (c: Pick<ArenaChallenge, 'tasks'>) => c.tasks.filter(t => !t.private);
 
 /** One tick, kept on this phone until the server has it. `task` alone means a private task. */
 export interface Tick {
@@ -65,8 +68,8 @@ export function applyTick(state: ArenaState, tick: Tick): ArenaState {
     return { ...state, points: state.points + (own.earns ? (done ? 10 : -10) : 0), ownTasks: state.ownTasks.map(t => (t === own ? { ...t, done } : t)) };
   }
   const from = state.challenges.find(c => c.id === id);
-  const title = from?.tasks.find(t => t.id === task)?.title;
-  if (!from || title === undefined) return state;
+  const ticked = from?.tasks.find(t => t.id === task);
+  if (!from || !ticked) return state;
 
   let points = 0;
   let changed = false;
@@ -75,12 +78,13 @@ export function applyTick(state: ArenaState, tick: Tick): ArenaState {
     const last = Date.parse(c.startDate) + c.durationDays * 86400000;
     if (!mine || mine.waiting || c.status !== 'APPROVED' || c.isWorship !== from.isWorship || day < c.startDate || day < mine.joinedOn || Date.parse(day) >= last) return c;
     const before = mine.recentTasks?.[day] ?? [];
-    const twins = c.tasks.filter(t => (c === from ? t.id === task : t.title === title) && before.includes(t.id) !== done).map(t => t.id);
+    const twins = c.tasks.filter(t => (c === from ? t.id === task : t.title === ticked.title && !t.private === !ticked.private) && before.includes(t.id) !== done).map(t => t.id);
     if (twins.length === 0) return c;
     changed = true;
     const after = done ? [...before, ...twins] : before.filter(t => !twins.includes(t));
-    const wasFull = before.length === c.tasks.length;
-    const isFull = after.length === c.tasks.length;
+    const isFinished = (ids: string[]) => countedTasks(c).every(t => ids.includes(t.id));
+    const wasFull = isFinished(before);
+    const isFull = isFinished(after);
     points += (isFull ? 20 : 0) - (wasFull ? 20 : 0);
     const me = {
       ...mine,
@@ -89,5 +93,5 @@ export function applyTick(state: ArenaState, tick: Tick): ArenaState {
     };
     return { ...c, participants: c.participants.map(p => (p === mine ? me : p)) };
   });
-  return changed ? { ...state, points: state.points + points + (done ? 10 : -10), challenges } : state;
+  return changed ? { ...state, points: state.points + points + (ticked.private ? 0 : done ? 10 : -10), challenges } : state;
 }

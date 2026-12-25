@@ -7,7 +7,8 @@ import { LAW } from './Friends';
 import { addDays, challengePhase, dayState, isDayOpen, weekStart, type RingDay } from './compliance';
 import { Runner } from './Runner';
 import { shortName } from './names';
-import { count, describeTiming, TaskButton, type ArenaContext } from './ui';
+import { countedTasks } from './outbox';
+import { count, describeTiming, PrivateHeading, TaskButton, type ArenaContext } from './ui';
 
 const OWN_TASKS_A_DAY = 3;
 
@@ -24,10 +25,32 @@ export const doneTasks = (challenge: ArenaChallenge, state: ArenaState, day: str
 export function toggleTask(challenge: ArenaChallenge, state: ArenaState, day: string, taskId: string, tick: ArenaContext['tick']): void {
   const before = doneTasks(challenge, state, day);
   const done = !before.includes(taskId);
+  const left = countedTasks(challenge).filter(t => !before.includes(t.id));
   void tick({ challenge: challenge.id, day, task: taskId, done }).then(kept => {
-    if (kept && done && before.length + 1 === challenge.tasks.length) fireConfettiSuccess();
+    if (kept && done && left.length === 1 && left[0].id === taskId) fireConfettiSuccess();
   });
 }
+
+/** The day's tasks to tick: first the ones that count, then the private ones. */
+export const ChallengeTasks: React.FC<Pick<ArenaContext, 'state' | 'tick'> & { challenge: ArenaChallenge; day: string; points?: boolean }> = ({ challenge, state, day, tick, points = false }) => {
+  const done = doneTasks(challenge, state, day);
+  const row = (task: ArenaChallenge['tasks'][number]) => {
+    const ticked = done.includes(task.id);
+    return (
+      <TaskButton key={task.id} title={task.title} done={ticked} onToggle={() => toggleTask(challenge, state, day, task.id, tick)}>
+        {points && !task.private && <span dir="ltr" className={`text-sm font-bold ${ticked ? 'text-[var(--accent)]' : 'text-[var(--muted)]'}`}>+10</span>}
+      </TaskButton>
+    );
+  };
+  const hidden = challenge.tasks.filter(t => t.private);
+  return (
+    <>
+      {countedTasks(challenge).map(row)}
+      {hidden.length > 0 && <div className="pt-2"><PrivateHeading /></div>}
+      {hidden.map(row)}
+    </>
+  );
+};
 
 /** This week from Saturday: a dash fills when at least one challenge's day is finished. */
 export function myWeek(state: ArenaState): RingDay[] {
@@ -58,8 +81,8 @@ export const TodayScreen: React.FC<ArenaContext & { onOpen: (id: string) => void
   // Nothing to do today, because the challenges you chose wait for a friend.
   const alone = !state.started || (active.length === 0 && waiting.length > 0);
 
-  const total = active.reduce((sum, c) => sum + c.tasks.length, 0) + own.length;
-  const done = active.reduce((sum, c) => sum + doneTasks(c, state, day).length, 0) + own.filter(t => t.done).length;
+  const total = active.reduce((sum, c) => sum + countedTasks(c).length, 0) + own.length;
+  const done = active.reduce((sum, c) => sum + countedTasks(c).filter(t => doneTasks(c, state, day).includes(t.id)).length, 0) + own.filter(t => t.done).length;
   const left = total - done;
   const fullDay = left === 0 && isFullDay(day, state);
   const me = state.people[state.me];
@@ -162,14 +185,7 @@ export const TodayScreen: React.FC<ArenaContext & { onOpen: (id: string) => void
             <span className="min-w-0 break-words font-bold">{challenge.title}</span>
             <span className="shrink-0 max-w-[45%] text-end text-sm text-[var(--muted)]">{describeTiming(challenge, state)}</span>
           </button>
-          {challenge.tasks.map(task => {
-            const ticked = doneTasks(challenge, state, day).includes(task.id);
-            return (
-              <TaskButton key={task.id} title={task.title} done={ticked} onToggle={() => toggleTask(challenge, state, day, task.id, tick)}>
-                <span dir="ltr" className={`text-sm font-bold ${ticked ? 'text-[var(--accent)]' : 'text-[var(--muted)]'}`}>+10</span>
-              </TaskButton>
-            );
-          })}
+          <ChallengeTasks challenge={challenge} state={state} day={day} tick={tick} points />
         </section>
       ))}
 

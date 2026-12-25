@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Plus, X } from 'lucide-react';
-import type { ArenaRules, ChallengeInput } from './api';
+import type { ArenaRules, ChallengeInput, Credit } from './api';
 import { addDays } from './compliance';
 import { PRESETS, type ArenaPreset } from './presets';
 import { tierOf, TIERS } from './tiers';
@@ -28,6 +28,48 @@ export const IconPicker: React.FC<{ picked: string; onPick: (icon: string) => vo
   </fieldset>
 );
 
+/** The server's limits for a routine. */
+const ROUTINE_TASKS = 5;
+const PRIVATE_TASKS = 3;
+
+/** One line for each task, with room to add up to `max`. */
+const TaskInputs: React.FC<{
+  label: string;
+  example: string;
+  tasks: string[];
+  max: number;
+  isFixed: boolean;
+  isOptional?: boolean;
+  onChange: (tasks: string[]) => void;
+}> = ({ label, example, tasks, max, isFixed, isOptional = false, onChange }) => (
+  <>
+    {tasks.map((task, i) => (
+      <div key={i} className="flex gap-2">
+        <input
+          required={isFixed || (i === 0 && !isOptional)}
+          maxLength={80}
+          aria-label={`${label} ${i + 1}`}
+          value={task}
+          onChange={e => onChange(tasks.map((t, n) => (n === i ? e.target.value : t)))}
+          placeholder={i === 0 ? example : 'وكمان'}
+          className="arena-input"
+        />
+        {(tasks.length > 1 || isOptional) && !isFixed && (
+          <button type="button" aria-label={`شيل ${label} ${i + 1}`} onClick={() => onChange(tasks.filter((_, n) => n !== i))} className="w-12 shrink-0 flex items-center justify-center text-[var(--muted)] cursor-pointer">
+            <X className="w-5 h-5" />
+          </button>
+        )}
+      </div>
+    ))}
+    {tasks.length < max && !isFixed && (
+      <button type="button" onClick={() => onChange([...tasks, ''])} className="arena-btn arena-btn-line">
+        <Plus className="w-5 h-5" />
+        <span>زوّد {isOptional ? 'حاجة خاصة' : 'مهمة'}</span>
+      </button>
+    )}
+  </>
+);
+
 type Mode = 'POST' | 'PROPOSE' | 'EDIT_PROPOSAL' | 'EDIT_PUBLISHED';
 const SUBMIT: Record<Mode, string> = { POST: 'نزّل التحدي', PROPOSE: 'ابعت الاقتراح', EDIT_PROPOSAL: 'احفظ التعديل', EDIT_PUBLISHED: 'احفظ التعديل' };
 
@@ -46,11 +88,14 @@ export const ChallengeForm: React.FC<{
   const [startDate, setStartDate] = useState(initial?.startDate ?? today);
   const [tasks, setTasks] = useState(initial?.tasks ?? ['']);
   const [isWorship, setIsWorship] = useState(initial?.isWorship ?? false);
+  const [isRoutine, setIsRoutine] = useState(initial?.isRoutine ?? false);
+  const [privateTasks, setPrivateTasks] = useState(initial?.privateTasks ?? []);
+  const [credit, setCredit] = useState<Credit>(initial?.credit ?? { name: '', url: '' });
 
   const isPublished = mode === 'EDIT_PUBLISHED';
   const started = isPublished && initial!.startDate <= today;
   const tier = tierOf(days);
-  const maxTasks = isPublished ? tasks.length : rules[tier.id].tasks;
+  const maxTasks = isPublished ? tasks.length : isRoutine ? ROUTINE_TASKS : rules[tier.id].tasks;
 
   const usePreset = (preset: ArenaPreset) => {
     setTitle(preset.title);
@@ -58,11 +103,20 @@ export const ChallengeForm: React.FC<{
     setDays(preset.days);
     setTasks(preset.tasks);
     setIsWorship(preset.isWorship ?? false);
+    setIsRoutine(preset.isRoutine ?? false);
+    setPrivateTasks(preset.privateTasks ?? []);
+    setCredit(preset.credit ?? { name: '', url: '' });
   };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    onSubmit({ title, icon, startDate, days, tasks: isPublished ? tasks : tasks.filter(t => t.trim()), isWorship });
+    const written = (list: string[]) => (isPublished ? list : list.filter(t => t.trim()));
+    onSubmit({
+      title, icon, startDate, days, isWorship, isRoutine,
+      tasks: written(tasks),
+      privateTasks: isRoutine ? written(privateTasks) : [],
+      credit: isRoutine && credit.name.trim() ? { name: credit.name, url: credit.url?.trim() || null } : null
+    });
   };
 
   return (
@@ -89,7 +143,7 @@ export const ChallengeForm: React.FC<{
             <div className="space-y-2">
               <p className="text-sm font-bold">ابدأ من تحدي جاهز، أو اكتب بتاعك</p>
               <div className="grid grid-cols-2 gap-2">
-                {PRESETS.filter(p => tierOf(p.days).id === tier.id && (mode === 'POST' || p.tasks.length <= maxTasks)).map(preset => (
+                {PRESETS.filter(p => tierOf(p.days).id === tier.id && (mode === 'POST' || !p.isRoutine)).map(preset => (
                   <button key={preset.title} type="button" onClick={() => usePreset(preset)} className="arena-btn arena-btn-line !px-3 !text-[15px] leading-snug">
                     {preset.title}
                   </button>
@@ -106,41 +160,21 @@ export const ChallengeForm: React.FC<{
 
       <fieldset className="space-y-2">
         <legend className="text-sm font-bold mb-1.5">المطلوب كل يوم، لحد {count(maxTasks, 'مهمة واحدة', 'مهمتين', 'مهام', 'مهمة')}</legend>
-        {tasks.map((task, i) => (
-          <div key={i} className="flex gap-2">
-            <input
-              required={i === 0 || isPublished}
-              maxLength={80}
-              aria-label={`المهمة ${i + 1}`}
-              value={task}
-              onChange={e => setTasks(tasks.map((t, n) => (n === i ? e.target.value : t)))}
-              placeholder={i === 0 ? 'مثلًا: ساعة مذاكرة من غير موبايل' : 'مهمة تانية'}
-              className="arena-input"
-            />
-            {tasks.length > 1 && !isPublished && (
-              <button
-                type="button"
-                aria-label={`شيل المهمة ${i + 1}`}
-                onClick={() => setTasks(tasks.filter((_, n) => n !== i))}
-                className="w-12 shrink-0 flex items-center justify-center text-[var(--muted)] cursor-pointer"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            )}
-          </div>
-        ))}
-        {tasks.length < maxTasks && (
-          <button type="button" onClick={() => setTasks([...tasks, ''])} className="arena-btn arena-btn-line">
-            <Plus className="w-5 h-5" />
-            <span>زوّد مهمة</span>
-          </button>
-        )}
+        <TaskInputs label="المهمة" example="مثلًا: ساعة مذاكرة من غير موبايل" tasks={tasks} max={maxTasks} isFixed={isPublished} onChange={setTasks} />
         {tasks.length > maxTasks && (
           <p role="alert" className="text-sm font-bold text-[var(--danger)]">
             {tier.name} بتاخد {count(maxTasks, 'مهمة واحدة', 'مهمتين', 'مهام', 'مهمة')} بس في اليوم. شيل الزيادة{mode === 'POST' && '، أو زوّد الحد من «القواعد والحدود»'}.
           </p>
         )}
       </fieldset>
+
+      {isRoutine && (!isPublished || privateTasks.length > 0) && (
+        <fieldset className="space-y-2">
+          <legend className="text-sm font-bold">حاجات خاصة</legend>
+          <p className="text-sm text-[var(--muted)]">كل واحد بيشوف علاماته فيها لوحده، ومش بتدخل في النقاط ولا في حساب اليوم.</p>
+          <TaskInputs label="الحاجة الخاصة" example="مثلًا: 10 دقايق قرآن" tasks={privateTasks} max={PRIVATE_TASKS} isFixed={isPublished} isOptional onChange={setPrivateTasks} />
+        </fieldset>
+      )}
 
       <div className="grid grid-cols-[2fr_3fr] gap-3">
         <Field label="كام يوم؟">
@@ -171,9 +205,25 @@ export const ChallengeForm: React.FC<{
       </div>
 
       <IconPicker picked={icon} onPick={setIcon} />
+      {mode === 'POST' && (
+        <label className="flex items-start gap-3 min-h-[44px] cursor-pointer">
+          <input type="checkbox" checked={isRoutine} onChange={e => setIsRoutine(e.target.checked)} className="arena-check" />
+          <span className="text-sm leading-relaxed">ده روتين كامل: لحد {ROUTINE_TASKS} مهام، ومعاهم حاجات خاصة.</span>
+        </label>
+      )}
+      {mode === 'POST' && isRoutine && (
+        <div className="space-y-3">
+          <Field label="صاحب الفكرة، لو مش إنت">
+            <input maxLength={60} value={credit.name} onChange={e => setCredit({ ...credit, name: e.target.value })} className="arena-input" />
+          </Field>
+          <Field label="لينك ليه">
+            <input type="url" dir="ltr" pattern="https://.+" maxLength={200} value={credit.url ?? ''} onChange={e => setCredit({ ...credit, url: e.target.value })} className="arena-input" />
+          </Field>
+        </div>
+      )}
       {!isPublished && <WorshipToggle checked={isWorship} onChange={setIsWorship} />}
       {mode === 'PROPOSE' && (
-        <p className="text-sm text-[var(--muted)]">صاحب مِرماح هيشوف اقتراحك الأول، ولما يوافق هينزل للكل.</p>
+        <p className="text-sm text-[var(--muted)]">اقتراحك هيتراجع الأول، ولما يتوافق عليه هينزل للكل.</p>
       )}
 
       <button type="submit" disabled={busy || tasks.length > maxTasks} className="arena-btn arena-btn-main w-full">{SUBMIT[mode]}</button>

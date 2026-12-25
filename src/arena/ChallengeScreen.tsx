@@ -5,9 +5,9 @@ import { JoinButton } from './ChallengesScreen';
 import { addDays, challengePhase, measure, standings } from './compliance';
 import { FaceToFace } from './Friends';
 import { Runner } from './Runner';
-import { doneTasks, openDays, toggleTask } from './TodayScreen';
+import { ChallengeTasks, openDays } from './TodayScreen';
 import { daysToOpenNext, stationsOf } from './tiers';
-import { countDays, describeTiming, ShareToggle, TaskButton, WORSHIP_NOTE, type ArenaContext } from './ui';
+import { countDays, CreditLine, describeTiming, ShareToggle, TaskList, WORSHIP_NOTE, type ArenaContext } from './ui';
 
 export const ChallengeScreen: React.FC<ArenaContext & {
   challenge: ArenaChallenge;
@@ -46,6 +46,7 @@ export const ChallengeScreen: React.FC<ArenaContext & {
         <p className="text-[15px] text-[var(--muted)] text-balance">
           {describeTiming(challenge, state)}
         </p>
+        <CreditLine challenge={challenge} />
       </header>
 
       {phase !== 'ENDED' && <FaceToFace state={state} challenge={challenge} onInvite={onShare} />}
@@ -114,21 +115,12 @@ export const ChallengeScreen: React.FC<ArenaContext & {
               </button>
             ))}
           </div>
-          {challenge.tasks.map(task => (
-            <TaskButton
-              key={task.id}
-              title={task.title}
-              done={doneTasks(challenge, state, day).includes(task.id)}
-              onToggle={() => toggleTask(challenge, state, day, task.id, tick)}
-            />
-          ))}
+          <ChallengeTasks challenge={challenge} state={state} day={day} tick={tick} />
         </section>
       ) : (
         <section className="arena-panel space-y-3">
           <h2 className="font-bold">المطلوب كل يوم</h2>
-          <ul className="space-y-1.5 list-disc ps-5 break-words">
-            {challenge.tasks.map(t => <li key={t.id}>{t.title}</li>)}
-          </ul>
+          <TaskList challenge={challenge} />
         </section>
       )}
 

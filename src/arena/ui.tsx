@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Check } from 'lucide-react';
+import { Check, Lock } from 'lucide-react';
 import type { ArenaChallenge, ArenaState } from './api';
 import { challengePhase, daysBetween, lastDay } from './compliance';
 import type { Tick } from './outbox';
@@ -117,12 +117,46 @@ export const ProfileFields: React.FC<{
     <Field label="اسمك اللي الناس هتشوفه">
       <input required maxLength={24} autoComplete="nickname" value={name} onChange={e => onName(e.target.value)} className="arena-input" />
     </Field>
-    <p className="!mt-2 text-sm text-[var(--muted)]">أي اسم يعجبك، بس من غير رقم تليفون. صاحب مِرماح بيشوف اسمك وشخصيتك وآخر مرة فتحت بالتقريب، ومهامك الخاصة مش بتظهرله.</p>
+    <p className="!mt-2 text-sm text-[var(--muted)]">أي اسم يعجبك، بس من غير رقم تليفون.</p>
     <CharacterPicker picked={avatar} onPick={onAvatar} />
   </>
 );
 
-export const WORSHIP_NOTE = 'ده تحدي عبادة، فمفيش ترتيب. ومِرماح مش بيوري حد خلّصت إيه، ولا حتى صاحبه. بيظهر بس عدد اللي معاك.';
+export const WORSHIP_NOTE = 'ده تحدي عبادة، فمفيش ترتيب، ومحدش بيشوف خلّصت إيه. بيظهر بس عدد اللي معاك.';
+
+export const PrivateHeading: React.FC = () => (
+  <p className="flex items-center gap-2 text-sm text-[var(--muted)]">
+    <Lock className="w-4 h-4 shrink-0" aria-hidden="true" />
+    ليك إنت بس، ومن غير نقاط
+  </p>
+);
+
+/** What a challenge asks for each day, then its private things. */
+export const TaskList: React.FC<{ challenge: ArenaChallenge }> = ({ challenge }) => {
+  const list = (items: ArenaChallenge['tasks']) => (
+    <ul className="space-y-1.5 list-disc ps-5 break-words">
+      {items.map(t => <li key={t.id}>{t.title}</li>)}
+    </ul>
+  );
+  const hidden = challenge.tasks.filter(t => t.private);
+  return (
+    <div className="space-y-3">
+      {list(challenge.tasks.filter(t => !t.private))}
+      {hidden.length > 0 && <PrivateHeading />}
+      {hidden.length > 0 && list(hidden)}
+    </div>
+  );
+};
+
+export const CreditLine: React.FC<{ challenge: ArenaChallenge }> = ({ challenge: { credit } }) =>
+  credit && (
+    <p className="text-sm text-[var(--muted)]">
+      الفكرة من{' '}
+      {credit.url ? (
+        <a href={credit.url} target="_blank" rel="noopener noreferrer" className="inline-block py-1 font-semibold text-[var(--text)] underline underline-offset-4">{credit.name}</a>
+      ) : credit.name}
+    </p>
+  );
 
 export const WorshipToggle: React.FC<{ checked: boolean; onChange: (isWorship: boolean) => void }> = ({ checked, onChange }) => (
   <label className="flex items-start gap-3 min-h-[44px] cursor-pointer">

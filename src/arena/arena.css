@@ -71,3 +71,16 @@
 @media (prefers-reduced-motion: reduce) {
   .arena-btn:active, .arena-task:active { transform: none; }
 }
+
+/* The privacy page: a sheet over everything, on any phone. */
+.arena-sheet {
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: var(--bg);
+  color: var(--text);
+}

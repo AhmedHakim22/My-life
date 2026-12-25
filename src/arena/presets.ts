@@ -1,9 +1,15 @@
+import type { Credit } from './api';
+
 export interface ArenaPreset {
   title: string;
   icon: string;
   days: number;
   tasks: string[];
   isWorship?: boolean;
+  /** A whole package, for the owner to post. */
+  isRoutine?: boolean;
+  privateTasks?: string[];
+  credit?: Credit;
 }
 
 /** Ready challenges. Shorter ones may ask for more in a day; the longest ask for one small thing. */
@@ -19,9 +25,16 @@ export const PRESETS: ArenaPreset[] = [
   { title: '66 يوم قراءة', icon: '📚', days: 66, tasks: ['اقرا صفحتين قبل النوم'] },
   { title: '60 يوم ورد قرآن', icon: '🌙', days: 60, tasks: ['صفحتين قرآن'], isWorship: true },
   { title: '90 يوم مذاكرة', icon: '📖', days: 90, tasks: ['ساعة مذاكرة من غير موبايل'] },
-  // From MASAAR's 90 days of 90 minutes: 70 minutes here, and 20 of worship in a challenge nobody else can see into.
-  { title: 'روتين 90', icon: '🔥', days: 90, tasks: ['20 دقيقة حركة', '15 دقيقة قراءة', '15 دقيقة تتعلم مهارة', 'دش بمية ساقعة', '10 دقايق اهتمام بنفسك'] },
-  { title: 'روتين 90، العبادة', icon: '🌙', days: 90, tasks: ['10 دقايق قرآن', 'الوتر ومراجعة يومك'], isWorship: true },
+  // 90 days of 90 minutes. The two acts of worship are private, so nobody competes in them.
+  {
+    title: 'روتين 90',
+    icon: '🔥',
+    days: 90,
+    isRoutine: true,
+    tasks: ['20 دقيقة حركة', '15 دقيقة قراءة', '15 دقيقة تتعلم مهارة', '10 دقايق اهتمام بنفسك', '10 دقايق دش بمية ساقعة'],
+    privateTasks: ['10 دقايق قرآن', '10 دقايق للوتر ومراجعة يومك'],
+    credit: { name: '«روتين التسعين» لعبدالله العلاوي', url: 'https://www.youtube.com/watch?v=dbtMrsKyFR8' }
+  },
   { title: '90 يوم حركة', icon: '💪', days: 90, tasks: ['20 دقيقة حركة'] }
 ];
 

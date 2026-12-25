@@ -1,6 +1,7 @@
 -- ============================================================
 -- MASAAR arena: nobody starts alone. Each person has a personal invite link for a few friends (2 at first), whoever enters
 -- with it becomes their friend, and a challenge opens for a person once a friend is in it too.
+-- Also: routines with private things, whose idea a challenge is, and badges that stay after leaving.
 --
 -- Run AFTER 20261229_arena_recovery_kits.sql. It removes no rows. Safe to run more than once.
 -- ============================================================
@@ -211,12 +212,131 @@ BEGIN
     UPDATE private.arena_settings SET invite_limit = p_limit WHERE invite_limit <> p_limit;
 END $$;
 
--- 4. Private tasks work from the first day, and earn points from the first friend on. ---
+-- 4. Routines: a whole package in one challenge ------------------------------------
+-- Only the owner posts one. It asks for up to 5 tasks whatever its length allows, plus up to 3 private things.
+-- A private thing earns nothing, does not decide whether the day is finished, and reaches nobody else.
+ALTER TABLE private.arena_challenges ADD COLUMN IF NOT EXISTS is_routine BOOLEAN NOT NULL DEFAULT FALSE;
+-- Whose idea it is, and where to find them.
+ALTER TABLE private.arena_challenges ADD COLUMN IF NOT EXISTS credit_name TEXT CHECK (char_length(credit_name) <= 60);
+ALTER TABLE private.arena_challenges ADD COLUMN IF NOT EXISTS credit_url TEXT CHECK (credit_url ~ '^https://[^[:space:]]+$' AND char_length(credit_url) <= 200);
+
+-- The ids of the tasks that count.
+CREATE OR REPLACE FUNCTION private.arena_counted(p_tasks JSONB) RETURNS TEXT[]
+LANGUAGE sql IMMUTABLE SET search_path = ''
+AS $$ SELECT ARRAY(SELECT t ->> 'id' FROM jsonb_array_elements(p_tasks) AS t WHERE NOT coalesce((t ->> 'private')::boolean, FALSE)) $$;
+
+DROP FUNCTION IF EXISTS private.arena_clean_tasks(INTEGER, JSONB);
+CREATE OR REPLACE FUNCTION private.arena_clean_tasks(p_days INTEGER, p_tasks JSONB, p_routine BOOLEAN DEFAULT FALSE) RETURNS JSONB
+LANGUAGE plpgsql STABLE SET search_path = ''
+AS $$
+DECLARE
+    hidden INTEGER;
+BEGIN
+    IF p_days IS NULL OR p_days < 1 OR p_days > 90 THEN RAISE EXCEPTION 'BAD_DURATION'; END IF;
+    IF p_tasks IS NULL OR jsonb_typeof(p_tasks) <> 'array' THEN RAISE EXCEPTION 'BAD_TASKS'; END IF;
+    -- A task is its words, or {title, private: true} in a routine.
+    SELECT count(*) INTO hidden FROM jsonb_array_elements(p_tasks) AS t WHERE t -> 'private' = 'true'::jsonb;
+    IF hidden > (CASE WHEN p_routine THEN 3 ELSE 0 END) OR jsonb_array_length(p_tasks) - hidden NOT BETWEEN 1 AND (
+        CASE WHEN p_routine THEN 5 ELSE (SELECT tasks FROM private.arena_rules WHERE tier = private.arena_tier(p_days)) END) THEN
+        RAISE EXCEPTION 'BAD_TASKS';
+    END IF;
+    RETURN (
+        SELECT jsonb_agg(jsonb_build_object('id', 't' || place, 'title', private.arena_clean(words, 80))
+                         || CASE WHEN is_private THEN '{"private": true}'::jsonb ELSE '{}'::jsonb END ORDER BY place)
+        FROM (
+            SELECT words, is_private, row_number() OVER (ORDER BY is_private, n) AS place
+            FROM (SELECT n, CASE WHEN jsonb_typeof(t) = 'object' THEN t ->> 'title' ELSE t #>> '{}' END AS words,
+                         coalesce(t -> 'private' = 'true'::jsonb, FALSE) AS is_private
+                  FROM jsonb_array_elements(p_tasks) WITH ORDINALITY AS items(t, n)) AS given) AS placed);
+END $$;
+
+DROP FUNCTION IF EXISTS public.arena_create(TEXT, TEXT, TEXT, DATE, INTEGER, JSONB, BOOLEAN, BOOLEAN);
+CREATE OR REPLACE FUNCTION public.arena_create(
+    p_title TEXT, p_icon TEXT, p_color TEXT, p_start DATE, p_days INTEGER, p_tasks JSONB, p_share BOOLEAN,
+    p_worship BOOLEAN DEFAULT FALSE, p_routine BOOLEAN DEFAULT FALSE, p_credit_name TEXT DEFAULT NULL, p_credit_url TEXT DEFAULT NULL
+) RETURNS UUID
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = ''
+AS $$
+DECLARE
+    new_id UUID;
+    today DATE := private.arena_today();
+    worship BOOLEAN := coalesce(p_worship, FALSE);
+    routine BOOLEAN := coalesce(p_routine, FALSE);
+BEGIN
+    PERFORM private.arena_require_member();
+    PERFORM 1 FROM private.arena_members WHERE user_id = auth.uid() FOR UPDATE;
+    IF p_color IS NULL OR p_color NOT IN ('sun', 'coral', 'mint', 'sky', 'violet') THEN
+        RAISE EXCEPTION 'BAD_COLOR';
+    END IF;
+    IF p_start IS NULL OR p_start < today OR p_start > today + 30 THEN RAISE EXCEPTION 'BAD_START'; END IF;
+    IF NOT private.is_owner() THEN
+        IF routine OR p_credit_name IS NOT NULL OR p_credit_url IS NOT NULL THEN RAISE EXCEPTION 'NOT_ALLOWED'; END IF;
+        IF EXISTS (SELECT 1 FROM private.arena_challenges WHERE created_by = auth.uid() AND review = 'PENDING') THEN
+            RAISE EXCEPTION 'HAS_PENDING';
+        END IF;
+        DELETE FROM private.arena_challenges WHERE created_by = auth.uid() AND review = 'REJECTED';
+    END IF;
+
+    INSERT INTO private.arena_challenges (created_by, title, icon, color, start_date, duration_days, tasks, review, is_worship,
+        is_routine, credit_name, credit_url)
+    VALUES (auth.uid(), private.arena_clean(p_title, 60), private.arena_clean(p_icon, 8), p_color,
+            p_start, p_days, private.arena_clean_tasks(p_days, p_tasks, routine),
+            CASE WHEN private.is_owner() THEN 'APPROVED' ELSE 'PENDING' END, worship,
+            routine, CASE WHEN p_credit_name IS NOT NULL THEN private.arena_clean(p_credit_name, 60) END, nullif(btrim(p_credit_url), ''))
+    RETURNING id INTO new_id;
+    -- A proposal has nobody in it. The owner is entered only when there is room, so posting never fails.
+    IF private.is_owner() AND private.arena_has_room(auth.uid(), new_id) THEN
+        INSERT INTO private.arena_participants (challenge_id, user_id, share_details, joined_on)
+        VALUES (new_id, auth.uid(), coalesce(p_share, FALSE) AND NOT worship, today);
+    END IF;
+    RETURN new_id;
+END $$;
+
+CREATE OR REPLACE FUNCTION public.arena_edit(
+    p_challenge UUID, p_title TEXT, p_icon TEXT, p_start DATE, p_days INTEGER, p_tasks JSONB, p_worship BOOLEAN
+) RETURNS VOID
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = ''
+AS $$
+DECLARE
+    ch private.arena_challenges;
+    today DATE := private.arena_today();
+    new_tasks JSONB;
+BEGIN
+    IF NOT private.is_owner() THEN RAISE EXCEPTION 'NOT_ALLOWED'; END IF;
+    SELECT * INTO ch FROM private.arena_challenges
+    WHERE id = p_challenge AND review IN ('PENDING', 'APPROVED') FOR UPDATE;
+    IF NOT FOUND THEN RAISE EXCEPTION 'NOT_FOUND'; END IF;
+    IF ch.review = 'PENDING' THEN
+        IF p_start IS NULL OR p_start < today OR p_start > today + 30 THEN RAISE EXCEPTION 'BAD_START'; END IF;
+        new_tasks := private.arena_clean_tasks(p_days, p_tasks);
+    ELSE
+        IF p_days IS DISTINCT FROM ch.duration_days OR p_worship IS DISTINCT FROM ch.is_worship
+            OR p_tasks IS NULL OR jsonb_typeof(p_tasks) <> 'array' THEN
+            RAISE EXCEPTION 'PUBLISHED_FIXED';
+        END IF;
+        IF jsonb_array_length(p_tasks) <> jsonb_array_length(ch.tasks) THEN RAISE EXCEPTION 'PUBLISHED_FIXED'; END IF;
+        IF p_start IS DISTINCT FROM ch.start_date AND (
+            p_start IS NULL OR ch.start_date <= today OR p_start < today OR abs(p_start - ch.start_date) > 30) THEN
+            RAISE EXCEPTION 'BAD_START';
+        END IF;
+        -- Not checked against today's rules, which may be stricter than when it was posted.
+        -- A task that was private stays private.
+        SELECT jsonb_agg((ch.tasks -> (n - 1)::integer) || jsonb_build_object('title', private.arena_clean(t #>> '{}', 80)) ORDER BY n)
+        INTO new_tasks FROM jsonb_array_elements(p_tasks) WITH ORDINALITY AS items(t, n);
+    END IF;
+    UPDATE private.arena_challenges SET
+        title = private.arena_clean(p_title, 60), icon = private.arena_clean(p_icon, 8),
+        start_date = p_start, duration_days = p_days, tasks = new_tasks, is_worship = coalesce(p_worship, FALSE)
+    WHERE id = p_challenge;
+END $$;
+
+-- 5. Private tasks work from the first day, and earn points from the first friend on. ---
 CREATE OR REPLACE FUNCTION private.arena_points(p_user UUID) RETURNS INTEGER
 LANGUAGE sql STABLE SET search_path = ''
 AS $$
     WITH daily AS (
-        SELECT k.day, k.challenge_id, k.done_task_ids,
+        SELECT k.day, k.challenge_id,
+            ARRAY(SELECT id FROM unnest(k.done_task_ids) id WHERE id = ANY (private.arena_counted(c.tasks))) AS done_task_ids,
             CASE WHEN k.is_complete THEN 20 ELSE 0 END
             + CASE WHEN k.is_complete
                 AND EXISTS (SELECT 1 FROM private.arena_checkins e
@@ -227,6 +347,7 @@ AS $$
                                   AND y.is_complete AND y.day = k.day - 1)
               THEN 15 ELSE 0 END AS bonus
         FROM private.arena_checkins k
+        JOIN private.arena_challenges c ON c.id = k.challenge_id
         WHERE k.user_id = p_user
     ), best AS (
         SELECT *, row_number() OVER (
@@ -260,7 +381,7 @@ BEGIN
     VALUES (auth.uid(), private.arena_today(), private.arena_clean(p_title, 80), NOT private.arena_started(auth.uid()));
 END $$;
 
--- 5. Same as before, but a challenge that waits for a friend takes no ticks. ---
+-- 6. Same as before, but a challenge that waits for a friend takes no ticks. ---
 CREATE OR REPLACE FUNCTION public.arena_check(
     p_challenge UUID, p_day DATE, p_task TEXT, p_done BOOLEAN
 ) RETURNS VOID
@@ -269,6 +390,7 @@ AS $$
 DECLARE
     ch private.arena_challenges;
     task_title TEXT;
+    task_private BOOLEAN;
     twin RECORD;
 BEGIN
     PERFORM private.arena_require_member();
@@ -278,7 +400,7 @@ BEGIN
     IF p_day < ch.start_date OR p_day >= ch.start_date + ch.duration_days THEN
         RAISE EXCEPTION 'DAY_OUTSIDE_CHALLENGE';
     END IF;
-    SELECT t ->> 'title' INTO task_title FROM jsonb_array_elements(ch.tasks) AS t WHERE t ->> 'id' = p_task;
+    SELECT t ->> 'title', coalesce((t ->> 'private')::boolean, FALSE) INTO task_title, task_private FROM jsonb_array_elements(ch.tasks) AS t WHERE t ->> 'id' = p_task;
     IF task_title IS NULL OR p_done IS NULL THEN RAISE EXCEPTION 'BAD_TASKS'; END IF;
     IF NOT EXISTS (SELECT 1 FROM private.arena_participants
                    WHERE challenge_id = p_challenge AND user_id = auth.uid()
@@ -291,14 +413,15 @@ BEGIN
 
     -- Always in the same order, so two quick taps cannot block each other.
     FOR twin IN
-        SELECT c.id, t ->> 'id' AS task, (SELECT array_agg(x ->> 'id') FROM jsonb_array_elements(c.tasks) AS x) AS all_tasks
+        SELECT c.id, t ->> 'id' AS task, private.arena_counted(c.tasks) AS counted
         FROM private.arena_challenges c
         JOIN private.arena_participants p ON p.challenge_id = c.id AND p.user_id = auth.uid()
             AND p.left_at IS NULL AND p.opened AND p.joined_on <= p_day
         CROSS JOIN LATERAL jsonb_array_elements(c.tasks) AS t
         WHERE c.review = 'APPROVED' AND c.is_worship = ch.is_worship
           AND p_day >= c.start_date AND p_day < c.start_date + c.duration_days
-          AND ((c.id = p_challenge AND t ->> 'id' = p_task) OR (c.id <> p_challenge AND t ->> 'title' = task_title))
+          AND ((c.id = p_challenge AND t ->> 'id' = p_task) OR (c.id <> p_challenge AND t ->> 'title' = task_title
+                   AND coalesce((t ->> 'private')::boolean, FALSE) = task_private))
         ORDER BY c.id, t ->> 'id'
     LOOP
         INSERT INTO private.arena_checkins (challenge_id, user_id, day)
@@ -307,13 +430,14 @@ BEGIN
         UPDATE private.arena_checkins SET
             done_task_ids = CASE WHEN p_done THEN array_append(array_remove(done_task_ids, twin.task), twin.task)
                                  ELSE array_remove(done_task_ids, twin.task) END,
-            is_complete = CASE WHEN p_done THEN array_append(done_task_ids, twin.task) @> twin.all_tasks ELSE FALSE END,
+            is_complete = CASE WHEN p_done THEN array_append(done_task_ids, twin.task)
+                               ELSE array_remove(done_task_ids, twin.task) END @> twin.counted,
             updated_at = now()
         WHERE challenge_id = twin.id AND user_id = auth.uid() AND day = p_day;
     END LOOP;
 END $$;
 
--- 6. The dashboard and the arena itself --------------------------------------------
+-- 7. The dashboard and the arena itself --------------------------------------------
 -- Same as before, plus who invited each person, and how many people bring a friend.
 CREATE OR REPLACE FUNCTION public.arena_admin() RETURNS JSONB
 LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = ''
@@ -349,7 +473,7 @@ BEGIN
                     SELECT c.id, round(100.0 * count(*) FILTER (WHERE p.left_at IS NULL AND EXISTS (
                         SELECT 1 FROM private.arena_checkins k
                         WHERE k.challenge_id = c.id AND k.user_id = p.user_id
-                          AND k.day >= today - 2 AND cardinality(k.done_task_ids) > 0)) / count(*)) AS percent
+                          AND k.day >= today - 2 AND k.done_task_ids && private.arena_counted(c.tasks))) / count(*)) AS percent
                     FROM private.arena_challenges c
                     JOIN private.arena_participants p ON p.challenge_id = c.id AND p.opened AND p.joined_on <= today - 2
                     JOIN inside i ON i.user_id = p.user_id
@@ -407,6 +531,15 @@ AS $$
             SELECT jsonb_object_agg(s.id, s.title) FROM private.arena_series s), '{}'::jsonb) ELSE '{}'::jsonb END,
         'kits', CASE WHEN private.arena_is_member() THEN coalesce((
             SELECT jsonb_object_agg(g.id, g.title) FROM private.arena_kits g), '{}'::jsonb) ELSE '{}'::jsonb END,
+        -- Your finished days in challenges you left or the owner removed, so a badge is never taken back.
+        'past', CASE WHEN private.arena_is_member() THEN coalesce((
+            SELECT jsonb_agg(jsonb_build_object('startDate', c.start_date, 'durationDays', c.duration_days, 'joinedOn', p.joined_on,
+                'completedDays', (SELECT jsonb_agg(k.day ORDER BY k.day) FROM private.arena_checkins k
+                                  WHERE k.challenge_id = c.id AND k.user_id = p.user_id AND k.is_complete)))
+            FROM private.arena_participants p JOIN private.arena_challenges c ON c.id = p.challenge_id
+            WHERE p.user_id = auth.uid() AND (p.left_at IS NOT NULL OR c.review = 'REMOVED')
+              AND EXISTS (SELECT 1 FROM private.arena_checkins k
+                          WHERE k.challenge_id = c.id AND k.user_id = p.user_id AND k.is_complete)), '[]'::jsonb) ELSE '[]'::jsonb END,
         'removed', (
             SELECT jsonb_build_object('reason', m.blocked_reason, 'canReturn', m.can_return)
             FROM private.arena_members m WHERE m.user_id = auth.uid() AND m.blocked_at IS NOT NULL),
@@ -418,6 +551,8 @@ AS $$
             SELECT jsonb_agg(jsonb_build_object(
                 'id', c.id, 'title', c.title, 'icon', c.icon, 'color', c.color, 'createdBy', c.created_by,
                 'status', c.review, 'isWorship', c.is_worship, 'seriesId', c.series_id, 'step', c.series_step, 'kitId', c.kit_id,
+                'isRoutine', c.is_routine,
+                'credit', CASE WHEN c.credit_name IS NOT NULL THEN jsonb_build_object('name', c.credit_name, 'url', c.credit_url) END,
                 'peopleCount', (
                     SELECT count(*) FROM private.arena_participants p
                     JOIN private.arena_members m ON m.user_id = p.user_id AND m.blocked_at IS NULL
@@ -435,9 +570,12 @@ AS $$
                             SELECT jsonb_agg(k.day ORDER BY k.day) FROM private.arena_checkins k
                             WHERE k.challenge_id = c.id AND k.user_id = p.user_id AND k.is_complete), '[]'::jsonb),
                         'recentTasks', CASE WHEN p.user_id = auth.uid() OR p.share_details THEN coalesce((
-                            SELECT jsonb_object_agg(k.day, to_jsonb(k.done_task_ids)) FROM private.arena_checkins k
-                            WHERE k.challenge_id = c.id AND k.user_id = p.user_id
-                              AND k.day >= private.arena_today() - 1), '{}'::jsonb) END
+                            -- Others never receive a private thing, not even that one was ticked.
+                            SELECT jsonb_object_agg(k.day, to_jsonb(CASE WHEN p.user_id = auth.uid() THEN k.done_task_ids ELSE
+                                ARRAY(SELECT id FROM unnest(k.done_task_ids) id WHERE id = ANY (private.arena_counted(c.tasks))) END))
+                            FROM private.arena_checkins k
+                            WHERE k.challenge_id = c.id AND k.user_id = p.user_id AND k.day >= private.arena_today() - 1
+                              AND (p.user_id = auth.uid() OR k.done_task_ids && private.arena_counted(c.tasks))), '{}'::jsonb) END
                     ) ORDER BY p.joined_on, p.user_id)
                     FROM private.arena_participants p
                     JOIN private.arena_members m ON m.user_id = p.user_id AND m.blocked_at IS NULL
@@ -464,7 +602,7 @@ AS $$
         ), '[]'::jsonb) ELSE '[]'::jsonb END)
 $$;
 
--- 7. A visitor without an account can call three functions only: two about an invite link, and using a recovery code.
+-- 8. A visitor without an account can call three functions only: two about an invite link, and using a recovery code.
 DO $$
 DECLARE
     fn RECORD;

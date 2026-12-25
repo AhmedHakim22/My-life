@@ -383,7 +383,7 @@ const Rules: React.FC<ArenaContext & { onBack: () => void }> = ({ state, busy, r
         </div>
         <p className="mt-3 text-sm text-[var(--muted)]">دعواتك إنت من غير عدد. ولو قلّلت الرقم، اللي دخلوا هيفضلوا.</p>
       </section>
-      <p className="text-[15px] leading-relaxed text-[var(--muted)]">بالقواعد دي، أكتر واحد مشغول عنده {count(total, 'مهمة واحدة', 'مهمتين', 'مهام', 'مهمة')} في اليوم. والنقط بتتحسب على أحسن 3 تحديات في اليوم.</p>
+      <p className="text-[15px] leading-relaxed text-[var(--muted)]">بالقواعد دي، أكتر واحد مشغول عنده {count(total, 'مهمة واحدة', 'مهمتين', 'مهام', 'مهمة')} في اليوم. الروتين الكامل بره الحد ده. والنقط بتتحسب على أحسن 3 تحديات في اليوم.</p>
       <button type="button" disabled={busy || !changed} onClick={() => void run(async () => {
         await arenaApi.setRules(rules);
         await arenaApi.setInviteLimit(invites);

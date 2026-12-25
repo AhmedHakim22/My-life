@@ -153,7 +153,7 @@ const Setup: React.FC<{ user: string; onOpen: (vault: OpenVault, data: VaultData
         <Lock className="w-10 h-10 text-[var(--accent)]" aria-hidden="true" />
         <p className="arena-title text-xl">مكان تكتب فيه أي حاجة، وما حدش يقراها غيرك</p>
         <ul className="space-y-2.5 list-disc ps-5 text-[15px] leading-relaxed">
-          <li>كلامك متشفّر ومحفوظ على جهازك بس. مش بيتبعت لينا، ولا صاحب مِرماح يقدر يشوفه.</li>
+          <li>كلامك متشفّر ومحفوظ على جهازك بس. مش بيتبعت لينا، ومحدش غيرك يقدر يشوفه.</li>
           <li><b>لو نسيت الرقم السري، ما فيش حد يقدر يرجّعه.</b> هتمسح الخزنة وتعمل واحدة جديدة.</li>
           <li>لو الموبايل ضاع أو المتصفح اتمسح، الخزنة هتروح. النسخة الاحتياطية هي اللي بترجّعها.</li>
         </ul>

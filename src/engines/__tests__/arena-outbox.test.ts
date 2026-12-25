@@ -6,14 +6,14 @@ import { applyTick, keepTick, sendTick, waitingTicks, type Tick } from '../../ar
 
 const TODAY = '2027-01-10';
 const make = (id: string, titles: string[], more: Partial<ArenaChallenge> = {}, joinedOn = TODAY): ArenaChallenge => ({
-  id, title: id, icon: '🔥', createdBy: null, status: 'APPROVED', isWorship: false, seriesId: null, step: null, kitId: null, peopleCount: 1, friendsIn: [],
+  id, title: id, icon: '🔥', createdBy: null, status: 'APPROVED', isWorship: false, seriesId: null, step: null, kitId: null, isRoutine: false, credit: null, peopleCount: 1, friendsIn: [],
   startDate: TODAY, durationDays: 10, tasks: titles.map((title, i) => ({ id: `t${i + 1}`, title })), cheersToday: [],
   participants: [{ userId: 'me', joinedOn, completedDays: [], sharesDetails: false, waiting: false, recentTasks: {} }],
   ...more
 });
 const arena = (challenges: ArenaChallenge[]): ArenaState => ({
   me: 'me', isOwner: false, isMember: true, today: TODAY, yesterdayOpen: false, entryCode: null, invite: null, inviteLimit: 2, friends: [], started: true, points: 0,
-  ownTasks: [{ id: 'own', title: 'x', done: false, earns: true }], series: {}, kits: {}, hasRecovery: true, removed: null, people: {}, challenges,
+  ownTasks: [{ id: 'own', title: 'x', done: false, earns: true }], series: {}, kits: {}, past: [], hasRecovery: true, removed: null, people: {}, challenges,
   rules: { SHORT: { slots: 1, tasks: 3 }, MEDIUM: { slots: 1, tasks: 2 }, LONG: { slots: 1, tasks: 1 } }
 });
 const tick = (more: Partial<Tick> = {}): Tick => ({ id: crypto.randomUUID(), user: 'me', challenge: 'a', day: TODAY, task: 't1', done: true, ...more });

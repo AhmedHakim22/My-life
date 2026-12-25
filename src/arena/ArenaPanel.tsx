@@ -11,6 +11,7 @@ import { useLook } from './look';
 import { KitForm } from './KitForm';
 import { KitScreen } from './KitScreen';
 import { MeScreen } from './MeScreen';
+import { PrivacyLink } from './Privacy';
 import { RankingScreen } from './RankingScreen';
 import { randomAvatar } from './Runner';
 import { SeriesForm } from './SeriesForm';
@@ -163,6 +164,7 @@ const EnterForm: React.FC<ArenaContext & { initialCode: string }> = ({ state, bu
       )}
       <ProfileFields name={name} avatar={avatar} onName={setName} onAvatar={setAvatar} />
       <button type="submit" disabled={busy} className="arena-btn arena-btn-main w-full">يلا نبدأ</button>
+      <PrivacyLink />
     </form>
   );
 };
@@ -210,7 +212,7 @@ export const ArenaPanel: React.FC<{
   const [tier, setTier] = useState<Tier>('SHORT');
   const top = useRef<HTMLDivElement>(null);
 
-  // Counted once a day. The owner sees rough times only, and people are told so where they pick a name.
+  // Counted once a day. The owner sees rough times only, and the privacy page says so.
   const openedOn = state?.isMember ? state.today : null;
   useEffect(() => {
     if (openedOn) arenaApi.seen().catch(e => console.warn('Visit not counted:', e));
@@ -457,8 +459,11 @@ export const ArenaPanel: React.FC<{
                   days: target.durationDays,
                   // An old proposal can only start from today on.
                   startDate: !isPublished && target.startDate < state.today ? state.today : target.startDate,
-                  tasks: target.tasks.map(t => t.title),
-                  isWorship: target.isWorship
+                  tasks: target.tasks.filter(t => !t.private).map(t => t.title),
+                  isWorship: target.isWorship,
+                  isRoutine: target.isRoutine,
+                  privateTasks: target.tasks.filter(t => t.private).map(t => t.title),
+                  credit: target.credit
                 }}
                 onSubmit={input => void run(() => arenaApi.edit(target.id, input)).then(saved => saved && go(done))}
               />
