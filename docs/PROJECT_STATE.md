@@ -10,7 +10,7 @@
 
 > **Challenge arena (2026-12-24):** live at `/arena/`. Anyone with the entry link can join challenges and propose new ones; the owner approves each one. There is no password recovery or notification yet.
 
-> **Arena redesign (2026-12-25):** built and tested locally, not deployed. Run `supabase/migrations/20261227_arena_points.sql` first, then deploy.
+> **Arena redesign (2026-12-25):** live. `supabase/migrations/20261227_arena_points.sql` has been run on the live database. Not yet tried on a real iPhone or with many people at the same moment.
 
 ## Core MASAAR V2 Highlights:
 1. **Ahmed 181 Classified Books Library Integration (`LifeOS_Library_Codex_Ready.md`):**
