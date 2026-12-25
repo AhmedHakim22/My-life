@@ -1,0 +1,3 @@
+# The database proves itself with its own secret (x-caller), and that call carries no user token.
+[functions.arena-reminders]
+verify_jwt = false
