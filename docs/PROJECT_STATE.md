@@ -14,7 +14,7 @@
 
 > **مِرماح (2026-12-25):** new arena name, logo and 40 characters, live and checked. Prompt for pictures and video: `design/mermah/HELPER.md`.
 
-> **Arena lengths, series and owner pages (2026-12-25):** built and tested on this computer only. Not live: `supabase/migrations/20261228_arena_lengths.sql` has not been run on the live database and the site has not been uploaded.
+> **Arena lengths, series and owner pages (2026-12-25):** live and checked. `supabase/migrations/20261228_arena_lengths.sql` has been run on the live database. Not yet tried on a real phone or with many people at the same moment.
 
 ## Core MASAAR V2 Highlights:
 1. **Ahmed 181 Classified Books Library Integration (`LifeOS_Library_Codex_Ready.md`):**
