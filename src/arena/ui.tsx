@@ -101,12 +101,12 @@ export const ProfileFields: React.FC<{
     <Field label="اسمك اللي الناس هتشوفه">
       <input required maxLength={24} autoComplete="nickname" value={name} onChange={e => onName(e.target.value)} className="arena-input" />
     </Field>
-    <p className="!mt-2 text-sm text-[var(--muted)]">اسم مستعار كفاية، مش لازم اسمك الحقيقي. صاحب الساحة بيشوف الاسم والشخصية وآخر يوم فتحت فيه بالتقريب، ومش بيشوف مهامك الخاصة.</p>
+    <p className="!mt-2 text-sm text-[var(--muted)]">اسم مستعار كفاية، مش لازم اسمك الحقيقي. صاحب الساحة بيشوف الاسم والشخصية وآخر يوم فتحت فيه بالتقريب، والساحة مش بتوريه مهامك الخاصة.</p>
     <CharacterPicker picked={avatar} onPick={onAvatar} />
   </>
 );
 
-export const WORSHIP_NOTE = 'ده تحدي عبادة: مفيش ترتيب، ومحدش بيشوف خلّصت إيه، ولا حتى صاحب الساحة. بيظهر بس عدد اللي ماشيين معاك.';
+export const WORSHIP_NOTE = 'ده تحدي عبادة: مفيش ترتيب، والساحة مش بتوري حد خلّصت إيه، ولا حتى صاحبها. بيظهر بس عدد اللي ماشيين معاك.';
 
 export const WorshipToggle: React.FC<{ checked: boolean; onChange: (isWorship: boolean) => void }> = ({ checked, onChange }) => (
   <label className="flex items-start gap-3 min-h-[44px] cursor-pointer">
