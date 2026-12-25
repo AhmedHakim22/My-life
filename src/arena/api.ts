@@ -223,9 +223,16 @@ export const arenaApi = {
   cheer: (challengeId: string, to: string) => call('arena_cheer', { p_challenge: challengeId, p_to: to })
 };
 
+/** مِرماح's own address. A local copy keeps its links to itself. */
+const arenaHome = (): string => {
+  const { hostname, origin } = window.location;
+  if (hostname.endsWith('.vercel.app')) return 'https://mirmah.vercel.app/';
+  return origin + (import.meta.env.MODE === 'mermah' ? '/' : '/arena/');
+};
+
 /** The details sit after "#", so they are never sent to the web server or saved in its logs. */
 export const entryLink = (code: string, challengeId?: string): string =>
-  `${window.location.origin}${import.meta.env.MODE === 'mermah' ? '/' : '/arena/'}#join=${code}${challengeId ? `&c=${challengeId}` : ''}`;
+  `${arenaHome()}#join=${code}${challengeId ? `&c=${challengeId}` : ''}`;
 
 /** Accepts a whole link or the code alone. */
 export function parseEntryLink(text: string): { code: string; challengeId: string | null } {

@@ -18,6 +18,8 @@
 
 > **Today page and new menu (2026-12-25):** live. Not yet tried on a real phone.
 
+> **مِرماح's own site (2026-12-25):** live at `mirmah.vercel.app`, built with `npm run build:mermah`. A push to `main` updates both sites. Not yet tried on a real phone.
+>
 > **Arena tester fixes (2026-12-25):** live and checked. `supabase/migrations/20261229_arena_recovery_kits.sql` has been run on the live database, and the recovery function was checked there with a made-up account in a transaction that undoes itself. Signing in with a recovered password has only been tried locally. Not yet tried on a real phone.
 
 ## Core MASAAR V2 Highlights:

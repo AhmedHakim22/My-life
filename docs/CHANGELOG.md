@@ -17,7 +17,7 @@ All notable changes to this project are documented in this file.
 - Owner pages in the arena: activity, people (search, remove, let back), rules, series, and editing a challenge.
 
 - Arena: recovery code, two-step sign-up, kits of three challenges, ticks kept without a connection, the phone's back button, no phone numbers or links in names and challenges, removing someone with a reason, and a line that explains the name. Simpler wording everywhere. Needs `20261229_arena_recovery_kits.sql`, which has been run on the live database.
-- A build of مِرماح as its own site, for a second Vercel project. Not created yet.
+- مِرماح has its own site, `mirmah.vercel.app`, from a second Vercel project on the same code and database.
 - Arena: a clear gap under every title, and long names shortened instead of cut with dots.
 - The story and origin of the name مِرماح, for videos: `design/mermah/story/`.
 
