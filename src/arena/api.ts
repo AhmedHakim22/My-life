@@ -162,6 +162,8 @@ export const ERROR_TEXT: Record<string, string> = {
   BAD_CODE: 'اللينك ده قديم أو ناقص. اطلب لينك جديد',
   BAD_RECOVERY: 'الإيميل أو الكود غلط. راجعهم وجرّب تاني',
   TOO_MANY_TRIES: 'محاولات كتير غلط. استنى ربع ساعة وجرّب تاني',
+  WRONG_PASSWORD: 'كلمة السر غلط. لو ناسيها، اعمل خروج ورجّع حسابك بكود الاسترجاع الأول',
+  OWNER_ACCOUNT: 'حساب صاحب مِرماح مش بيتمسح من هنا',
   EASY_PASSWORD: 'دي سهلة التخمين. اختار كلمة سر تانية',
   BAD_PASSWORD: 'كلمة السر أقل حاجة 6 حروف أو أرقام',
   NO_CONTACT: 'ممنوع رقم تليفون أو لينك أو إيميل هنا. ده لأمان الناس',
@@ -216,6 +218,10 @@ export const arenaApi = {
     return next;
   },
   newRecovery: () => call<string>('arena_new_recovery'),
+  /** Deletes the account and everything the server has for it. Nothing brings it back. */
+  deleteAccount: async (password: string): Promise<void> => {
+    if (!(await call<boolean>('arena_delete_account', { p_password: password }))) throw new Error(ERROR_TEXT.WRONG_PASSWORD);
+  },
   /** Enters the arena the first time; afterwards it updates your name and picture. */
   enter: (code: string, name: string, avatar: string) =>
     call('arena_enter', { p_code: code, p_name: name, p_avatar: avatar }),

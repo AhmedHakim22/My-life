@@ -20,7 +20,6 @@ export const tierOf = (days: number): TierInfo => TIERS.find(t => days <= t.max)
 
 const isMine = (c: ArenaChallenge, state: ArenaState) => c.participants.some(p => p.userId === state.me);
 
-/** My challenges of this length that are not over yet, nearest first. */
 /** Challenges you are in that have not begun, the nearest first. */
 export const myUpcoming = (state: ArenaState): ArenaChallenge[] =>
   state.challenges
@@ -35,6 +34,7 @@ export function groupOf(challenge: ArenaChallenge, state: ArenaState): ArenaChal
     .sort((a, b) => Number(isFriend(b.userId)) - Number(isFriend(a.userId)));
 }
 
+/** My challenges of this length that are not over yet, nearest first. */
 export const mineInTier = (tier: Tier, state: ArenaState): ArenaChallenge[] =>
   state.challenges
     .filter(c => c.status === 'APPROVED' && isMine(c, state) && lastDay(c) >= state.today && tierOf(c.durationDays).id === tier)

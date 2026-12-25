@@ -4,6 +4,7 @@ import { arenaApi } from './api';
 import { FRAMES, frameOf } from './frames';
 import { badgesOf, myRecord, type BadgeId, type BadgeState } from './badges';
 import { challengePhase } from './compliance';
+import { DeleteAccount, type OnDeleted } from './DeleteAccount';
 import { InviteCard } from './Friends';
 import { LOOKS, setLook, useLook } from './look';
 import { PrivacyLink } from './Privacy';
@@ -97,7 +98,7 @@ const FrameCard: React.FC<{ avatar: string; days: number }> = ({ avatar, days })
   );
 };
 
-export const MeScreen: React.FC<ArenaContext & { onShareWeek: (days: number) => void; onInvite: () => void; onVault?: () => void; onAdmin: () => void; onSignOut?: () => void }> = ({ onShareWeek, onInvite, onVault, onAdmin, onSignOut, ...context }) => {
+export const MeScreen: React.FC<ArenaContext & { onShareWeek: (days: number) => void; onInvite: () => void; onVault?: () => void; onAdmin: () => void; onSignOut?: () => void; onDeleted?: OnDeleted }> = ({ onShareWeek, onInvite, onVault, onAdmin, onSignOut, onDeleted, ...context }) => {
   const { state, busy, run } = context;
   const [newCode, setNewCode] = useState<string | null>(null);
   const look = useLook();
@@ -209,6 +210,7 @@ export const MeScreen: React.FC<ArenaContext & { onShareWeek: (days: number) => 
           خروج
         </button>
       )}
+      {onDeleted && !state.isOwner && <DeleteAccount user={state.me} onDeleted={onDeleted} />}
     </>
   );
 };

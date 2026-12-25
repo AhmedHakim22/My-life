@@ -35,6 +35,9 @@ function write(ticks: Tick[]): void {
 
 export const waitingTicks = (user: string): Tick[] => read().filter(t => t.user === user);
 
+/** For a deleted account. */
+export const forgetTicks = (user: string): void => write(read().filter(t => t.user !== user));
+
 /** The last tap on a task replaces any older one that is still waiting. */
 export function keepTick(tick: Tick): void {
   write([...read().filter(t => !(t.user === tick.user && t.challenge === tick.challenge && t.day === tick.day && t.task === tick.task)), tick]);

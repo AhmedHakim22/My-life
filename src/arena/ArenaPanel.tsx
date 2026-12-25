@@ -8,6 +8,7 @@ import { ChallengeScreen } from './ChallengeScreen';
 import { ChallengesScreen } from './ChallengesScreen';
 import { challengePhase } from './compliance';
 import { copyText } from './clipboard';
+import { DeleteAccount, type OnDeleted } from './DeleteAccount';
 import { useLook } from './look';
 import { KitForm } from './KitForm';
 import { KitScreen } from './KitScreen';
@@ -21,6 +22,7 @@ import { FriendOffer, invitesLeft, LAW } from './Friends';
 import { kitParts, seriesSteps } from './tiers';
 import { TodayScreen } from './TodayScreen';
 import { VaultScreens, type VaultPage } from './VaultScreens';
+import { newerVersion, openVersion } from './version';
 import { countDays, Field, ProfileFields, type ArenaContext, type RunAction } from './ui';
 import './arena.css';
 
@@ -191,6 +193,8 @@ interface Place {
 const placeNow = (): Place | undefined => window.history.state?.mermah;
 const savePlace = (place: Place, method: 'pushState' | 'replaceState') => window.history[method]({ mermah: place }, '');
 const same = (a: View, b: View) => JSON.stringify(a) === JSON.stringify(b);
+/** Screens with nothing half-written in them, so the page can be opened again. */
+const isCalm = (view: View) => ['TODAY', 'CHALLENGES', 'RANKING', 'CHALLENGE', 'SERIES', 'KIT'].includes(view.name);
 const isForm = (view: View) => view.name.startsWith('CREATE') || view.name === 'EDIT';
 
 /**
@@ -202,7 +206,8 @@ export const ArenaPanel: React.FC<{
   openChallengeId?: string | null;
   fullPage?: boolean;
   onSignOut?: () => void;
-}> = ({ entryCode = '', openChallengeId = null, fullPage = false, onSignOut }) => {
+  onDeleted?: OnDeleted;
+}> = ({ entryCode = '', openChallengeId = null, fullPage = false, onSignOut, onDeleted }) => {
   const { state, error, busy, offline, run, tick, retry } = useArena();
   const [view, setView] = useState<View>(
     () => (fullPage && placeNow()?.view) || (openChallengeId ? { name: 'CHALLENGE', id: openChallengeId } : { name: 'TODAY' })
@@ -237,6 +242,22 @@ export const ArenaPanel: React.FC<{
     const onBack = () => show(placeNow()?.view ?? { name: 'TODAY' });
     window.addEventListener('popstate', onBack);
     return () => window.removeEventListener('popstate', onBack);
+  }, [fullPage]);
+
+  // A new version opens by itself when you come back to the page, or with your next tap on the menu.
+  const newer = useRef<string | null>(null);
+  const canReload = useRef(false);
+  canReload.current = isCalm(view) && !busy;
+  useEffect(() => {
+    if (!fullPage) return;
+    const check = async () => {
+      if (document.visibilityState !== 'visible') return;
+      newer.current = await newerVersion();
+      const isTyping = [...document.querySelectorAll('input')].some(box => box.type !== 'checkbox' && box.value);
+      if (newer.current && canReload.current && !isTyping) openVersion(newer.current);
+    };
+    document.addEventListener('visibilitychange', check);
+    return () => document.removeEventListener('visibilitychange', check);
   }, [fullPage]);
 
   const go = (next: View) => {
@@ -299,6 +320,7 @@ export const ArenaPanel: React.FC<{
         {(!state.removed || state.removed.canReturn) && <EnterForm state={state} busy={busy} run={run} tick={tick} initialCode={entryCode} />}
         {fullPage && state.removed && <button type="button" onClick={() => go({ name: 'VAULT', page: { at: 'HOME' } })} className="arena-btn arena-btn-line w-full">خزنتك السرية</button>}
         {onSignOut && <button type="button" onClick={onSignOut} className="mx-auto block min-h-[44px] px-4 font-semibold text-[var(--muted)] cursor-pointer">خروج</button>}
+        {onDeleted && !state.isOwner && <DeleteAccount user={state.me} onDeleted={onDeleted} />}
       </>
     );
   } else {
@@ -351,6 +373,7 @@ export const ArenaPanel: React.FC<{
           <MeScreen
             {...context}
             onSignOut={onSignOut}
+            onDeleted={onDeleted}
             onInvite={invite}
             // Inside MASAAR it would be a second vault, because a browser keeps each address apart.
             onVault={fullPage ? () => go({ name: 'VAULT', page: { at: 'HOME' } }) : undefined}
@@ -511,7 +534,10 @@ export const ArenaPanel: React.FC<{
           key={id}
           type="button"
           aria-current={tab === id ? 'page' : undefined}
-          onClick={() => go({ name: id })}
+          onClick={() => {
+            go({ name: id });
+            if (newer.current && canReload.current) openVersion(newer.current);
+          }}
           className={`min-h-[52px] flex flex-col items-center justify-center gap-1 text-[13px] cursor-pointer ${tab === id ? 'font-bold text-[var(--accent)]' : 'font-medium text-[var(--muted)]'}`}
         >
           <Icon className="w-6 h-6" aria-hidden="true" />

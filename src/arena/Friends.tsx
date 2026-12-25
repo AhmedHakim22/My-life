@@ -81,6 +81,26 @@ const Rider: React.FC<{ avatar?: string; name: string; note?: string }> = ({ ava
   </div>
 );
 
+const FACES = 5;
+
+/** The people of a challenge in one line, for a list of challenges. */
+export const Faces: React.FC<Pick<ArenaContext, 'state'> & { challenge: ArenaChallenge }> = ({ state, challenge }) => {
+  const me = challenge.participants.find(p => p.userId === state.me);
+  if (!me || me.waiting || challenge.isWorship) return null;
+  const everyone = [me, ...groupOf(challenge, state)];
+  if (everyone.length < 2) return null;
+  return (
+    <span className="mt-2.5 flex items-center gap-2.5">
+      <span className="flex -space-x-2" aria-hidden="true">
+        {everyone.slice(0, FACES).map(p => (
+          <span key={p.userId} className="rounded-full border-2 border-[var(--panel)]"><Runner avatar={state.people[p.userId].avatar} size={30} /></span>
+        ))}
+      </span>
+      <span className="text-sm font-semibold">{count(everyone.length, '', 'إنتوا الاتنين', 'أشخاص', 'شخص')}</span>
+    </span>
+  );
+};
+
 const SHOWN = 9;
 
 /** Everyone in the challenge, whoever invited them. No order of rank here, so nobody is shown as last. */

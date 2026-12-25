@@ -14,6 +14,7 @@ export const ArenaApp: React.FC = () => {
   const [signedIn, setSignedIn] = useState<boolean | null>(null);
   const [entry, setEntry] = useState(readEntry);
   const [linksOpened, setLinksOpened] = useState(0);
+  const [deleted, setDeleted] = useState<{ vaultGone: boolean } | null>(null);
   const look = useLook();
 
   // The page's own ground, so nothing else shows when the phone bounces past the end.
@@ -44,6 +45,13 @@ export const ArenaApp: React.FC = () => {
     void signOut();
   };
 
+  const leaveForGood = (vaultGone: boolean) => {
+    setDeleted({ vaultGone });
+    setSignedIn(false);
+    window.scrollTo(0, 0);
+    leave();
+  };
+
   return (
     <main className={`arena look-${look} min-h-screen max-w-xl mx-auto px-4 pt-6 pb-8 space-y-5`} dir="rtl">
       {signedIn === false && (
@@ -60,8 +68,25 @@ export const ArenaApp: React.FC = () => {
           <Loader2 className="w-8 h-8 animate-spin" />
         </div>
       )}
-      {signedIn === false && <AccountForm key={linksOpened} code={entry.code} onDone={() => setSignedIn(true)} />}
-      {signedIn && <ArenaPanel key={linksOpened} fullPage entryCode={entry.code} openChallengeId={entry.challengeId} onSignOut={leave} />}
+      {signedIn === false && deleted && (
+        <section role="status" className="arena-panel space-y-2">
+          <h2 className="arena-title text-2xl">حسابك اتمسح</h2>
+          <p className="text-[15px] leading-relaxed text-[var(--muted)]">
+            {deleted.vaultGone ? 'كل بياناتك اتمسحت معاه. ولو حبيت ترجع، ادخل بلينك من صاحبك.' : 'بس ماعرفناش نمسح الخزنة من الجهاز ده. لو كان عندك خزنة، امسح بيانات الموقع من إعدادات المتصفح.'}
+          </p>
+        </section>
+      )}
+      {signedIn === false && (
+        <AccountForm
+          key={linksOpened}
+          code={entry.code}
+          onDone={() => {
+            setDeleted(null);
+            setSignedIn(true);
+          }}
+        />
+      )}
+      {signedIn && <ArenaPanel key={linksOpened} fullPage entryCode={entry.code} openChallengeId={entry.challengeId} onSignOut={leave} onDeleted={leaveForGood} />}
     </main>
   );
 };

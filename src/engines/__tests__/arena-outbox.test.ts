@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { arenaApi, OfflineError, type ArenaChallenge, type ArenaState } from '../../arena/api';
 import { hasContact } from '../../arena/contact';
 import { describeTiming } from '../../arena/ui';
-import { applyTick, keepTick, sendTick, waitingTicks, type Tick } from '../../arena/outbox';
+import { applyTick, forgetTicks, keepTick, sendTick, waitingTicks, type Tick } from '../../arena/outbox';
 
 const TODAY = '2027-01-10';
 const make = (id: string, titles: string[], more: Partial<ArenaChallenge> = {}, joinedOn = TODAY): ArenaChallenge => ({
@@ -62,6 +62,14 @@ describe('Ticks without a connection', () => {
     check.mockResolvedValue(undefined);
     expect(await sendTick(last)).toBe(true);
     expect(waitingTicks('me')).toEqual([]);
+  });
+
+  it('forgets the ticks of a deleted account only', () => {
+    keepTick(tick());
+    keepTick(tick({ user: 'other' }));
+    forgetTicks('me');
+    expect(waitingTicks('me')).toEqual([]);
+    expect(waitingTicks('other')).toHaveLength(1);
   });
 
   it('drops a tick the server refuses, and says why', async () => {

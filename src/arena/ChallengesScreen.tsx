@@ -2,6 +2,7 @@ import React from 'react';
 import { ChevronLeft, Lock, Plus } from 'lucide-react';
 import { arenaApi, type ArenaChallenge, type ArenaState, type Tier } from './api';
 import { challengePhase, daysBetween, lastDay, measure } from './compliance';
+import { Faces } from './Friends';
 import { shortName } from './names';
 import { ProposalCard } from './ProposalCard';
 import { Runner } from './Runner';
@@ -61,6 +62,7 @@ const OpenChallenge: React.FC<ArenaContext & { challenge: ArenaChallenge; onOpen
       <span className="flex-1 min-w-0">
         <span className="block arena-title text-xl break-words">{challenge.title}</span>
         <span className="block mt-1.5 text-sm text-[var(--muted)]">{describeTiming(challenge, context.state)}{challenge.isRoutine && `، ${count(challenge.tasks.length, 'حاجة واحدة', 'حاجتين', 'حاجات', 'حاجة')} كل يوم`}</span>
+        {challenge.peopleCount > 0 && <span className="block mt-1 text-sm font-semibold">{count(challenge.peopleCount, 'شخص واحد جواه', 'شخصين جواه', 'أشخاص جواه', 'شخص جواه')}</span>}
       </span>
       <span className="text-3xl" aria-hidden="true">{challenge.icon}</span>
     </button>
@@ -112,6 +114,7 @@ export const ChallengesScreen: React.FC<ArenaContext & {
       <span className="flex-1 min-w-0">
         <span className="block font-bold break-words">{c.title}</span>
         <span className="block text-sm text-[var(--muted)]">{note}</span>
+        <Faces state={state} challenge={c} />
       </span>
       <ChevronLeft className="w-5 h-5 shrink-0 text-[var(--muted)]" aria-hidden="true" />
     </button>
