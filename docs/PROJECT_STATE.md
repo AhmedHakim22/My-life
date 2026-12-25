@@ -16,9 +16,9 @@
 
 > **Arena lengths, series and owner pages (2026-12-25):** live and checked. `supabase/migrations/20261228_arena_lengths.sql` has been run on the live database. Not yet tried on a real phone or with many people at the same moment.
 
-> **Today page and new menu (2026-12-25):** built and tested locally, not uploaded. Not yet tried on a real phone.
+> **Today page and new menu (2026-12-25):** live. Not yet tried on a real phone.
 
-> **Arena tester fixes (2026-12-25):** built and tested locally with `supabase/migrations/20261229_arena_recovery_kits.sql`, not uploaded and not run on the live database. The recovery function changes `auth.users`, so check its permissions on Supabase first. Not yet tried on a real phone.
+> **Arena tester fixes (2026-12-25):** live and checked. `supabase/migrations/20261229_arena_recovery_kits.sql` has been run on the live database, and the recovery function was checked there with a made-up account in a transaction that undoes itself. Signing in with a recovered password has only been tried locally. Not yet tried on a real phone.
 
 ## Core MASAAR V2 Highlights:
 1. **Ahmed 181 Classified Books Library Integration (`LifeOS_Library_Codex_Ready.md`):**

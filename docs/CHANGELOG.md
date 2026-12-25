@@ -16,11 +16,11 @@ All notable changes to this project are documented in this file.
 - Arena lengths: جولة (1-7 days), شوط (8-30) and رحلة (31-90), each with its own limit of challenges at once and tasks a day, plus 30-day stations in the longest one. Series of 2 to 5 challenges that follow each other. Worship challenges with no ranking. Ready challenges for each length. Needs `20261228_arena_lengths.sql`, which must run before this version of the site goes live.
 - Owner pages in the arena: activity, people (search, remove, let back), rules, series, and editing a challenge.
 
-- Arena: recovery code, two-step sign-up, kits of three challenges, ticks kept without a connection, the phone's back button, no phone numbers or links in names and challenges, removing someone with a reason, and a line that explains the name. Simpler wording everywhere. Needs `20261229_arena_recovery_kits.sql`, which must run before this version of the site goes live. Local only, not uploaded yet.
+- Arena: recovery code, two-step sign-up, kits of three challenges, ticks kept without a connection, the phone's back button, no phone numbers or links in names and challenges, removing someone with a reason, and a line that explains the name. Simpler wording everywhere. Needs `20261229_arena_recovery_kits.sql`, which has been run on the live database.
 - The story and origin of the name مِرماح, for videos: `design/mermah/story/`.
 
 ### Changed
-- Today is rebuilt around one next step and the day split between prayers, with a focus timer, and a four-item menu (Today, Plan, Study, Me) replaces the More menu. All sections, with search, are under Me. Local only, not uploaded yet.
+- Today is rebuilt around one next step and the day split between prayers, with a focus timer, and a four-item menu (Today, Plan, Study, Me) replaces the More menu. All sections, with search, are under Me.
 - Arena redesign: four screens (today, challenges, ranking, me), drawn animals with a ring that has one dash per day, badges, and four looks each person picks for their own device.
 - The arena ranking combines commitment and the longest run instead of commitment alone (DEC-029).
 - Today shows one next step first, then the day's progress and habits. The next prayer, class and step appear once instead of twice.
