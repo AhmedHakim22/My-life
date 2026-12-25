@@ -9,6 +9,7 @@ import { InviteCard } from './Friends';
 import { LOOKS, setLook, useLook } from './look';
 import { PrivacyLink } from './Privacy';
 import { RecoveryCode } from './RecoveryCode';
+import { ReminderCard } from './ReminderCard';
 import { Runner } from './Runner';
 import { myWeek } from './TodayScreen';
 import { shortName } from './names';
@@ -162,6 +163,8 @@ export const MeScreen: React.FC<ArenaContext & { onShareWeek: (days: number) => 
           <ChevronLeft className="w-5 h-5 shrink-0 text-[var(--muted)]" aria-hidden="true" />
         </button>
       )}
+
+      <ReminderCard user={state.me} />
 
       <InviteCard {...context} onInvite={onInvite} />
 

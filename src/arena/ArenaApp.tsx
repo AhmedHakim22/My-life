@@ -6,6 +6,7 @@ import { AccountForm } from './AccountForm';
 import { parseEntryLink } from './api';
 import { ArenaPanel } from './ArenaPanel';
 import { LOOKS, useLook } from './look';
+import { forgetReminder } from './reminder';
 import { Logo, NAME_STORY } from './ui';
 
 const readEntry = () => parseEntryLink(window.location.hash.includes('join=') ? window.location.hash : '#join=');
@@ -31,7 +32,9 @@ export const ArenaApp: React.FC = () => {
     };
     window.addEventListener('hashchange', onHashChange);
     const subscription = supabase?.auth.onAuthStateChange(event => {
-      if (event === 'SIGNED_OUT') setSignedIn(false);
+      if (event !== 'SIGNED_OUT') return;
+      setSignedIn(false);
+      void forgetReminder(); // Also when the session ended by itself.
     });
     return () => {
       window.removeEventListener('hashchange', onHashChange);
@@ -42,7 +45,7 @@ export const ArenaApp: React.FC = () => {
   const leave = () => {
     // The next person on this phone starts from the first screen.
     window.history.replaceState(null, '');
-    void signOut();
+    void forgetReminder().then(signOut);
   };
 
   const leaveForGood = (vaultGone: boolean) => {

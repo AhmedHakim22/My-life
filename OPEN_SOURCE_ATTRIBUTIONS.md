@@ -39,5 +39,6 @@ This project respectfully acknowledges and builds upon the work of the open-sour
 - **`ts-fsrs`**: Copyright (c) Open Spaced Repetition. Licensed under the MIT License.
 - **`@xyflow/react`**: Copyright (c) xyflow. Licensed under the MIT License.
 - **`dexie`**: Copyright (c) David Fahlander. Licensed under the Apache License, Version 2.0.
+- **`@block65/webcrypto-web-push`** (encrypts and signs the daily reminder): Copyright (c) Block65. Licensed under the MIT License.
 - **`lucide-react`**: Copyright (c) Lucide Contributors. Licensed under the ISC License.
 - **`shadcn/ui`**: Copyright (c) shadcn. Licensed under the MIT License.

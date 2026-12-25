@@ -12,6 +12,7 @@ const ownSite: Plugin = {
     bundle['arena/index.html'].fileName = 'index.html';
     const add = (fileName: string, from: string) => this.emitFile({ type: 'asset', fileName, source: readFileSync(`public/arena/${from}`) });
     for (const name of readdirSync('public/arena')) if (name !== 'app.webmanifest') add(`arena/${name}`, name);
+    this.emitFile({ type: 'asset', fileName: 'sw.js', source: readFileSync('arena/sw.js') });
     // Some browsers and Vercel look for these two names whatever the page says.
     add('favicon.ico', 'icon-192.png');
     add('apple-touch-icon.png', 'icon-180.png');

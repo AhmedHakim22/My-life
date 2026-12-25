@@ -30,7 +30,7 @@ const enter = async (who: string, code: string, name: string) =>
 beforeAll(async () => {
   db = new PGlite({ extensions: { pgcrypto } });
   // The parts of Supabase these files expect, with its open default grants.
-  await db.exec(`create role anon; create role authenticated; create schema auth; grant usage on schema auth to anon, authenticated;
+  await db.exec(`create role anon; create role authenticated; create role service_role; create schema auth; grant usage on schema auth to anon, authenticated;
     create schema extensions; create extension pgcrypto schema extensions;
     create table auth.users(id uuid primary key, email text, encrypted_password text, updated_at timestamptz);
     create table auth.sessions(id uuid primary key default gen_random_uuid(), user_id uuid references auth.users(id) on delete cascade);
@@ -75,6 +75,14 @@ describe('arena functions check who is calling', () => {
     const open = await names(`select p.proname name from pg_proc p join pg_namespace n on n.oid = p.pronamespace
       where n.nspname in ('public', 'private') and has_function_privilege('anon', p.oid, 'execute') order by 1`);
     expect(open).toEqual(['arena_code_ok', 'arena_invite_from', 'arena_recover']);
+  });
+
+  it('keeps what sends the reminders away from every person', async () => {
+    const [{ caller }] = (await db.query<{ caller: string }>('select caller from private.arena_push')).rows;
+    expect(caller).toMatch(/^[0-9a-f]{64}$/);
+    for (const who of [VISITOR, FRIEND, OWNER])
+      for (const call of ['arena_push_due($1)', 'arena_push_keys($1, null, null)', "arena_push_gone($1, '{}')"])
+        expect((await as(who, `select public.${call}`, [caller])).error, call).toMatch(/permission denied/);
   });
 
   it('keeps the inner tables and functions out of reach', async () => {

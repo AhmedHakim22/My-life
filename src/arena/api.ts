@@ -179,6 +179,7 @@ export const ERROR_TEXT: Record<string, string> = {
   BAD_DURATION: 'المدة لازم تكون من يوم لـ90 يوم',
   BAD_TASKS: 'عدد المهام أكتر من المسموح للمدة دي',
   BAD_STEPS: 'السلسلة من محطتين لـ5 محطات',
+  BAD_REMINDER: 'التذكير مش شغال على المتصفح ده. جرّب من كروم أو سفاري',
   BAD_RULES: 'الرقم ده بره المسموح',
   TIER_FULL: 'معاك تحدي من النوع ده. خلّصه الأول',
   STEP_LOCKED: 'المحطة دي لسه مقفولة. خلّص اللي قبلها الأول',
@@ -222,6 +223,11 @@ export const arenaApi = {
   deleteAccount: async (password: string): Promise<void> => {
     if (!(await call<boolean>('arena_delete_account', { p_password: password }))) throw new Error(ERROR_TEXT.WRONG_PASSWORD);
   },
+  /** `hour` is null when this device has no reminder, and `key` until the server can send. */
+  reminder: (endpoint: string | null) => call<{ key: string | null; hour: number | null }>('arena_reminder', { p_endpoint: endpoint }),
+  reminderOn: (endpoint: string, p256dh: string, auth: string, hour: number) =>
+    call('arena_reminder_on', { p_endpoint: endpoint, p_p256dh: p256dh, p_auth: auth, p_hour: hour }),
+  reminderOff: (endpoint: string) => call('arena_reminder_off', { p_endpoint: endpoint }),
   /** Enters the arena the first time; afterwards it updates your name and picture. */
   enter: (code: string, name: string, avatar: string) =>
     call('arena_enter', { p_code: code, p_name: name, p_avatar: avatar }),
