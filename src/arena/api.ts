@@ -1,8 +1,5 @@
 import { supabase } from '../lib/supabase';
 
-export const COLORS = ['sun', 'coral', 'mint', 'sky', 'violet'] as const;
-export type ChallengeColor = (typeof COLORS)[number];
-
 export interface Person {
   name: string;
   avatar: string;
@@ -21,7 +18,6 @@ export interface ArenaChallenge {
   id: string;
   title: string;
   icon: string;
-  color: ChallengeColor;
   createdBy: string | null;
   /** Only published challenges reach everyone. A proposal reaches its author and the owner. */
   status: 'PENDING' | 'APPROVED' | 'REJECTED';
@@ -32,6 +28,13 @@ export interface ArenaChallenge {
   cheersToday: { from: string; to: string }[];
 }
 
+/** A private task for today. Nobody else receives it. */
+export interface OwnTask {
+  id: string;
+  title: string;
+  done: boolean;
+}
+
 export interface ArenaState {
   me: string;
   isOwner: boolean;
@@ -39,6 +42,8 @@ export interface ArenaState {
   today: string;
   yesterdayOpen: boolean;
   entryCode: string | null;
+  points: number;
+  ownTasks: OwnTask[];
   people: Record<string, Person>;
   challenges: ArenaChallenge[];
 }
@@ -46,7 +51,6 @@ export interface ArenaState {
 export interface ChallengeInput {
   title: string;
   icon: string;
-  color: ChallengeColor;
   startDate: string;
   days: number;
   tasks: string[];
@@ -61,6 +65,7 @@ const ERROR_TEXT: Record<string, string> = {
   CHALLENGE_FULL: 'التحدي كمل، فيه 300 شخص',
   HAS_PENDING: 'عندك اقتراح مستني موافقة. استنى الرد عليه أو اسحبه',
   ALREADY_REVIEWED: 'الاقتراح ده اتسحب أو اترد عليه خلاص',
+  TOO_MANY_OWN_TASKS: 'ليك 3 مهام خاصة بس في اليوم',
   TEXT_REQUIRED: 'فيه خانة فاضية، كمّلها',
   TEXT_TOO_LONG: 'النص طويل، اختصره شوية',
   BAD_START: 'البداية لازم تكون من النهارده لحد 30 يوم قدام',
@@ -93,7 +98,7 @@ export const arenaApi = {
     call<string>('arena_create', {
       p_title: input.title,
       p_icon: input.icon,
-      p_color: input.color,
+      p_color: 'sun', // The column stays required; each person's look now sets the colours.
       p_start: input.startDate,
       p_days: input.days,
       p_tasks: input.tasks,
@@ -106,6 +111,9 @@ export const arenaApi = {
   remove: (challengeId: string) => call('arena_delete', { p_challenge: challengeId }),
   check: (challengeId: string, day: string, taskId: string, done: boolean) =>
     call('arena_check', { p_challenge: challengeId, p_day: day, p_task: taskId, p_done: done }),
+  addOwnTask: (title: string) => call('arena_own_add', { p_title: title }),
+  checkOwnTask: (taskId: string, done: boolean) => call('arena_own_check', { p_task: taskId, p_done: done }),
+  removeOwnTask: (taskId: string) => call('arena_own_remove', { p_task: taskId }),
   cheer: (challengeId: string, to: string) => call('arena_cheer', { p_challenge: challengeId, p_to: to })
 };
 

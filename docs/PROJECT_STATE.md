@@ -10,6 +10,8 @@
 
 > **Challenge arena (2026-12-24):** live at `/arena/`. Anyone with the entry link can join challenges and propose new ones; the owner approves each one. There is no password recovery or notification yet.
 
+> **Arena redesign (2026-12-25):** built and tested locally, not deployed. Run `supabase/migrations/20261227_arena_points.sql` first, then deploy.
+
 ## Core MASAAR V2 Highlights:
 1. **Ahmed 181 Classified Books Library Integration (`LifeOS_Library_Codex_Ready.md`):**
    - 181 categorized books imported directly into the user's personal library across 10 core categories (`REL-01`, `REL-02`, `THK-01`, `KNOW-01`, `SCI-01`, `PSY-01`, `DEV-01`, `BUS-01`, `LIT-01`, `NOV-01`) + `UNCATEGORIZED`.

@@ -1,0 +1,158 @@
+import React, { useState } from 'react';
+import { ArrowRight, ChevronLeft, Share2, ShieldCheck } from 'lucide-react';
+import { arenaApi, type ArenaChallenge } from './api';
+import { addDays, challengePhase, measure, standings } from './compliance';
+import { Runner } from './Runner';
+import { doneTasks, openDays, toggleTask } from './TodayScreen';
+import { count, countDays, describeTiming, ShareToggle, TaskButton, type ArenaContext } from './ui';
+
+export const joinLabel = (people: number): string =>
+  people === 0 ? 'ابدأه إنت' : `انضم مع ${count(people, 'واحد', 'اتنين', 'أشخاص', 'شخص')}`;
+
+export const ChallengeScreen: React.FC<ArenaContext & {
+  challenge: ArenaChallenge;
+  onBack: () => void;
+  onShare: () => void;
+  onRanking: () => void;
+}> = ({ challenge, state, busy, run, onBack, onShare, onRanking }) => {
+  const [pickedDay, setPickedDay] = useState<string | null>(null);
+  const [share, setShare] = useState(false);
+  const me = challenge.participants.find(p => p.userId === state.me);
+  const phase = challengePhase(challenge, state);
+  const days = openDays(challenge, state);
+  const day = pickedDay && days.includes(pickedDay) ? pickedDay : days[0];
+  const all = me && measure(challenge, me, state, 'ALL');
+  const restLeft = me && !measure(challenge, me, state, 'WEEK').ring.some(d => d !== 'd' && d !== 'f');
+  const myRank = me && standings(challenge, state, phase === 'ENDED' ? 'ALL' : 'WEEK').find(s => s.participant === me)?.rank;
+
+  return (
+    <>
+      <div className="flex justify-between">
+        <button type="button" onClick={onBack} aria-label="ارجع" className="arena-round"><ArrowRight className="w-6 h-6" /></button>
+        {phase !== 'ENDED' && (
+          <button type="button" onClick={onShare} aria-label="اعزم حد على التحدي" className="arena-round"><Share2 className="w-5 h-5" /></button>
+        )}
+      </div>
+
+      <header className="flex flex-col items-center text-center">
+        {all ? <Runner avatar={state.people[state.me].avatar} size={196} ring={all.ring} /> : <span className="text-7xl" aria-hidden="true">{challenge.icon}</span>}
+        <h1 className="arena-title mt-4 text-[28px] break-words max-w-full">{challenge.title}</h1>
+        <p className="mt-1 text-[15px] text-[var(--muted)] text-balance">
+          {describeTiming(challenge, state)}
+          {all && phase === 'RUNNING' && (all.ring.some(d => d === 'r' || d === 'm') ? '. كل شرطة يوم، والرفيعة يوم فات.' : '. كل شرطة يوم.')}
+        </p>
+      </header>
+
+      {all && phase !== 'UPCOMING' && (
+        <dl className="grid grid-cols-2 gap-2.5">
+          <div className="arena-panel flex flex-col-reverse justify-end">
+            <dt className="text-sm text-[var(--muted)]">نسبة التزامك</dt>
+            <dd className="arena-title text-[28px]">{all.percent === null ? '–' : `${all.percent}%`}</dd>
+          </div>
+          <div className="arena-panel flex flex-col-reverse justify-end">
+            <dt className="text-sm text-[var(--muted)]">أطول فترة ورا بعض</dt>
+            <dd className="arena-title text-[28px]">{countDays(all.longest)}</dd>
+          </div>
+        </dl>
+      )}
+
+      {me && phase === 'RUNNING' && (
+        <section className="arena-panel flex items-start gap-3.5">
+          <ShieldCheck className={`w-7 h-7 shrink-0 ${restLeft ? 'text-[var(--accent)]' : 'text-[var(--muted)]'}`} aria-hidden="true" />
+          <div>
+            <h2 className="font-bold">{restLeft ? 'يوم الراحة لسه معاك' : 'يوم الراحة اتاخد الأسبوع ده'}</h2>
+            <p className="mt-1 text-sm leading-relaxed text-[var(--muted)]">
+              يوم واحد في الأسبوع لو فاتك، فترتك ما تتقطعش. ولو رجعت تاني يوم، ليك 15 نقطة.
+            </p>
+          </div>
+        </section>
+      )}
+
+      {me && day ? (
+        <section className="space-y-2">
+          <div className="flex items-center gap-5">
+            {days.map(d => (
+              <button
+                key={d}
+                type="button"
+                disabled={days.length === 1}
+                aria-pressed={d === day}
+                onClick={() => setPickedDay(d)}
+                className={`min-h-[44px] font-bold ${d === day ? '' : 'text-[var(--muted)] underline underline-offset-8'} ${days.length > 1 ? 'cursor-pointer' : ''}`}
+              >
+                {d === state.today ? 'مهام النهارده' : d === addDays(state.today, -1) && 'امبارح، لحد الظهر'}
+              </button>
+            ))}
+          </div>
+          {challenge.tasks.map(task => (
+            <TaskButton
+              key={task.id}
+              title={task.title}
+              done={doneTasks(challenge, state, day).includes(task.id)}
+              onToggle={() => toggleTask(challenge, state, day, task.id, run)}
+            />
+          ))}
+        </section>
+      ) : (
+        <section className="arena-panel space-y-3">
+          <h2 className="font-bold">المطلوب كل يوم</h2>
+          <ul className="space-y-1.5 list-disc ps-5 break-words">
+            {challenge.tasks.map(t => <li key={t.id}>{t.title}</li>)}
+          </ul>
+        </section>
+      )}
+
+      {!me && phase !== 'ENDED' && (
+        <section className="space-y-4">
+          <ShareToggle checked={share} onChange={setShare} disabled={busy} />
+          <button type="button" disabled={busy} onClick={() => void run(() => arenaApi.join(challenge.id, share))} className="arena-btn arena-btn-main w-full">
+            {joinLabel(challenge.participants.length)}
+          </button>
+        </section>
+      )}
+
+      {me && phase !== 'UPCOMING' && (
+        <button type="button" onClick={onRanking} className="arena-btn arena-btn-main w-full !min-h-[68px] !justify-between text-start">
+          <span>{myRank ? `مركزك ${myRank} ${phase === 'ENDED' ? 'في الآخر' : 'الأسبوع ده'}` : 'شوف الترتيب'}</span>
+          <ChevronLeft className="w-6 h-6" aria-hidden="true" />
+        </button>
+      )}
+
+      {me && phase !== 'ENDED' && (
+        <div className="arena-panel">
+          <ShareToggle checked={me.sharesDetails} disabled={busy} onChange={next => void run(() => arenaApi.join(challenge.id, next))} />
+        </div>
+      )}
+      <div className="flex flex-wrap gap-x-6">
+        {me && phase !== 'ENDED' && (
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => {
+              if (window.confirm('تخرج من التحدي؟ لو رجعت، أيامك اللي فاتت هتفضل محسوبة.')) {
+                void run(() => arenaApi.leave(challenge.id)).then(left => left && onBack());
+              }
+            }}
+            className="min-h-[44px] text-sm font-bold text-[var(--muted)] underline underline-offset-4 cursor-pointer"
+          >
+            اخرج من التحدي
+          </button>
+        )}
+        {state.isOwner && (
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => {
+              if (window.confirm(`تمسح "${challenge.title}" عند كل المشتركين؟ مفيش رجوع، بس نقاطهم هتفضل.`)) {
+                void run(() => arenaApi.remove(challenge.id)).then(removed => removed && onBack());
+              }
+            }}
+            className="min-h-[44px] text-sm font-bold text-[var(--danger)] underline underline-offset-4 cursor-pointer"
+          >
+            امسح التحدي للكل
+          </button>
+        )}
+      </div>
+    </>
+  );
+};

@@ -9,19 +9,28 @@ export interface ArenaClock {
 
 export type DayState = 'DONE' | 'MISSED' | 'OPEN' | 'FUTURE' | 'OUTSIDE';
 
-export interface Compliance {
-  done: number;
-  /** Days that count: finished days plus days that closed without finishing. */
-  counted: number;
-  /** null until at least one day counts. */
+/** d finished, r missed but forgiven, m missed, f nothing to count yet. */
+export type RingDay = 'd' | 'r' | 'm' | 'f';
+
+export interface Commitment {
+  /** Share of closed days that were finished. null until one day counts. */
   percent: number | null;
+  /** Longest run of finished days in the period. */
+  longest: number;
+  /** Out of 60. */
+  commitPart: number;
+  /** Out of 40. */
+  streakPart: number;
+  /** One letter for each challenge day of the period. */
+  ring: RingDay[];
 }
 
-export interface Standing {
+export type Period = 'WEEK' | 'ALL';
+
+export interface Standing extends Commitment {
   participant: ArenaParticipant;
+  score: number;
   rank: number | null;
-  compliance: Compliance;
-  streak: number;
 }
 
 type ChallengeDates = Pick<ArenaChallenge, 'startDate' | 'durationDays'>;
@@ -62,50 +71,83 @@ export function dayState(date: string, c: ChallengeDates, p: ArenaParticipant, c
   return isDayOpen(date, clock) ? 'OPEN' : 'MISSED';
 }
 
-/** An unfinished day lowers the percentage only after it closes. */
-export function compliance(from: string, to: string, c: ChallengeDates, p: ArenaParticipant, clock: ArenaClock): Compliance {
-  let done = 0;
-  let counted = 0;
-  for (let date = from; date <= to; date = addDays(date, 1)) {
-    const state = dayState(date, c, p, clock);
-    if (state === 'DONE') done++;
-    if (state === 'DONE' || state === 'MISSED') counted++;
-  }
-  return { done, counted, percent: counted === 0 ? null : Math.round((done / counted) * 100) };
-}
-
-/** Finished days in a row. Days that are still open do not break it. */
-export function currentStreak(c: ChallengeDates, p: ArenaParticipant, clock: ArenaClock): number {
+/** The part of the challenge a ranking covers. */
+function periodOf(c: ChallengeDates, clock: ArenaClock, period: Period): { from: string; to: string } {
   const end = lastDay(c);
-  let streak = 0;
-  for (let date = clock.today < end ? clock.today : end; ; date = addDays(date, -1)) {
-    const state = dayState(date, c, p, clock);
-    if (state === 'DONE') streak++;
-    else if (state !== 'OPEN') return streak;
-  }
+  if (period === 'ALL') return { from: c.startDate, to: end };
+  const saturday = weekStart(clock.today < end ? clock.today : end);
+  const friday = addDays(saturday, 6);
+  return { from: saturday > c.startDate ? saturday : c.startDate, to: friday < end ? friday : end };
 }
 
 /**
- * Ranks by commitment, not points. A running challenge ranks the current week, so everyone
- * starts again each Saturday; a finished one ranks the whole challenge. Equal results share a rank.
+ * Two things make the result out of 100: 60 for the share of finished days, and 40 for the longest
+ * run compared with the whole period. The period's length never changes, so finishing a day can
+ * only raise the result. One missed day each week (Saturday to Friday) does not break the run,
+ * unless the day before it was missed too.
  */
-export function standings(challenge: ArenaChallenge, clock: ArenaClock): Standing[] {
-  const ended = challengePhase(challenge, clock) === 'ENDED';
-  const from = ended ? challenge.startDate : weekStart(clock.today);
-  const to = ended ? lastDay(challenge) : clock.today;
+export function measure(c: ChallengeDates, p: ArenaParticipant, clock: ArenaClock, period: Period): Commitment {
+  const { from, to } = periodOf(c, clock, period);
+  const ring: RingDay[] = [];
+  let done = 0;
+  let counted = 0;
+  let run = 0;
+  let longest = 0;
+  let week = '';
+  let restUsed = false;
+  let missedBefore = false;
+  // Starts at the challenge's first day, so a rest already used this week stays used.
+  for (let date = c.startDate; date <= to; date = addDays(date, 1)) {
+    if (weekStart(date) !== week) {
+      week = weekStart(date);
+      restUsed = false;
+    }
+    if (date === from) run = 0;
+    const state = dayState(date, c, p, clock);
+    let mark: RingDay = 'f';
+    if (state === 'DONE') {
+      mark = 'd';
+      run++;
+      missedBefore = false;
+    } else if (state === 'MISSED') {
+      mark = restUsed || missedBefore ? 'm' : 'r';
+      if (mark === 'm') run = 0;
+      else restUsed = true;
+      missedBefore = true;
+    }
+    if (date < from) continue;
+    ring.push(mark);
+    if (mark !== 'f') counted++;
+    if (mark === 'd') {
+      done++;
+      longest = Math.max(longest, run);
+    }
+  }
+  return {
+    percent: counted === 0 ? null : Math.round((done / counted) * 100),
+    longest,
+    commitPart: counted === 0 ? 0 : (60 * done) / counted,
+    streakPart: ring.length === 0 ? 0 : (40 * longest) / ring.length,
+    ring
+  };
+}
 
-  const rows: Standing[] = challenge.participants.map(participant => ({
-    participant,
-    rank: null,
-    compliance: compliance(from, to, challenge, participant, clock),
-    streak: currentStreak(challenge, participant, clock)
-  }));
-  const compare = (a: Standing, b: Standing) =>
-    (b.compliance.percent ?? -1) - (a.compliance.percent ?? -1) || b.compliance.done - a.compliance.done;
-  rows.sort(compare);
-  rows.forEach((row, i) => {
-    if (row.compliance.percent === null) return;
-    row.rank = i > 0 && compare(rows[i - 1], row) === 0 ? rows[i - 1].rank : i + 1;
+/** Best result first. In a week's ranking, equal results are split by the whole challenge. */
+export function standings(challenge: ArenaChallenge, clock: ArenaClock, period: Period): Standing[] {
+  const rows = challenge.participants.map(participant => {
+    const now = measure(challenge, participant, clock, period);
+    const all = period === 'ALL' ? now : measure(challenge, participant, clock, 'ALL');
+    const row: Standing = { ...now, participant, score: Math.round(now.commitPart + now.streakPart), rank: null };
+    return { row, exact: now.percent === null ? -1 : now.commitPart + now.streakPart, overall: all.commitPart + all.streakPart };
   });
-  return rows;
+  const compare = (a: (typeof rows)[number], b: (typeof rows)[number]) => {
+    const gap = Math.abs(b.exact - a.exact) > 1e-9 ? b.exact - a.exact : b.overall - a.overall;
+    return Math.abs(gap) > 1e-9 ? gap : 0;
+  };
+  rows.sort(compare);
+  rows.forEach(({ row }, i) => {
+    if (row.percent === null) return;
+    row.rank = i > 0 && compare(rows[i - 1], rows[i]) === 0 ? rows[i - 1].row.rank : i + 1;
+  });
+  return rows.map(r => r.row);
 }

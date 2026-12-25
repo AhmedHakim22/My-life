@@ -12,7 +12,7 @@ export const ProposalCard: React.FC<ArenaContext & { proposal: ArenaChallenge }>
   };
 
   return (
-    <article className="arena-panel space-y-3 text-white">
+    <article className="arena-panel space-y-3">
       <header className="flex items-start gap-3">
         <div className="min-w-0 flex-1">
           <h3 className="arena-title text-xl break-words">{proposal.title}</h3>
@@ -37,7 +37,7 @@ export const ProposalCard: React.FC<ArenaContext & { proposal: ArenaChallenge }>
             {proposal.tasks.map(t => <li key={t.id}>{t.title}</li>)}
           </ul>
           <div className="grid grid-cols-2 gap-2">
-            <button type="button" disabled={busy} onClick={() => void run(() => arenaApi.review(proposal.id, true))} className="arena-btn arena-btn-light">
+            <button type="button" disabled={busy} onClick={() => void run(() => arenaApi.review(proposal.id, true))} className="arena-btn arena-btn-main">
               وافق وانشره
             </button>
             <button

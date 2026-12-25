@@ -4,7 +4,9 @@ import { describeAuthError, hasCloudSession, signOut } from '../lib/auth';
 import { supabase } from '../lib/supabase';
 import { arenaApi, parseEntryLink } from './api';
 import { ArenaPanel } from './ArenaPanel';
-import { Field, ProfileFields, randomAvatar } from './ui';
+import { LOOKS, useLook } from './look';
+import { randomAvatar } from './Runner';
+import { Field, ProfileFields } from './ui';
 
 const readEntry = () => parseEntryLink(window.location.hash.includes('join=') ? window.location.hash : '#join=');
 
@@ -46,7 +48,7 @@ const AccountForm: React.FC<{ code: string; onDone: () => void }> = ({ code, onD
       }}
       className="arena-panel space-y-5"
     >
-      <h2 className="arena-title text-2xl text-white">{isNew ? 'اعمل حسابك' : 'سجّل دخولك'}</h2>
+      <h2 className="arena-title text-2xl">{isNew ? 'اعمل حسابك' : 'سجّل دخولك'}</h2>
       {isNew && <ProfileFields name={name} avatar={avatar} onName={setName} onAvatar={setAvatar} />}
       <Field label="الإيميل">
         <input type="email" dir="ltr" required autoComplete="username" value={email} onChange={e => setEmail(e.target.value)} className="arena-input" />
@@ -63,17 +65,17 @@ const AccountForm: React.FC<{ code: string; onDone: () => void }> = ({ code, onD
           className="arena-input"
         />
       </Field>
-      <label className="flex items-center gap-3 min-h-[44px] text-sm font-bold text-white cursor-pointer">
-        <input type="checkbox" checked={showPassword} onChange={e => setShowPassword(e.target.checked)} className="w-6 h-6 shrink-0 [color-scheme:light]" />
+      <label className="flex items-center gap-3 min-h-[44px] text-sm font-bold cursor-pointer">
+        <input type="checkbox" checked={showPassword} onChange={e => setShowPassword(e.target.checked)} className="arena-check !mt-0" />
         <span>ورّيني كلمة السر</span>
       </label>
-      <p className={isNew ? 'rounded-2xl p-3.5 text-base font-medium bg-[#ffc94d] text-[var(--ink)]' : 'text-sm text-[var(--muted)]'}>
+      <p className={isNew ? 'rounded-[18px] p-3.5 text-[15px] font-medium bg-[var(--accent)] text-[var(--on)]' : 'text-sm text-[var(--muted)]'}>
         {isNew
           ? 'اكتب كلمة السر دي في مكان عندك قبل ما تكمّل. مش بنبعت إيميلات، فلو نسيتها مش هنعرف نرجّعهالك.'
           : 'نسيت كلمة السر؟ مش بنقدر نرجّعها. اعمل حساب جديد بإيميل تاني من لينك الدعوة.'}
       </p>
-      {error && <p role="alert" className="text-base font-bold text-[#ff917a]">{error}</p>}
-      <button type="submit" disabled={busy} className="arena-btn arena-btn-light w-full">
+      {error && <p role="alert" className="text-base font-bold text-[var(--danger)]">{error}</p>}
+      <button type="submit" disabled={busy} className="arena-btn arena-btn-main w-full">
         {busy && <Loader2 className="w-5 h-5 animate-spin" />}
         <span>{isNew ? 'ادخل الساحة' : 'دخول'}</span>
       </button>
@@ -83,7 +85,7 @@ const AccountForm: React.FC<{ code: string; onDone: () => void }> = ({ code, onD
           setIsNew(!isNew);
           setError(null);
         }}
-        className="w-full min-h-[44px] text-base font-bold text-white underline underline-offset-4 cursor-pointer"
+        className="w-full min-h-[44px] text-base font-bold underline underline-offset-4 cursor-pointer"
       >
         {isNew ? 'عندي حساب' : 'أول مرة هنا؟ اعمل حساب'}
       </button>
@@ -95,6 +97,12 @@ export const ArenaApp: React.FC = () => {
   const [signedIn, setSignedIn] = useState<boolean | null>(null);
   const [entry, setEntry] = useState(readEntry);
   const [linksOpened, setLinksOpened] = useState(0);
+  const look = useLook();
+
+  // The page's own ground, so nothing else shows when the phone bounces past the end.
+  useEffect(() => {
+    document.body.style.background = LOOKS.find(l => l.id === look)!.ground;
+  }, [look]);
 
   useEffect(() => {
     void hasCloudSession().then(setSignedIn);
@@ -114,25 +122,20 @@ export const ArenaApp: React.FC = () => {
   }, []);
 
   return (
-    <main className="arena min-h-screen max-w-xl mx-auto px-4 pt-6 pb-10 space-y-5" dir="rtl">
-      <header className="flex items-end justify-between gap-3">
-        <div>
-          <h1 className="arena-title text-4xl text-white">ساحة التحديات</h1>
-          {signedIn === false && <p className="text-base text-[var(--muted)]">اختار تحدي، وكل يوم تخلّصه تتقدم خطوة وسط الناس.</p>}
-        </div>
-        {signedIn && (
-          <button type="button" onClick={() => void signOut()} className="min-h-[44px] text-sm font-bold text-[var(--muted)] cursor-pointer">
-            خروج
-          </button>
-        )}
-      </header>
+    <main className={`arena look-${look} min-h-screen max-w-xl mx-auto px-4 pt-6 pb-8 space-y-5`} dir="rtl">
+      {signedIn === false && (
+        <header>
+          <h1 className="arena-title text-[32px]">ساحة التحديات</h1>
+          <p className="mt-1 text-[var(--muted)]">اختار تحدي، خلّص مهام يومك، وشوف ترتيبك وسط الناس.</p>
+        </header>
+      )}
       {signedIn === null && (
         <div className="py-16 flex justify-center" role="status" aria-label="جاري التحميل">
-          <Loader2 className="w-8 h-8 text-white animate-spin" />
+          <Loader2 className="w-8 h-8 animate-spin" />
         </div>
       )}
       {signedIn === false && <AccountForm key={linksOpened} code={entry.code} onDone={() => setSignedIn(true)} />}
-      {signedIn && <ArenaPanel key={linksOpened} entryCode={entry.code} openChallengeId={entry.challengeId} />}
+      {signedIn && <ArenaPanel key={linksOpened} fullPage entryCode={entry.code} openChallengeId={entry.challengeId} onSignOut={() => void signOut()} />}
     </main>
   );
 };

@@ -4,12 +4,16 @@ All notable changes to this project are documented in this file.
 
 ## [Unreleased] - 2026-12-24
 ### Added
-- Challenge arena: anyone proposes a challenge and the owner publishes it; people enter with one link, see every open challenge and join any of them, up to 300 people each. Daily check-ins, a track that moves one step per finished day, a weekly commitment ranking and one cheer per person per day. Available in MASAAR (Challenges) and on a separate page at `/arena/`.
+- Challenge arena: anyone proposes a challenge and the owner publishes it; people enter with one link, see every open challenge and join any of them, up to 300 people each. Daily check-ins, a weekly ranking and one cheer per person per day. Available in MASAAR (Challenges) and on a separate page at `/arena/`.
 - `20261225_challenge_arena.sql`, then `20261226_arena_approval.sql`. Both must run after the owner-only lock.
 - The arena sign-up tells people to save their password, because it cannot be recovered, and lets them see it while typing.
 - MASAAR itself opens only for the owner's account. Other accounts are sent to `/arena/`.
 
+- Arena points (10 a task, 20 for a finished challenge day, 15 for coming back the day after a missed one) and up to 3 private tasks a day, counted by the server. Needs `20261227_arena_points.sql`, which must run before this version of the site goes live.
+
 ### Changed
+- Arena redesign: four screens (today, challenges, ranking, me), drawn animals with a ring that has one dash per day, badges, and four looks each person picks for their own device.
+- The arena ranking combines commitment and the longest run instead of commitment alone (DEC-029).
 - Today shows one next step first, then the day's progress and habits. The next prayer, class and step appear once instead of twice.
 - No text in the app is smaller than 12px.
 

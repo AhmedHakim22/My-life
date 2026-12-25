@@ -1,0 +1,223 @@
+import React, { useState } from 'react';
+import { Plus, X, Zap } from 'lucide-react';
+import { fireConfettiSuccess } from '../lib/confetti';
+import { arenaApi, type ArenaChallenge, type ArenaState } from './api';
+import { addDays, dayState, isDayOpen, weekStart, type RingDay } from './compliance';
+import { Runner } from './Runner';
+import { count, describeTiming, TaskButton, type ArenaContext, type RunAction } from './ui';
+
+const OWN_TASKS_A_DAY = 3;
+
+/** The days a person can still log in this challenge: today, and yesterday until noon. */
+export function openDays(challenge: ArenaChallenge, state: ArenaState): string[] {
+  const me = challenge.participants.find(p => p.userId === state.me);
+  if (!me) return [];
+  return [state.today, addDays(state.today, -1)].filter(d => isDayOpen(d, state) && dayState(d, challenge, me, state) !== 'OUTSIDE');
+}
+
+export const doneTasks = (challenge: ArenaChallenge, state: ArenaState, day: string): string[] =>
+  challenge.participants.find(p => p.userId === state.me)?.recentTasks?.[day] ?? [];
+
+/** Ticks a task on screen at once; the server then confirms it and recounts the points. */
+export function toggleTask(challenge: ArenaChallenge, state: ArenaState, day: string, taskId: string, run: RunAction): void {
+  const before = doneTasks(challenge, state, day);
+  const done = !before.includes(taskId);
+  const after = done ? [...before, taskId] : before.filter(id => id !== taskId);
+  const wasFull = before.length === challenge.tasks.length;
+  const isFull = after.length === challenge.tasks.length;
+  void run(
+    () => arenaApi.check(challenge.id, day, taskId, done),
+    s => ({
+      ...s,
+      points: s.points + (done ? 10 : -10) + (isFull ? 20 : wasFull ? -20 : 0),
+      challenges: s.challenges.map(c =>
+        c.id !== challenge.id
+          ? c
+          : {
+              ...c,
+              participants: c.participants.map(p =>
+                p.userId !== s.me
+                  ? p
+                  : {
+                      ...p,
+                      recentTasks: { ...p.recentTasks, [day]: after },
+                      completedDays: isFull ? [...p.completedDays.filter(d => d !== day), day].sort() : p.completedDays.filter(d => d !== day)
+                    }
+              )
+            }
+      )
+    })
+  ).then(saved => {
+    if (saved && isFull) fireConfettiSuccess();
+  });
+}
+
+/** This week from Saturday: a dash fills when at least one challenge's day is finished. */
+export function myWeek(state: ArenaState): RingDay[] {
+  const finished = new Set(state.challenges.flatMap(c => c.participants.find(p => p.userId === state.me)?.completedDays ?? []));
+  const saturday = weekStart(state.today);
+  return Array.from({ length: 7 }, (_, i) => (finished.has(addDays(saturday, i)) ? 'd' : 'f'));
+}
+
+const longDate = (day: string): string =>
+  new Intl.DateTimeFormat('ar-EG-u-nu-latn', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(`${day}T00:00:00Z`));
+
+export const TodayScreen: React.FC<ArenaContext & { onOpen: (id: string) => void; onChoose: () => void }> = ({ state, busy, run, onOpen, onChoose }) => {
+  const [showYesterday, setShowYesterday] = useState(false);
+  const [adding, setAdding] = useState(false);
+  const [title, setTitle] = useState('');
+
+  const yesterday = addDays(state.today, -1);
+  const published = state.challenges.filter(c => c.status === 'APPROVED');
+  const canLogYesterday = published.some(c => openDays(c, state).includes(yesterday));
+  const day = showYesterday && canLogYesterday ? yesterday : state.today;
+  const isToday = day === state.today;
+  const active = published.filter(c => openDays(c, state).includes(day));
+  const own = isToday ? state.ownTasks : [];
+
+  const total = active.reduce((sum, c) => sum + c.tasks.length, 0) + own.length;
+  const done = active.reduce((sum, c) => sum + doneTasks(c, state, day).length, 0) + own.filter(t => t.done).length;
+  const left = total - done;
+  const me = state.people[state.me];
+  const fans = [...new Set(published.flatMap(c => c.cheersToday.filter(x => x.to === state.me).map(x => state.people[x.from]?.name)))].filter(Boolean);
+
+  return (
+    <>
+      <header className="flex items-center gap-3">
+        <Runner avatar={me.avatar} size={56} ring={myWeek(state)} />
+        <div className="flex-1 min-w-0">
+          <h1 className="text-xl font-bold truncate">أهلًا يا {me.name}</h1>
+          <p className="text-sm text-[var(--muted)]">{longDate(state.today)}</p>
+        </div>
+        <p className="shrink-0 h-10 px-3.5 rounded-full bg-[var(--panel)] flex items-center gap-1.5 text-[15px] font-bold">
+          <Zap className="w-[18px] h-[18px] text-[var(--accent)] fill-current" aria-hidden="true" />
+          {state.points} نقطة
+        </p>
+      </header>
+
+      <section className="arena-hero" aria-label="يومك">
+        <p className="arena-title text-[32px]">
+          {total === 0 ? 'ابدأ أول تحدي' : left === 0 ? 'خلّصت يومك' : `فاضلك ${count(left, 'مهمة بس', 'مهمتين', 'مهام', 'مهمة')}`}
+        </p>
+        <p className="mt-1 text-[15px] font-medium">
+          {total === 0
+            ? 'اختار تحدي يعجبك، ومهامه هتظهرلك هنا كل يوم.'
+            : left === 0
+              ? isToday ? 'يومك اتحسب. أشوفك بكرة.' : 'كده امبارح اتحسب.'
+              : 'كل تحدي تخلّص يومه بـ20 نقطة زيادة.'}
+        </p>
+        {total > 0 && (
+          <div className="mt-4 flex gap-1.5" role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={done} aria-label="مهام خلصت">
+            {Array.from({ length: total }, (_, i) => (
+              <span key={i} className={`flex-1 h-2.5 rounded-full bg-[var(--on)] transition-opacity ${i < done ? '' : 'opacity-20'}`} />
+            ))}
+          </div>
+        )}
+        {total === 0 && (
+          <button type="button" onClick={onChoose} className="arena-btn w-full mt-4 bg-[var(--on)] text-[var(--accent)]">اختار تحدي</button>
+        )}
+      </section>
+
+      {fans.length > 0 && (
+        <p className="arena-panel text-[15px] font-medium">
+          {fans.slice(0, 3).join('، ')}
+          {fans.length > 3 && ` و${fans.length - 3} كمان`} {fans.length === 1 ? 'بعتلك تشجيع' : 'بعتولك تشجيع'} النهارده
+        </p>
+      )}
+
+      {canLogYesterday && (
+        <div className="grid grid-cols-2 gap-1 p-1 rounded-[18px] bg-[var(--panel)]">
+          {[false, true].map(past => (
+            <button
+              key={String(past)}
+              type="button"
+              aria-pressed={past === !isToday}
+              onClick={() => setShowYesterday(past)}
+              className={`min-h-[46px] rounded-[14px] text-[15px] font-bold cursor-pointer ${past === !isToday ? 'bg-[var(--accent)] text-[var(--on)]' : 'text-[var(--muted)]'}`}
+            >
+              {past ? 'امبارح، لحد الظهر' : 'النهارده'}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {active.map(challenge => (
+        <section key={challenge.id} className="space-y-2">
+          <button type="button" onClick={() => onOpen(challenge.id)} className="w-full min-h-[44px] flex items-center justify-between gap-3 text-start cursor-pointer">
+            <span className="min-w-0 truncate font-bold">{challenge.title}</span>
+            <span className="shrink-0 text-sm text-[var(--muted)]">{describeTiming(challenge, state)}</span>
+          </button>
+          {challenge.tasks.map(task => {
+            const ticked = doneTasks(challenge, state, day).includes(task.id);
+            return (
+              <TaskButton key={task.id} title={task.title} done={ticked} onToggle={() => toggleTask(challenge, state, day, task.id, run)}>
+                <span dir="ltr" className={`text-sm font-bold ${ticked ? 'text-[var(--accent)]' : 'text-[var(--muted)]'}`}>+10</span>
+              </TaskButton>
+            );
+          })}
+        </section>
+      ))}
+
+      {isToday && (
+        <section className="space-y-2">
+          <div className="min-h-[32px] flex items-center justify-between gap-3">
+            <h2 className="font-bold">مهامي الخاصة</h2>
+            <span className="text-sm text-[var(--muted)]">محدش يشوفها غيرك</span>
+          </div>
+          {own.map(task => (
+            <div key={task.id} className="flex items-center gap-1">
+              <TaskButton
+                title={task.title}
+                done={task.done}
+                onToggle={() =>
+                  void run(
+                    () => arenaApi.checkOwnTask(task.id, !task.done),
+                    s => ({
+                      ...s,
+                      points: s.points + (task.done ? -10 : 10),
+                      ownTasks: s.ownTasks.map(t => (t.id === task.id ? { ...t, done: !task.done } : t))
+                    })
+                  )
+                }
+              >
+                <span dir="ltr" className={`text-sm font-bold ${task.done ? 'text-[var(--accent)]' : 'text-[var(--muted)]'}`}>+10</span>
+              </TaskButton>
+              <button
+                type="button"
+                aria-label={`شيل ${task.title}`}
+                disabled={busy}
+                onClick={() => void run(() => arenaApi.removeOwnTask(task.id))}
+                className="w-11 h-11 shrink-0 grid place-items-center text-[var(--muted)] cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+          ))}
+          {adding ? (
+            <form
+              onSubmit={e => {
+                e.preventDefault();
+                void run(() => arenaApi.addOwnTask(title)).then(added => {
+                  if (!added) return;
+                  setTitle('');
+                  setAdding(false);
+                });
+              }}
+              className="flex gap-2"
+            >
+              <input autoFocus required maxLength={80} aria-label="المهمة الجديدة" value={title} onChange={e => setTitle(e.target.value)} placeholder="مثلًا: أراجع محاضرة" className="arena-input" />
+              <button type="submit" disabled={busy} className="arena-btn arena-btn-main shrink-0">زوّد</button>
+            </form>
+          ) : (
+            own.length < OWN_TASKS_A_DAY && (
+              <button type="button" onClick={() => setAdding(true)} className="arena-btn w-full border-[1.5px] border-dashed border-[var(--miss)] text-[var(--muted)]">
+                <Plus className="w-5 h-5" />
+                <span>زوّد مهمة ليك، فاضل {OWN_TASKS_A_DAY - own.length}</span>
+              </button>
+            )
+          )}
+        </section>
+      )}
+    </>
+  );
+};

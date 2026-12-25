@@ -1,13 +1,12 @@
 import React, { useState } from 'react';
 import { Plus, X } from 'lucide-react';
 import { ALL_CHALLENGE_PRESETS } from '../engines/challengesPresets';
-import { COLORS, type ChallengeColor, type ChallengeInput } from './api';
+import type { ChallengeInput } from './api';
 import { addDays } from './compliance';
 import { Field, ShareToggle } from './ui';
 
 const MAX_TASKS = 7;
 const ICONS = ['🔥', '📚', '📖', '🏃', '💪', '🌅', '💧', '🎯'];
-const COLOR_NAMES: Record<ChallengeColor, string> = { sun: 'شمسي', coral: 'مرجاني', mint: 'نعناعي', sky: 'سماوي', violet: 'بنفسجي' };
 
 export const ChallengeForm: React.FC<{
   today: string;
@@ -18,7 +17,6 @@ export const ChallengeForm: React.FC<{
 }> = ({ today, busy, isProposal, onSubmit }) => {
   const [title, setTitle] = useState('');
   const [icon, setIcon] = useState(ICONS[0]);
-  const [color, setColor] = useState<ChallengeColor>('sun');
   const [days, setDays] = useState(14);
   const [startDate, setStartDate] = useState(today);
   const [tasks, setTasks] = useState(['']);
@@ -32,7 +30,7 @@ export const ChallengeForm: React.FC<{
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    onSubmit({ title, icon, color, startDate, days, tasks: tasks.filter(t => t.trim()), share });
+    onSubmit({ title, icon, startDate, days, tasks: tasks.filter(t => t.trim()), share });
   };
 
   return (
@@ -42,7 +40,7 @@ export const ChallengeForm: React.FC<{
       </Field>
 
       <fieldset className="space-y-2">
-        <legend className="text-sm font-bold text-white mb-1.5">المطلوب كل يوم</legend>
+        <legend className="text-sm font-bold mb-1.5">المطلوب كل يوم</legend>
         {tasks.map((task, i) => (
           <div key={i} className="flex gap-2">
             <input
@@ -101,24 +99,8 @@ export const ChallengeForm: React.FC<{
       </div>
 
       <fieldset>
-        <legend className="text-sm font-bold text-white mb-1.5">لون التحدي ورمزه</legend>
-        <div className="grid grid-cols-5 gap-2 mb-2">
-          {COLORS.map(option => (
-            <button
-              key={option}
-              type="button"
-              aria-label={COLOR_NAMES[option]}
-              aria-pressed={color === option}
-              onClick={() => setColor(option)}
-              className={`arena-${option} min-h-[48px] rounded-2xl bg-[var(--tile)] text-2xl cursor-pointer ${
-                color === option ? 'outline-[3px] outline-offset-2 outline-white outline' : ''
-              }`}
-            >
-              {color === option && icon}
-            </button>
-          ))}
-        </div>
-        <div className="grid grid-cols-8 gap-1">
+        <legend className="text-sm font-bold mb-1.5">رمز التحدي</legend>
+        <div className="grid grid-cols-4 gap-2">
           {ICONS.map(option => (
             <button
               key={option}
@@ -126,7 +108,7 @@ export const ChallengeForm: React.FC<{
               aria-label={`رمز ${option}`}
               aria-pressed={icon === option}
               onClick={() => setIcon(option)}
-              className={`min-h-[44px] rounded-xl text-xl cursor-pointer ${icon === option ? 'bg-white' : ''}`}
+              className={`min-h-[52px] rounded-[16px] text-2xl cursor-pointer border-2 bg-[var(--panel)] ${icon === option ? 'border-[var(--accent)]' : 'border-transparent'}`}
             >
               {option}
             </button>
@@ -140,7 +122,7 @@ export const ChallengeForm: React.FC<{
         <ShareToggle checked={share} onChange={setShare} />
       )}
 
-      <button type="submit" disabled={busy} className="arena-btn arena-btn-light w-full">
+      <button type="submit" disabled={busy} className="arena-btn arena-btn-main w-full">
         {isProposal ? 'ابعت الاقتراح' : 'نزّل التحدي'}
       </button>
 

@@ -1,11 +1,16 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { ArrowRight, Loader2, Plus } from 'lucide-react';
+import { ArrowRight, Flag, ListChecks, Loader2, Trophy, UserRound } from 'lucide-react';
 import { arenaApi, entryLink, parseEntryLink, type ArenaState } from './api';
-import { challengePhase } from './compliance';
-import { ChallengeDetail, ChallengeTile } from './ChallengeCard';
 import { ChallengeForm } from './ChallengeForm';
-import { ProposalCard } from './ProposalCard';
-import { Field, ProfileFields, randomAvatar, type ArenaContext } from './ui';
+import { ChallengeScreen } from './ChallengeScreen';
+import { ChallengesScreen } from './ChallengesScreen';
+import { challengePhase } from './compliance';
+import { useLook } from './look';
+import { MeScreen } from './MeScreen';
+import { RankingScreen } from './RankingScreen';
+import { randomAvatar } from './Runner';
+import { TodayScreen } from './TodayScreen';
+import { countDays, Field, ProfileFields, type ArenaContext, type RunAction } from './ui';
 import './arena.css';
 
 const REFRESH_MS = 180000;
@@ -16,13 +21,17 @@ function useArena() {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const latest = useRef(0);
+  const confirmed = useRef<ArenaState | null>(null);
+  const waiting = useRef(0);
+  const queue = useRef<Promise<unknown>>(Promise.resolve());
 
   const refresh = useCallback(async (quiet: boolean) => {
     const request = ++latest.current;
     try {
       const next = await arenaApi.state();
-      // A slow older answer must not replace a newer one.
-      if (request !== latest.current) return;
+      // A slow older answer must not replace a newer one, or a tick that is still being saved.
+      if (request !== latest.current || waiting.current > 0) return;
+      confirmed.current = next;
       setState(next);
       if (!quiet) setError(null);
     } catch (e) {
@@ -44,20 +53,29 @@ function useArena() {
     };
   }, [refresh]);
 
-  const run = useCallback(
-    async (action: () => Promise<unknown>): Promise<boolean> => {
-      setBusy(true);
+  const run = useCallback<RunAction>(
+    async (action, preview) => {
       setError(null);
+      if (preview) setState(s => s && preview(s));
+      else setBusy(true);
+      waiting.current++;
+      // One at a time and in order, so quick taps on the same task end the way they were tapped.
+      const result = queue.current.then(action);
+      queue.current = result.catch(() => undefined);
+      let problem: string | null = null;
       try {
-        await action();
-        await refresh(false);
-        return true;
+        await result;
       } catch (e) {
-        setError((e as Error).message);
-        return false;
-      } finally {
-        setBusy(false);
+        problem = (e as Error).message;
       }
+      waiting.current--;
+      if (waiting.current === 0) {
+        if (problem) setState(confirmed.current);
+        await refresh(problem !== null);
+      }
+      if (problem) setError(problem);
+      if (!preview) setBusy(false);
+      return problem === null;
     },
     [refresh]
   );
@@ -77,268 +95,190 @@ const EnterForm: React.FC<ArenaContext & { initialCode: string }> = ({ state, bu
       }}
       className="arena-panel space-y-5"
     >
-      <h2 className="arena-title text-2xl text-white">فاضل اسمك ورمزك</h2>
+      <h2 className="arena-title text-2xl">فاضل اسمك ورمزك</h2>
       {!state.isOwner && (
         <Field label="لينك الدخول">
           <input required dir="ltr" value={link} onChange={e => setLink(e.target.value)} className="arena-input" />
         </Field>
       )}
       <ProfileFields name={name} avatar={avatar} onName={setName} onAvatar={setAvatar} />
-      <button type="submit" disabled={busy} className="arena-btn arena-btn-light w-full">ادخل الساحة</button>
+      <button type="submit" disabled={busy} className="arena-btn arena-btn-main w-full">ادخل الساحة</button>
     </form>
   );
 };
 
-const ProfileView: React.FC<ArenaContext & { onSaved: () => void }> = ({ state, busy, run, onSaved }) => {
-  const mine = state.people[state.me];
-  const [name, setName] = useState(mine.name);
-  const [avatar, setAvatar] = useState(mine.avatar);
-  const others = Object.entries(state.people).filter(([id]) => id !== state.me);
-  return (
-    <div className="space-y-4">
-      <form
-        onSubmit={e => {
-          e.preventDefault();
-          void run(() => arenaApi.enter('', name, avatar)).then(saved => saved && onSaved());
-        }}
-        className="arena-panel space-y-5"
-      >
-        <ProfileFields name={name} avatar={avatar} onName={setName} onAvatar={setAvatar} />
-        <button type="submit" disabled={busy} className="arena-btn arena-btn-light w-full">احفظ</button>
-      </form>
-      {state.isOwner && (
-        <section className="arena-panel space-y-3">
-          <h3 className="arena-title text-xl text-white">إدارة الساحة</h3>
-          <ul>
-            {others.map(([id, person]) => (
-              <li key={id} className="flex items-center gap-3 min-h-[48px]">
-                <span className="text-2xl" aria-hidden="true">{person.avatar}</span>
-                <span className="flex-1 truncate text-white">{person.name}</span>
-                <button
-                  type="button"
-                  disabled={busy}
-                  onClick={() => {
-                    if (window.confirm(`تخرّج ${person.name} من الساحة؟ الحساب ده مش هيقدر يدخل تاني.`)) void run(() => arenaApi.block(id));
-                  }}
-                  className="min-h-[44px] px-2 text-sm font-bold text-[#ff917a] cursor-pointer"
-                >
-                  خرّجه
-                </button>
-              </li>
-            ))}
-          </ul>
-          <button
-            type="button"
-            disabled={busy}
-            onClick={() => {
-              if (window.confirm('تغيّر لينك الدخول؟ اللينك القديم هيقف، واللي جوه هيفضلوا جوه.')) void run(arenaApi.newCode);
-            }}
-            className="arena-btn arena-btn-line w-full"
-          >
-            غيّر لينك الدخول
-          </button>
-        </section>
-      )}
-    </div>
-  );
-};
+const TABS = [
+  { id: 'TODAY', label: 'النهارده', icon: ListChecks },
+  { id: 'CHALLENGES', label: 'التحديات', icon: Flag },
+  { id: 'RANKING', label: 'الترتيب', icon: Trophy },
+  { id: 'ME', label: 'أنا', icon: UserRound }
+] as const;
+type Tab = (typeof TABS)[number]['id'];
+type View = { name: Tab } | { name: 'CREATE' } | { name: 'CHALLENGE'; id: string };
 
-type View = { name: 'HOME' } | { name: 'CREATE' } | { name: 'PROFILE' } | { name: 'CHALLENGE'; id: string };
-
-/** The whole challenge arena. Used inside MASAAR and on the friends' page. */
-export const ArenaPanel: React.FC<{ entryCode?: string; openChallengeId?: string | null }> = ({ entryCode = '', openChallengeId = null }) => {
+/**
+ * The whole challenge arena. On the friends' page it fills the screen (`fullPage`);
+ * inside MASAAR it is a card with its own menu on top.
+ */
+export const ArenaPanel: React.FC<{
+  entryCode?: string;
+  openChallengeId?: string | null;
+  fullPage?: boolean;
+  onSignOut?: () => void;
+}> = ({ entryCode = '', openChallengeId = null, fullPage = false, onSignOut }) => {
   const { state, error, busy, run, retry } = useArena();
-  const [view, setView] = useState<View>(openChallengeId ? { name: 'CHALLENGE', id: openChallengeId } : { name: 'HOME' });
-  const [picked, setPicked] = useState<'MINE' | 'OPEN' | null>(null);
+  const [view, setView] = useState<View>(openChallengeId ? { name: 'CHALLENGE', id: openChallengeId } : { name: 'TODAY' });
+  const [rankedId, setRankedId] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const look = useLook();
   const top = useRef<HTMLDivElement>(null);
 
   const go = (next: View) => {
     setNotice(null);
     setView(next);
-    top.current?.scrollIntoView({ block: 'start' });
+    if (fullPage) window.scrollTo(0, 0);
+    else top.current?.scrollIntoView({ block: 'start' });
   };
 
-  const share = async (challengeId?: string) => {
+  const share = async (text: string, challengeId?: string) => {
     if (!state?.entryCode) return;
     const url = entryLink(state.entryCode, challengeId);
-    const title = state.challenges.find(c => c.id === challengeId)?.title;
     try {
       if (navigator.share) {
-        await navigator.share({ title: 'ساحة التحديات', text: title ? `أنا في تحدي "${title}". تيجي معايا؟` : 'اختار تحدي وابدأه معانا', url });
+        await navigator.share({ title: 'ساحة التحديات', text, url });
       } else {
-        await navigator.clipboard.writeText(url);
-        setNotice('اللينك اتنسخ، ابعته لأي حد.');
+        await navigator.clipboard.writeText(`${text}\n${url}`);
+        setNotice('الكلام واللينك اتنسخوا، ابعتهم لأي حد.');
       }
     } catch (e) {
       if ((e as Error).name !== 'AbortError') setNotice(url);
     }
   };
 
-  const messages = (
-    <>
-      {error && <p role="alert" className="rounded-2xl p-3.5 text-base font-bold bg-[#ff917a] text-[var(--ink)]">{error}</p>}
-      {notice && <p role="status" className="rounded-2xl p-3.5 text-base font-bold bg-[#5fdcae] text-[var(--ink)] break-all select-text">{notice}</p>}
-    </>
-  );
-
   let content: React.ReactNode;
   if (!state) {
     content = error ? (
-      <button type="button" onClick={() => void retry()} className="arena-btn arena-btn-light w-full">جرّب تاني</button>
+      <button type="button" onClick={() => void retry()} className="arena-btn arena-btn-main w-full">جرّب تاني</button>
     ) : (
       <div className="py-16 flex justify-center" role="status" aria-label="جاري التحميل">
-        <Loader2 className="w-8 h-8 text-white animate-spin" />
+        <Loader2 className="w-8 h-8 animate-spin" />
       </div>
     );
   } else if (!state.isMember) {
-    content = <EnterForm state={state} busy={busy} run={run} initialCode={entryCode} />;
+    content = (
+      <>
+        <EnterForm state={state} busy={busy} run={run} initialCode={entryCode} />
+        {onSignOut && <button type="button" onClick={onSignOut} className="mx-auto block min-h-[44px] px-4 font-semibold text-[var(--muted)] cursor-pointer">خروج</button>}
+      </>
+    );
   } else {
     const context: ArenaContext = { state, busy, run };
-    const isMine = (c: ArenaState['challenges'][number]) => c.participants.some(p => p.userId === state.me);
     const published = state.challenges.filter(c => c.status === 'APPROVED');
-    const proposals = state.challenges.filter(c => c.status !== 'APPROVED');
-    const canPost = state.isOwner || !proposals.some(c => c.status === 'PENDING');
-    const postLabel = state.isOwner ? 'نزّل تحدي' : 'اقترح تحدي';
-    const mine = published.filter(c => isMine(c) && challengePhase(c, state) !== 'ENDED');
-    const finished = published.filter(c => isMine(c) && challengePhase(c, state) === 'ENDED');
-    const open = published
-      .filter(c => !isMine(c) && challengePhase(c, state) !== 'ENDED')
-      .sort((a, b) => b.participants.length - a.participants.length);
-    const tab = picked ?? (mine.length > 0 ? 'MINE' : 'OPEN');
-    const challenge = view.name === 'CHALLENGE' ? published.find(c => c.id === view.id) : undefined;
+    const open = (id: string) => go({ name: 'CHALLENGE', id });
+    const back = (label: string, to: View) => (
+      <button type="button" onClick={() => go(to)} className="min-h-[44px] flex items-center gap-2 font-bold cursor-pointer">
+        <ArrowRight className="w-5 h-5" />
+        <span>{label}</span>
+      </button>
+    );
 
-    if (view.name !== 'HOME') {
-      content = (
-        <>
-          <button type="button" onClick={() => go({ name: 'HOME' })} className="min-h-[44px] flex items-center gap-2 text-base font-bold text-white cursor-pointer">
-            <ArrowRight className="w-5 h-5" />
-            <span>كل التحديات</span>
-          </button>
-          {view.name === 'CREATE' && (
-            <div className="arena-panel text-white">
-              <h2 className="arena-title text-2xl mb-4">{postLabel}</h2>
-              <ChallengeForm
-                isProposal={!state.isOwner}
-                today={state.today}
-                busy={busy}
-                onSubmit={input => {
-                  let id = '';
-                  void run(async () => {
-                    id = await arenaApi.create(input);
-                  }).then(created => created && go(state.isOwner ? { name: 'CHALLENGE', id } : { name: 'HOME' }));
-                }}
-              />
-            </div>
-          )}
-          {view.name === 'PROFILE' && <ProfileView {...context} onSaved={() => go({ name: 'HOME' })} />}
-          {view.name === 'CHALLENGE' &&
-            (challenge ? (
-              <ChallengeDetail key={challenge.id} challenge={challenge} {...context} onShare={() => void share(challenge.id)} onClosed={() => go({ name: 'HOME' })} />
-            ) : (
-              <p className="arena-panel text-base text-white">التحدي ده خلص أو اتمسح. اختار واحد تاني.</p>
-            ))}
-        </>
-      );
-    } else {
-      const tabs = [
-        { id: 'MINE', label: 'تحدياتي', count: mine.length },
-        { id: 'OPEN', label: 'اختار تحدي', count: open.length }
-      ] as const;
-      content = (
-        <>
-          <div className="flex items-center gap-3">
-            <button
-              type="button"
-              onClick={() => go({ name: 'PROFILE' })}
-              aria-label="عدّل اسمك ورمزك"
-              className="w-12 h-12 shrink-0 rounded-full bg-white grid place-items-center text-2xl cursor-pointer"
-            >
-              {state.people[state.me].avatar}
-            </button>
-            <p className="arena-title flex-1 min-w-0 truncate text-2xl text-white">{state.people[state.me].name}</p>
-            {canPost && (
-              <button type="button" onClick={() => go({ name: 'CREATE' })} className="arena-btn arena-btn-light">
-                <Plus className="w-5 h-5" />
-                <span>{postLabel}</span>
-              </button>
-            )}
-          </div>
-
-          {proposals.length > 0 && (
-            <section className="space-y-3">
-              <h3 className="text-base font-bold text-white">{state.isOwner ? `مستنيين موافقتك (${proposals.length})` : 'اقتراحك'}</h3>
-              {proposals.map(p => <ProposalCard key={p.id} proposal={p} {...context} />)}
-            </section>
-          )}
-
-          <div className="grid grid-cols-2 border-b-2 border-[var(--line)]">
-            {tabs.map(({ id, label, count }) => (
-              <button
-                key={id}
-                type="button"
-                aria-pressed={tab === id}
-                onClick={() => setPicked(id)}
-                className={`min-h-[52px] -mb-0.5 text-lg font-bold cursor-pointer ${
-                  tab === id ? 'text-white border-b-4 border-white' : 'text-[var(--muted)]'
-                }`}
-              >
-                {label} {count > 0 && <span className="font-medium">({count})</span>}
-              </button>
-            ))}
-          </div>
-
-          {tab === 'MINE' && mine.map(c => <ChallengeTile key={c.id} challenge={c} {...context} onOpen={() => go({ name: 'CHALLENGE', id: c.id })} />)}
-          {tab === 'OPEN' &&
-            open.map(c => (
-              <ChallengeTile key={c.id} challenge={c} {...context} onJoined={() => go({ name: 'CHALLENGE', id: c.id })} />
-            ))}
-
-          {tab === 'MINE' && mine.length === 0 && (
-            <div className="arena-panel space-y-4 text-center">
-              <p className="text-base text-white">لسه مادخلتش أي تحدي.</p>
-              <button type="button" onClick={() => setPicked('OPEN')} className="arena-btn arena-btn-light w-full">اختار تحدي</button>
-            </div>
-          )}
-          {tab === 'OPEN' && open.length === 0 && (
-            <div className="arena-panel space-y-4 text-center">
-              <p className="text-base text-white">
-                {state.isOwner ? 'مفيش تحديات تانية دلوقتي. نزّل واحد واعزم ناس عليه.' : 'مفيش تحديات تانية دلوقتي. أول ما ينزل تحدي جديد هتلاقيه هنا، أو اقترح واحد.'}
-              </p>
-              {canPost && (
-                <button type="button" onClick={() => go({ name: 'CREATE' })} className="arena-btn arena-btn-light w-full">{postLabel}</button>
-              )}
-            </div>
-          )}
-
-          {tab === 'MINE' && finished.length > 0 && (
-            <section className="space-y-1">
-              <h3 className="text-sm font-bold text-[var(--muted)]">خلصوا</h3>
-              {finished.map(c => (
-                <button
-                  key={c.id}
-                  type="button"
-                  onClick={() => go({ name: 'CHALLENGE', id: c.id })}
-                  className="w-full min-h-[52px] flex items-center gap-3 text-right text-base font-bold text-white border-b border-[var(--line)] cursor-pointer"
-                >
-                  <span aria-hidden="true">{c.icon}</span>
-                  <span className="flex-1 truncate">{c.title}</span>
-                  <span className="text-sm text-[var(--muted)]">الترتيب النهائي</span>
-                </button>
-              ))}
-            </section>
-          )}
-
-          <button type="button" onClick={() => void share()} className="arena-btn arena-btn-line w-full">اعزم ناس للساحة</button>
-        </>
-      );
+    switch (view.name) {
+      case 'TODAY':
+        content = <TodayScreen {...context} onOpen={open} onChoose={() => go({ name: 'CHALLENGES' })} />;
+        break;
+      case 'CHALLENGES':
+        content = (
+          <ChallengesScreen {...context} onOpen={open} onCreate={() => go({ name: 'CREATE' })} onInvite={() => void share('اختار تحدي وابدأه معانا في ساحة التحديات')} />
+        );
+        break;
+      case 'RANKING': {
+        const ranked = published
+          .filter(c => c.participants.some(p => p.userId === state.me) && challengePhase(c, state) !== 'UPCOMING')
+          .sort((a, b) => Number(challengePhase(a, state) === 'ENDED') - Number(challengePhase(b, state) === 'ENDED'));
+        content = (
+          <RankingScreen {...context} challenges={ranked} challenge={ranked.find(c => c.id === rankedId) ?? ranked[0]} onPick={setRankedId} onChoose={() => go({ name: 'CHALLENGES' })} />
+        );
+        break;
+      }
+      case 'ME':
+        content = (
+          <MeScreen
+            {...context}
+            onSignOut={onSignOut}
+            onShareWeek={days => void share(days === 0 ? 'أنا في ساحة التحديات. تيجي معايا؟' : `خلّصت ${countDays(days)} الأسبوع ده في ساحة التحديات. تيجي معايا؟`)}
+          />
+        );
+        break;
+      case 'CREATE':
+        content = (
+          <>
+            {back('التحديات', { name: 'CHALLENGES' })}
+            <h1 className="arena-title text-[28px]">{state.isOwner ? 'نزّل تحدي' : 'اقترح تحدي'}</h1>
+            <ChallengeForm
+              isProposal={!state.isOwner}
+              today={state.today}
+              busy={busy}
+              onSubmit={input => {
+                let id = '';
+                void run(async () => {
+                  id = await arenaApi.create(input);
+                }).then(created => created && go(state.isOwner ? { name: 'CHALLENGE', id } : { name: 'CHALLENGES' }));
+              }}
+            />
+          </>
+        );
+        break;
+      case 'CHALLENGE': {
+        const challenge = published.find(c => c.id === view.id);
+        content = challenge ? (
+          <ChallengeScreen
+            key={challenge.id}
+            {...context}
+            challenge={challenge}
+            onBack={() => go({ name: 'CHALLENGES' })}
+            onShare={() => void share(`أنا في تحدي "${challenge.title}". تيجي معايا؟`, challenge.id)}
+            onRanking={() => {
+              setRankedId(challenge.id);
+              go({ name: 'RANKING' });
+            }}
+          />
+        ) : (
+          <>
+            {back('التحديات', { name: 'CHALLENGES' })}
+            <p className="arena-panel">التحدي ده خلص أو اتمسح. اختار واحد تاني.</p>
+          </>
+        );
+      }
     }
   }
 
+  const tab: Tab = view.name === 'CREATE' || view.name === 'CHALLENGE' ? 'CHALLENGES' : view.name;
+  const menu = state?.isMember && (
+    <nav aria-label="أقسام الساحة" className={`arena-nav ${fullPage ? 'arena-nav-page' : 'arena-nav-inside'}`}>
+      {TABS.map(({ id, label, icon: Icon }) => (
+        <button
+          key={id}
+          type="button"
+          aria-current={tab === id ? 'page' : undefined}
+          onClick={() => go({ name: id })}
+          className={`min-h-[52px] flex flex-col items-center justify-center gap-1 text-[13px] cursor-pointer ${tab === id ? 'font-bold text-[var(--accent)]' : 'font-medium text-[var(--muted)]'}`}
+        >
+          <Icon className="w-6 h-6" aria-hidden="true" />
+          {label}
+        </button>
+      ))}
+    </nav>
+  );
+
   return (
-    <div ref={top} className="arena space-y-4 scroll-mt-24">
-      {messages}
-      {content}
+    <div ref={top} className={`arena look-${look} scroll-mt-24 ${fullPage ? (state?.isMember ? 'pb-28' : '') : 'rounded-[28px] p-4'}`}>
+      <div className="space-y-5">
+        {!fullPage && menu}
+        {error && <p role="alert" className="rounded-[18px] p-3.5 font-bold bg-[var(--danger)] text-[var(--bg)]">{error}</p>}
+        {notice && <p role="status" className="rounded-[18px] p-3.5 font-bold bg-[var(--accent)] text-[var(--on)] break-words select-text">{notice}</p>}
+        {content}
+      </div>
+      {fullPage && menu}
     </div>
   );
 };

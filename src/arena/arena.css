@@ -1,25 +1,36 @@
-/* Challenge arena: flat colour tiles on MASAAR's dark ground. Each challenge owns one colour. */
+/* Challenge arena: a calm ground and one strong colour. Each person picks the look. */
 .arena {
-  --ink: #111a30;
-  --ground: #18223c;
-  --line: rgba(214, 226, 255, 0.14);
-  --muted: #a9b6d3;
+  --danger: #ff9c8a;
+  font-family: 'Alexandria', var(--font-sans);
+  background: var(--bg);
+  color: var(--text);
 }
-.arena-title { font-family: 'Lalezar', var(--font-sans); font-weight: 400; line-height: 1.25; }
+.look-lime { --bg: #0d0f0c; --panel: #181b16; --raise: #22271f; --line: #30362b; --text: #f4f7ee; --muted: #a9b1a2; --accent: #c4f135; --on: #14190a; --miss: #4a5144; }
+.look-sky { --bg: #0b1020; --panel: #151c32; --raise: #1f2844; --line: #2c3757; --text: #f1f5ff; --muted: #a8b3d2; --accent: #7cc4ff; --on: #06203a; --miss: #43507a; }
+.look-sun { --bg: #15100a; --panel: #221b12; --raise: #30271a; --line: #403523; --text: #fff8ea; --muted: #bdb19b; --accent: #ffc04a; --on: #2a1c00; --miss: #5c4e37; }
+.arena.look-rose { --bg: #fdf0f5; --panel: #ffffff; --raise: #fbe3ec; --line: #efd2df; --text: #36142a; --muted: #7a566b; --accent: #c4286f; --on: #ffffff; --miss: #e3bfd0; --danger: #b3261e; }
 
-.arena-sun { --tile: #ffc94d; }
-.arena-coral { --tile: #ff917a; }
-.arena-mint { --tile: #5fdcae; }
-.arena-sky { --tile: #6cc3ff; }
-.arena-violet { --tile: #b9a4ff; }
+.arena-title { font-weight: 800; line-height: 1.3; }
+.arena-panel { background: var(--panel); border-radius: 22px; padding: 1rem; }
+.arena-hero { background: var(--accent); color: var(--on); border-radius: 28px; padding: 1.25rem; }
 
-.arena-tile { background: var(--tile); color: var(--ink); border-radius: 28px; padding: 1.125rem; }
-.arena-panel { background: var(--ground); border: 1px solid var(--line); border-radius: 24px; padding: 1.125rem; }
+.arena-task {
+  width: 100%;
+  min-height: 58px;
+  padding: 0.5rem 1rem;
+  border-radius: 18px;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  text-align: start;
+  font-weight: 500;
+  cursor: pointer;
+}
 
 .arena-btn {
-  min-height: 52px;
+  min-height: 54px;
   padding-inline: 1.25rem;
-  border-radius: 16px;
+  border-radius: 18px;
   font-weight: 700;
   font-size: 1rem;
   display: flex;
@@ -28,56 +39,33 @@
   gap: 0.5rem;
   cursor: pointer;
 }
-.arena-btn:active { transform: scale(0.98); }
+.arena-btn:active, .arena-task:active { transform: scale(0.98); }
 .arena-btn:disabled { opacity: 0.6; cursor: default; }
-.arena-btn-ink { background: var(--ink); color: #fff; }
-.arena-btn-light { background: #eef3ff; color: var(--ink); }
-.arena-btn-line { border: 1.5px solid var(--line); color: #eef3ff; }
-.arena-tile .arena-btn-line { border-color: rgba(17, 26, 48, 0.35); color: var(--ink); }
+.arena-btn-main { background: var(--accent); color: var(--on); }
+.arena-btn-line { border: 1.5px solid var(--miss); }
+.arena-round { width: 44px; height: 44px; border-radius: 50%; background: var(--panel); display: grid; place-items: center; cursor: pointer; }
 
 .arena-input {
   width: 100%;
-  min-height: 52px;
+  min-height: 54px;
   padding-inline: 1rem;
-  border-radius: 16px;
+  border-radius: 18px;
   font-size: 1rem;
-  color: #fff;
-  background: #0f1830;
+  color: var(--text);
+  background: var(--raise);
   border: 1.5px solid var(--line);
   user-select: text;
 }
-.arena-input::placeholder { color: #7f8db0; }
+.arena-input::placeholder { color: var(--muted); opacity: 1; }
+.arena.look-rose .arena-input { color-scheme: light; }
+.arena-check { margin-top: 0.125rem; width: 1.5rem; height: 1.5rem; flex: none; accent-color: var(--accent); }
 
-.arena :is(button, a, input):focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
-.arena-tile :is(button, a, input):focus-visible { outline-color: var(--ink); }
+.arena-nav { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); background: var(--panel); }
+.arena-nav-page { position: fixed; inset-inline: 0; bottom: 0; z-index: 20; border-top: 1px solid var(--line); padding: 6px max(12px, calc(50vw - 18rem)) max(12px, env(safe-area-inset-bottom)); }
+.arena-nav-inside { border-radius: 22px; padding: 4px; }
 
-/* The track: everyone moves one step for each finished day. */
-.arena-track { position: relative; height: 78px; }
-.arena-lane {
-  position: absolute;
-  inset-inline: 18px;
-  bottom: 17px;
-  height: 6px;
-  border-radius: 6px;
-  background: rgba(17, 26, 48, 0.2);
-}
-.arena-pace { position: absolute; bottom: 8px; width: 3px; height: 24px; margin-right: 16.5px; border-radius: 3px; background: var(--ink); }
-.arena-runner {
-  position: absolute;
-  bottom: 2px;
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  font-size: 1.25rem;
-  background: #fff;
-  box-shadow: 0 0 0 2.5px var(--tile);
-  transition: right 0.7s cubic-bezier(0.3, 1.4, 0.5, 1);
-}
-.arena-runner-me { box-shadow: 0 0 0 3px var(--ink); z-index: 1; }
+.arena :is(button, a, input):focus-visible { outline: 3px solid var(--text); outline-offset: 2px; }
 
 @media (prefers-reduced-motion: reduce) {
-  .arena-runner { transition: none; }
-  .arena-btn:active { transform: none; }
+  .arena-btn:active, .arena-task:active { transform: none; }
 }
