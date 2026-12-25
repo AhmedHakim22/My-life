@@ -1,28 +1,38 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { GET } from '../../../api/hijri';
+import { GET, readHijri } from '../../../api/hijri';
 import { calculatedHijri } from '../../arena/hijri';
 
-/** The service answers in UTF-16. The first answer below is what it really sent on 25 December 2026. */
-const wide = (text: string) => new Uint8Array([0xff, 0xfe, ...[...text].flatMap(c => [c.charCodeAt(0) & 255, c.charCodeAt(0) >> 8])]);
-const answers = (text: string, status = 200) => vi.stubGlobal('fetch', async () => new Response(wide(text), { status, headers: { 'content-type': 'application/json; charset=utf-16' } }));
+/** The line as their home page had it on 25 December 2026, with its hidden mark before the Hijri day. */
+const LINE = '<div class="date">\n الجمعة, 25 ديسمبر 2026 &ndash; \uFEFF16 رجب  1448 هـ\n</div>';
+const today = { day: 25, year: 2026 };
 
 describe('Hijri date', () => {
-  afterEach(() => vi.unstubAllGlobals());
-
-  it('reads the official answer, also for months of two words', async () => {
-    answers('"16 رجب  1448"');
-    expect(await (await GET()).json()).toEqual({ hijri: '16 رجب 1448' });
-    answers('"01 ذو الحجة  1448"');
-    expect(await (await GET()).json()).toEqual({ hijri: '1 ذو الحجة 1448' });
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.useRealTimers();
   });
 
-  it('passes on nothing it does not understand, and does not keep the failure', async () => {
+  it('reads the official line, also for months of two words', () => {
+    expect(readHijri(LINE, today)).toBe('16 رجب 1448');
+    expect(readHijri(LINE.replace('16 رجب', '01 ذو الحجة'), today)).toBe('1 ذو الحجة 1448');
+  });
+
+  it('refuses a page still on yesterday, or one it does not understand', () => {
+    expect(readHijri(LINE, { day: 26, year: 2026 })).toBeNull();
+    expect(readHijri('<p>30 ديسمبر 2025 م حكم صيام شهر رجب</p>', { day: 30, year: 2025 })).toBeNull();
+  });
+
+  it('keeps a good answer for half an hour and never keeps a failure', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
-    for (const [text, status] of [['<html>', 200], ['"16 رجب  1448"', 500]] as const) {
-      answers(text, status);
+    vi.useFakeTimers({ now: new Date('2026-12-24T22:30:00Z'), toFake: ['Date'] }); // 25 December, 00:30 in Cairo
+    const ask = async (text: string, status: number) => {
+      vi.stubGlobal('fetch', async () => new Response(text, { status }));
       const r = await GET();
-      expect([r.status, r.headers.get('cache-control'), (await r.json()).hijri]).toEqual([502, 'no-store', null]);
-    }
+      return [r.status, r.headers.get('cache-control'), (await r.json()).hijri];
+    };
+    expect(await ask(LINE, 200)).toEqual([200, 'public, max-age=0, s-maxage=1800', '16 رجب 1448']);
+    expect(await ask(LINE, 500)).toEqual([502, 'no-store', null]);
+    expect(await ask('<html>', 200)).toEqual([502, 'no-store', null]);
   });
 
   it('calculates a date when offline', () => {
