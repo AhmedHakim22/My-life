@@ -1,8 +1,9 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Check } from 'lucide-react';
 import type { ArenaChallenge, ArenaState } from './api';
 import { challengePhase, daysBetween } from './compliance';
-import { AVATARS, avatarLabel, Runner } from './Runner';
+import { CHARACTERS } from './characters';
+import { Runner } from './Runner';
 
 /** Runs an action, refreshes the arena and reports whether it worked. `preview` shows the result at once. */
 export type RunAction = (action: () => Promise<unknown>, preview?: (state: ArenaState) => ArenaState) => Promise<boolean>;
@@ -39,6 +40,57 @@ export const Field: React.FC<{ label: string; children: React.ReactNode }> = ({ 
   </label>
 );
 
+const GROUPS = [
+  { id: 'PEOPLE', label: 'ناس' },
+  { id: 'ANIMALS', label: 'حيوانات' }
+] as const;
+
+const CharacterPicker: React.FC<{ picked: string; onPick: (id: string) => void }> = ({ picked, onPick }) => {
+  const [group, setGroup] = useState(CHARACTERS.find(c => c.id === picked)?.group ?? 'PEOPLE');
+  return (
+    <fieldset>
+      <legend className="text-sm font-semibold">شخصيتك</legend>
+      <p className="mt-1 mb-2.5 text-sm text-[var(--muted)]">دي اللي هتظهر للناس. مفيش صور شخصية هنا.</p>
+      <div className="grid grid-cols-2 gap-1 p-1 mb-2.5 rounded-[18px] bg-[var(--raise)]">
+        {GROUPS.map(({ id, label }) => (
+          <button
+            key={id}
+            type="button"
+            aria-pressed={group === id}
+            onClick={() => setGroup(id)}
+            className={`min-h-[44px] rounded-[14px] text-[15px] font-semibold cursor-pointer ${group === id ? 'bg-[var(--accent)] text-[var(--on)]' : 'text-[var(--muted)]'}`}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+      <div className="grid grid-cols-5 gap-1">
+        {CHARACTERS.filter(c => c.group === group).map(({ id, label }) => (
+          <button
+            key={id}
+            type="button"
+            aria-label={label}
+            aria-pressed={picked === id}
+            onClick={() => onPick(id)}
+            className={`aspect-square min-h-[44px] rounded-full grid place-items-center cursor-pointer border-[3px] ${picked === id ? 'border-[var(--accent)]' : 'border-transparent'}`}
+          >
+            <Runner avatar={id} size={44} />
+          </button>
+        ))}
+      </div>
+    </fieldset>
+  );
+};
+
+/** The letter meem with an ear: a horse's head and neck. */
+export const Logo: React.FC<{ size: number }> = ({ size }) => (
+  <svg viewBox="0 0 100 100" width={size} height={size} className="shrink-0 text-[var(--accent)]" fill="none" stroke="currentColor" strokeWidth="14" aria-hidden="true">
+    <ellipse cx="62" cy="40" rx="26" ry="16.5" transform="rotate(32 62 40)" />
+    <path d="M40 26.2C28 45 22 66 22 93" />
+    <path d="M31 28L40 2L58 19z" fill="currentColor" stroke="none" />
+  </svg>
+);
+
 export const ProfileFields: React.FC<{
   name: string;
   avatar: string;
@@ -50,25 +102,7 @@ export const ProfileFields: React.FC<{
       <input required maxLength={24} autoComplete="nickname" value={name} onChange={e => onName(e.target.value)} className="arena-input" />
     </Field>
     <p className="!mt-2 text-sm text-[var(--muted)]">اسم مستعار كفاية، مش لازم اسمك الحقيقي.</p>
-    <fieldset>
-      <legend className="text-sm font-semibold mb-2">رمزك</legend>
-      <div className="grid grid-cols-4 gap-2">
-        {AVATARS.map(option => (
-          <button
-            key={option}
-            type="button"
-            aria-label={`رمز ${avatarLabel(option)}`}
-            aria-pressed={avatar === option}
-            onClick={() => onAvatar(option)}
-            className={`min-h-[68px] rounded-[20px] grid place-items-center cursor-pointer border-2 bg-[var(--raise)] ${
-              avatar === option ? 'border-[var(--accent)]' : 'border-transparent'
-            }`}
-          >
-            <Runner avatar={option} size={48} />
-          </button>
-        ))}
-      </div>
-    </fieldset>
+    <CharacterPicker picked={avatar} onPick={onAvatar} />
   </>
 );
 

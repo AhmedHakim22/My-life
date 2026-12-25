@@ -29,7 +29,7 @@ const ArenaPanel = lazy(() => import('../arena/ArenaPanel').then(m => ({ default
 export const ChallengesWorkspace: React.FC = () => {
   const [scope, setScope] = useState<'ARENA' | 'MINE'>('ARENA');
   const scopes = [
-    { id: 'ARENA', label: 'ساحة التحديات' },
+    { id: 'ARENA', label: 'مِرماح' },
     { id: 'MINE', label: 'تحديات لوحدي' }
   ] as const;
 

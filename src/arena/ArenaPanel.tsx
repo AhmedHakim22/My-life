@@ -95,7 +95,7 @@ const EnterForm: React.FC<ArenaContext & { initialCode: string }> = ({ state, bu
       }}
       className="arena-panel space-y-5"
     >
-      <h2 className="arena-title text-2xl">فاضل اسمك ورمزك</h2>
+      <h2 className="arena-title text-2xl">فاضل اسمك وشخصيتك</h2>
       {!state.isOwner && (
         <Field label="لينك الدخول">
           <input required dir="ltr" value={link} onChange={e => setLink(e.target.value)} className="arena-input" />
@@ -145,7 +145,7 @@ export const ArenaPanel: React.FC<{
     const url = entryLink(state.entryCode, challengeId);
     try {
       if (navigator.share) {
-        await navigator.share({ title: 'ساحة التحديات', text, url });
+        await navigator.share({ title: 'مِرماح', text, url });
       } else {
         await navigator.clipboard.writeText(`${text}\n${url}`);
         setNotice('الكلام واللينك اتنسخوا، ابعتهم لأي حد.');
@@ -188,7 +188,7 @@ export const ArenaPanel: React.FC<{
         break;
       case 'CHALLENGES':
         content = (
-          <ChallengesScreen {...context} onOpen={open} onCreate={() => go({ name: 'CREATE' })} onInvite={() => void share('اختار تحدي وابدأه معانا في ساحة التحديات')} />
+          <ChallengesScreen {...context} onOpen={open} onCreate={() => go({ name: 'CREATE' })} onInvite={() => void share('اختار تحدي وابدأه معانا في مِرماح')} />
         );
         break;
       case 'RANKING': {
@@ -205,7 +205,7 @@ export const ArenaPanel: React.FC<{
           <MeScreen
             {...context}
             onSignOut={onSignOut}
-            onShareWeek={days => void share(days === 0 ? 'أنا في ساحة التحديات. تيجي معايا؟' : `خلّصت ${countDays(days)} الأسبوع ده في ساحة التحديات. تيجي معايا؟`)}
+            onShareWeek={days => void share(days === 0 ? 'أنا في مِرماح. تيجي معايا؟' : `خلّصت ${countDays(days)} الأسبوع ده في مِرماح. تيجي معايا؟`)}
           />
         );
         break;

@@ -374,7 +374,7 @@ export const SmartToday: React.FC = () => {
         className="w-full min-h-[56px] px-4 rounded-[20px] bg-[#ffc94d] text-[#111a30] flex items-center gap-3 text-base font-bold pressable cursor-pointer"
       >
         <Trophy className="w-5 h-5" />
-        <span className="flex-1 text-right">ساحة التحديات</span>
+        <span className="flex-1 text-right">مِرماح</span>
         <ChevronDown className="w-5 h-5 rotate-90" />
       </button>
 

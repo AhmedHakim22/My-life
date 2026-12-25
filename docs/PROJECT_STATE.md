@@ -12,6 +12,8 @@
 
 > **Arena redesign (2026-12-25):** live. `supabase/migrations/20261227_arena_points.sql` has been run on the live database. Not yet tried on a real iPhone or with many people at the same moment.
 
+> **مِرماح (2026-12-25):** new arena name, logo and 40 characters, built and tested locally, not deployed. Prompt for pictures and video: `design/mermah/HELPER.md`.
+
 ## Core MASAAR V2 Highlights:
 1. **Ahmed 181 Classified Books Library Integration (`LifeOS_Library_Codex_Ready.md`):**
    - 181 categorized books imported directly into the user's personal library across 10 core categories (`REL-01`, `REL-02`, `THK-01`, `KNOW-01`, `SCI-01`, `PSY-01`, `DEV-01`, `BUS-01`, `LIT-01`, `NOV-01`) + `UNCATEGORIZED`.

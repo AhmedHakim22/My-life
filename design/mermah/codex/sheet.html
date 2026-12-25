@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>شخصيات مِرماح</title>
+<style>
+  :root { font-family: Tahoma, "Segoe UI", sans-serif; }
+  body { margin: 0; }
+  section { padding: 20px 16px 28px; }
+  .dark { background: #0D0F0C; color: #F4F1EA; }
+  .light { background: #FDF0F5; color: #1B1D22; }
+  h1 { font-size: 18px; margin: 0 0 16px; font-weight: 700; }
+  .grid { display: flex; flex-wrap: wrap; gap: 16px 12px; }
+  .cell { width: 104px; text-align: center; }
+  .big, .small { border-radius: 50%; overflow: hidden; margin: 0 auto; }
+  .big { width: 96px; height: 96px; }
+  .small { width: 36px; height: 36px; margin-top: 8px; }
+  img { width: 100%; height: 100%; display: block; }
+  .label { font-size: 12px; margin-top: 6px; }
+</style>
+</head>
+<body>
+<section class="dark">
+  <h1>مِرماح — خلفية غامقة</h1>
+  <div class="grid" data-sheet></div>
+</section>
+<section class="light">
+  <h1>مِرماح — خلفية فاتحة</h1>
+  <div class="grid" data-sheet></div>
+</section>
+<script>
+  const ids = ["faris","noor","saidi","nubi","fallaha","badawia","batala","alim","talib","bahhar","kabtin","gamer","raed","tabbakh","sayyad","hafiz","qari","hakim","maryam","yasmin","hafsa","salma","amina","huda","iman","horse","fanak","fox","cat","wolf","bear","panda","rabbit","lion","owl","saqr","gamal","ghazal","timsah","hodhod"];
+  const labels = {faris:"فارس",noor:"نور",saidi:"صعيدي",nubi:"نوبي",fallaha:"فلاحة",badawia:"بدوية",batala:"بطلة",alim:"عالِم",talib:"طالب",bahhar:"بحّار",kabtin:"لاعب",gamer:"جيمر",raed:"رائد فضاء",tabbakh:"طبّاخ",sayyad:"صيّاد",hafiz:"حافظ",qari:"قارئ",hakim:"حكيم",maryam:"مريم",yasmin:"ياسمين",hafsa:"حفصة",salma:"سلمى",amina:"أمينة",huda:"طيّارة",iman:"إيمان",horse:"حصان",fanak:"فنك",fox:"تعلب",cat:"قطة",wolf:"ديب",bear:"دب",panda:"باندا",rabbit:"أرنب",lion:"أسد",owl:"بومة",saqr:"صقر",gamal:"جمل",ghazal:"غزال",timsah:"تمساح",hodhod:"هدهد"};
+  for (const grid of document.querySelectorAll("[data-sheet]")) {
+    for (const id of ids) {
+      const cell = document.createElement("div");
+      cell.className = "cell";
+      cell.innerHTML = `<div class="big"><img src="characters/${id}.svg" alt=""></div><div class="small"><img src="characters/${id}.svg" alt=""></div><div class="label">${labels[id]}</div>`;
+      grid.appendChild(cell);
+    }
+  }
+</script>
+</body>
+</html>

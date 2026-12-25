@@ -107,7 +107,7 @@ export const MeScreen: React.FC<ArenaContext & { onShareWeek: (days: number) => 
         <h1 className="arena-title mt-3 text-[26px] max-w-full truncate">{me.name}</h1>
         <p className="text-[15px] text-[var(--muted)]">{running === 0 ? 'لسه مادخلتش تحدي' : `في ${count(running, 'تحدي واحد', 'تحديين', 'تحديات', 'تحدي')} دلوقتي`}</p>
         <button type="button" onClick={() => setEditing(!editing)} aria-expanded={editing} className="min-h-[44px] px-3 text-[15px] font-semibold underline underline-offset-4 cursor-pointer">
-          غيّر اسمك أو رمزك
+          غيّر اسمك أو شخصيتك
         </button>
       </header>
       {editing && <EditProfile {...context} onDone={() => setEditing(false)} />}

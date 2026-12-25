@@ -81,7 +81,7 @@ async function call<T = void>(fn: string, args: Record<string, unknown> = {}): P
   if (!supabase) throw new Error('السحابة مش متظبطة على النسخة دي');
   const { data, error } = await supabase.rpc(fn, args);
   if (!error) return data as T;
-  if (error.code === 'PGRST202') throw new Error('ساحة التحديات لسه مش متفعّلة في قاعدة البيانات');
+  if (error.code === 'PGRST202') throw new Error('مِرماح لسه مش متفعّلة في قاعدة البيانات');
   if (ERROR_TEXT[error.message]) throw new Error(ERROR_TEXT[error.message]);
   console.warn(`${fn} failed:`, error);
   throw new Error('معرفناش نوصل للسيرفر. شوف النت وجرّب تاني');

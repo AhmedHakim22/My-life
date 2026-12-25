@@ -6,7 +6,7 @@ import { arenaApi, parseEntryLink } from './api';
 import { ArenaPanel } from './ArenaPanel';
 import { LOOKS, useLook } from './look';
 import { randomAvatar } from './Runner';
-import { Field, ProfileFields } from './ui';
+import { Field, Logo, ProfileFields } from './ui';
 
 const readEntry = () => parseEntryLink(window.location.hash.includes('join=') ? window.location.hash : '#join=');
 
@@ -125,8 +125,11 @@ export const ArenaApp: React.FC = () => {
     <main className={`arena look-${look} min-h-screen max-w-xl mx-auto px-4 pt-6 pb-8 space-y-5`} dir="rtl">
       {signedIn === false && (
         <header>
-          <h1 className="arena-title text-[32px]">ساحة التحديات</h1>
-          <p className="mt-1 text-[var(--muted)]">اختار تحدي، خلّص مهام يومك، وشوف ترتيبك وسط الناس.</p>
+          <h1 className="arena-title text-[36px] flex items-center gap-3">
+            <Logo size={48} />
+            <span>مِرماح</span>
+          </h1>
+          <p className="mt-2 text-[var(--muted)]">المِرماح لعبة خيل تراثية من الصعيد. وهنا الساحة ليك: اختار تحدي، خلّص مهام يومك، وشوف ترتيبك وسط الناس.</p>
         </header>
       )}
       {signedIn === null && (

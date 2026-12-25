@@ -37,11 +37,11 @@ export const AuthGate: React.FC<{ children: React.ReactNode }> = ({ children }) 
         <div className="apple-card w-full max-w-sm rounded-[28px] p-6 space-y-4 text-center">
           <h1 className="text-xl font-black text-white">{isFriend ? 'مَسار لصاحبه بس' : 'معرفناش نوصل للسيرفر'}</h1>
           <p className="text-sm text-slate-400">
-            {isFriend ? 'حسابك شغال في صفحة ساحة التحديات.' : 'شوف النت وجرّب تاني. بياناتك على الجهاز زي ما هي.'}
+            {isFriend ? 'حسابك شغال في صفحة مِرماح.' : 'شوف النت وجرّب تاني. بياناتك على الجهاز زي ما هي.'}
           </p>
           {isFriend ? (
             <a href="/arena/" className="apple-btn-primary min-h-[48px] rounded-2xl text-sm flex items-center justify-center">
-              افتح ساحة التحديات
+              افتح مِرماح
             </a>
           ) : (
             <button type="button" onClick={() => window.location.reload()} className="apple-btn-primary w-full min-h-[48px] rounded-2xl text-sm">
