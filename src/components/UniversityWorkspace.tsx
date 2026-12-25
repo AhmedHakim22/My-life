@@ -30,6 +30,7 @@ import { useAppStore } from '../stores/appStore';
 import type { StudySessionStatus, StudySession, Skill, UniversitySubject, AcademicQuiz, AcademicAssignment, StudentActivityTask, TimetableSlot } from '../types';
 import { fireConfettiSuccess } from '../lib/confetti';
 import { getCalendarDaysDiff } from '../engines/recommender';
+import { inDays, nextExam } from '../engines/exams';
 
 export const UniversityWorkspace: React.FC = () => {
   const { 
@@ -99,6 +100,7 @@ export const UniversityWorkspace: React.FC = () => {
   const [subSemester, setSubSemester] = useState<number>(1);
   const [subProfessor, setSubProfessor] = useState('');
   const [subExamDate, setSubExamDate] = useState('');
+  const [subExamDetails, setSubExamDetails] = useState('');
   const [subFocus, setSubFocus] = useState<'High' | 'Normal'>('Normal');
   const [subDifficulty, setSubDifficulty] = useState<'EASY' | 'MEDIUM' | 'HARD'>('MEDIUM');
 
@@ -178,11 +180,9 @@ export const UniversityWorkspace: React.FC = () => {
   const lecturesToStudyCount = studySessions.filter(s => s.materialReady && !s.studyDone).length;
   const readyToSubmitCount = academicAssignments.filter(a => a.completed && !a.submitted).length;
   
-  // Midterm countdown (tentative start: 2026-11-07)
   const today = new Date();
-  const midtermDate = new Date('2026-11-07');
-  const diffTime = midtermDate.getTime() - today.getTime();
-  const daysToMidterm = Math.max(0, Math.ceil(diffTime / (1000 * 60 * 60 * 24)));
+  const examDays = universitySubjects.map(s => nextExam(s, today)?.days).filter((d): d is number => d !== undefined);
+  const closestExam = examDays.length ? inDays(Math.min(...examDays)) : 'مفيش';
 
   // Next 7 days quizzes count
   const sevenDaysFromNow = new Date();
@@ -203,6 +203,7 @@ export const UniversityWorkspace: React.FC = () => {
     setSubSemester(subj.semester);
     setSubProfessor(subj.professor || '');
     setSubExamDate(subj.examDate || '');
+    setSubExamDetails(subj.scheduleDescription || '');
     setSubFocus(subj.focus || 'Normal');
     setSubDifficulty(subj.difficulty || 'MEDIUM');
     setIsEditSubjectOpen(true);
@@ -220,6 +221,7 @@ export const UniversityWorkspace: React.FC = () => {
       semester: Number(subSemester),
       professor: subProfessor.trim() || undefined,
       examDate: subExamDate || undefined,
+      scheduleDescription: subExamDetails.trim() || undefined,
       focus: subFocus,
       difficulty: subDifficulty
     });
@@ -240,6 +242,7 @@ export const UniversityWorkspace: React.FC = () => {
       semester: Number(subSemester),
       professor: subProfessor.trim() || undefined,
       examDate: subExamDate || undefined,
+      scheduleDescription: subExamDetails.trim() || undefined,
       focus: subFocus,
       difficulty: subDifficulty
     });
@@ -603,8 +606,8 @@ export const UniversityWorkspace: React.FC = () => {
         {/* Ahmed's 5 Quick Workload KPIs */}
         <div className="grid grid-cols-5 gap-1.5 text-center">
           <div className="apple-widget p-2.5 rounded-2xl">
-            <div className="text-xs text-slate-400 font-bold">باقي عالميد</div>
-            <div className="text-xs font-black text-red-400 font-mono mt-0.5">{daysToMidterm} يوم</div>
+            <div className="text-xs text-slate-400 font-bold">أقرب امتحان</div>
+            <div className="text-xs font-black text-red-400 font-mono mt-0.5">{closestExam}</div>
           </div>
           <div className="apple-widget p-2.5 rounded-2xl">
             <div className="text-xs text-slate-400 font-bold">للمذاكرة</div>
@@ -724,6 +727,7 @@ export const UniversityWorkspace: React.FC = () => {
                 setSubCode('');
                 setSubProfessor('');
                 setSubExamDate('');
+                setSubExamDetails('');
                 setIsAddSubjectOpen(true);
               }}
               className="bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 text-slate-950 text-xs font-black px-3.5 py-1.5 rounded-xl flex items-center gap-1.5 shadow-md shadow-sky-500/25 pressable cursor-pointer"
@@ -785,9 +789,6 @@ export const UniversityWorkspace: React.FC = () => {
                   </h2>
                   <p className="text-xs text-slate-300 font-medium">
                     المحاضر: <strong className="text-white">{selectedSubject.professor || 'غير محدد'}</strong>
-                    {selectedSubject.scheduleDescription && (
-                      <span className="text-slate-400 mr-2">({selectedSubject.scheduleDescription})</span>
-                    )}
                   </p>
                 </div>
 
@@ -795,10 +796,11 @@ export const UniversityWorkspace: React.FC = () => {
                 {selectedSubject.examDate && (
                   <div className="bg-red-950/60 border border-red-600/40 p-3 rounded-2xl text-center shrink-0 shadow-lg shadow-red-950/40">
                     <Calendar className="w-4 h-4 text-red-400 mx-auto" />
-                    <div className="text-xs text-red-300 font-bold mt-1">امتحان ميدترم</div>
+                    <div className="text-xs text-red-300 font-bold mt-1">الامتحان</div>
                     <div className="text-xs text-white font-mono font-black mt-0.5">
                       {selectedSubject.examDate}
                     </div>
+                    {selectedSubject.scheduleDescription && <div className="text-xs text-slate-200 mt-1 max-w-[9rem]">{selectedSubject.scheduleDescription}</div>}
                   </div>
                 )}
               </div>
@@ -1862,12 +1864,24 @@ export const UniversityWorkspace: React.FC = () => {
               </div>
 
               <div>
-                <label className="text-xs text-slate-400 font-bold block mb-1">تاريخ امتحان الميدترم:</label>
+                <label className="text-xs text-slate-400 font-bold block mb-1">تاريخ الامتحان:</label>
                 <input
                   type="date"
                   value={subExamDate}
                   onChange={e => setSubExamDate(e.target.value)}
                   className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-sky-500 font-mono"
+                />
+              </div>
+
+              <div>
+                <label htmlFor="new-exam-details" className="text-xs text-slate-400 font-bold block mb-1">وقت ومكان الامتحان:</label>
+                <input
+                  id="new-exam-details"
+                  type="text"
+                  value={subExamDetails}
+                  onChange={e => setSubExamDetails(e.target.value)}
+                  placeholder="13:00 لـ15:00، مدرج 7"
+                  className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-sky-500"
                 />
               </div>
 
@@ -1960,12 +1974,24 @@ export const UniversityWorkspace: React.FC = () => {
               </div>
 
               <div>
-                <label className="text-xs text-slate-400 font-bold block mb-1">موعد الامتحان:</label>
+                <label className="text-xs text-slate-400 font-bold block mb-1">تاريخ الامتحان:</label>
                 <input
                   type="date"
                   value={subExamDate}
                   onChange={e => setSubExamDate(e.target.value)}
                   className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-sky-500 font-mono"
+                />
+              </div>
+
+              <div>
+                <label htmlFor="exam-details" className="text-xs text-slate-400 font-bold block mb-1">وقت ومكان الامتحان:</label>
+                <input
+                  id="exam-details"
+                  type="text"
+                  value={subExamDetails}
+                  onChange={e => setSubExamDetails(e.target.value)}
+                  placeholder="13:00 لـ15:00، مدرج 7"
+                  className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-sky-500"
                 />
               </div>
 

@@ -1,6 +1,7 @@
 import type { Task, UniversitySubject, StudySession, Goal, AcademicQuiz, AcademicAssignment } from '../types';
 import type { DayPrayersResult } from './prayer';
 import { getCairoDateString } from '../lib/dateUtils';
+import { inDays, isSubjectFinished, nextExam } from './exams';
 
 /**
  * Calculates calendar day difference between target date 'YYYY-MM-DD' and currentDate.
@@ -47,6 +48,11 @@ export function recommendBestNextAction(
   for (const s of subjects) {
     subjectMap.set(s.id, s);
   }
+
+  // The closest exam comes before every other subject, more so as it gets near.
+  const examDays = subjects.map(s => nextExam(s, currentDate)?.days).filter((d): d is number => d !== undefined);
+  const closestExam = Math.min(...examDays);
+  const closestExamBonus = (days: number): number => (days !== closestExam ? 0 : days <= 3 ? 60 : days <= 7 ? 40 : days <= 14 ? 30 : 0);
 
   // Map sessions for study lookups
   const sessionMap = new Map<string, StudySession>();
@@ -154,12 +160,16 @@ export function recommendBestNextAction(
       const session = sessionMap.get(task.studySessionId);
       if (session) {
         const subject = subjectMap.get(session.subjectId);
-        if (subject?.examDate) {
-          const examMs = new Date(subject.examDate).getTime();
-          const daysToExam = Math.max(0, Math.round((examMs - currentDate.getTime()) / (1000 * 60 * 60 * 24)));
+        const exam = nextExam(subject, currentDate);
+        if (isSubjectFinished(subject, currentDate)) {
+          score -= 100;
+          rationale = 'امتحان المادة دي خلص';
+        } else if (subject && exam) {
+          const daysToExam = exam.days;
+          score += closestExamBonus(daysToExam);
           if (daysToExam <= 7) {
             score += 40;
-            rationale = `امتحان ${subject.name} بعد ${daysToExam} أيام فقط!`;
+            rationale = `امتحان ${subject.name} ${inDays(daysToExam)}${daysToExam > 2 ? ' فقط' : ''}!`;
           } else if (daysToExam <= 21) {
             score += 25;
             rationale = `مادة أساسية (${subject.name}) وامتحانها يقترب`;
@@ -225,14 +235,9 @@ export function recommendBestNextAction(
     }
 
     const subject = subjectMap.get(session.subjectId);
+    if (isSubjectFinished(subject, currentDate)) continue;
     const subjectName = subject?.name || 'الجامعة';
-
-    let daysToExam: number | null = null;
-    if (subject?.examDate) {
-      daysToExam = Math.max(0, getCalendarDaysDiff(subject.examDate, currentDate));
-    } else if (subject?.midExamDate) {
-      daysToExam = Math.max(0, getCalendarDaysDiff(subject.midExamDate, currentDate));
-    }
+    const daysToExam = nextExam(subject, currentDate)?.days ?? null;
 
     let synthTitle = '';
     let synthRationale = '';
@@ -297,9 +302,10 @@ export function recommendBestNextAction(
 
     // Proximity to Exam boost
     if (daysToExam !== null) {
+      synthScore += closestExamBonus(daysToExam);
       if (daysToExam <= 7) {
         synthScore += 45;
-        synthRationale = `امتحان ${subjectName} بعد ${daysToExam} أيام فقط! ${synthRationale}`;
+        synthRationale = `امتحان ${subjectName} ${inDays(daysToExam)}${daysToExam > 2 ? ' فقط' : ''}! ${synthRationale}`;
       } else if (daysToExam <= 14) {
         synthScore += 30;
         synthRationale = `امتحان ${subjectName} يقترب (بعد ${daysToExam} يوماً). ${synthRationale}`;
@@ -476,7 +482,7 @@ export function recommendBestNextAction(
   scoredCandidates.sort((a, b) => b.score - a.score);
 
   const top = scoredCandidates[0];
-  const alternatives = scoredCandidates.slice(1, 4).map(s => s.task);
+  const alternatives = scoredCandidates.slice(1, 13).map(s => s.task);
 
   return {
     task: top.task,

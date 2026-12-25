@@ -9,6 +9,7 @@ import { generateWeeklySchedulePlan } from '../engines/scheduler';
 import {
   describeTask, leftLabel, minutesLabel, nextLectureStep, nextPart, planDay, prayerName, splitTitle, type PlannedItem
 } from '../engines/dayPlan';
+import { lecturesStillOn, nextExam } from '../engines/exams';
 import type { Habit, Task } from '../types';
 import { MermahCard } from './today/MermahCard';
 import { NextStep, readFocus, saveFocus, type Focus } from './today/NextStep';
@@ -178,8 +179,23 @@ export const SmartToday: React.FC = () => {
 
   // ---- The rest of the day, between prayers ----
   const clock = getCairoTimeString(now);
+  const lectures = useMemo(() => lecturesStillOn(timetableSlots, universitySubjects, now), [timetableSlots, universitySubjects, today]);
   const items: TodayItem[] = [
-    ...timetableSlots
+    ...universitySubjects.flatMap((subject): TodayItem[] => {
+      const exam = nextExam(subject, now);
+      return exam?.days !== 0
+        ? []
+        : [{
+            id: `exam-${subject.id}`,
+            tick: false,
+            minutes: 0,
+            ...(exam.startsAt ? { startsAt: exam.startsAt } : { after: 'dhuhr' as const }),
+            title: `امتحان ${subject.name}`,
+            note: subject.scheduleDescription,
+            onTap: () => setActiveTab('UNIVERSITY')
+          }];
+    }),
+    ...lectures
       .filter(s => s.day === day && (s.endTime ?? s.startTime) > clock)
       .map((s): TodayItem => ({
         id: s.id,
@@ -238,8 +254,8 @@ export const SmartToday: React.FC = () => {
   const weeklyPlan = useMemo(
     () =>
       schedulePlans.find(p => p.weekStartDate === weekStart && p.status === 'COMMITTED') ??
-      generateWeeklySchedulePlan({ tasks, timetableSlots, availabilityRules, goals, weekStartDate: weekStart }).plan,
-    [schedulePlans, tasks, timetableSlots, availabilityRules, goals, weekStart]
+      generateWeeklySchedulePlan({ tasks, timetableSlots: lectures, availabilityRules, goals, weekStartDate: weekStart }).plan,
+    [schedulePlans, tasks, lectures, availabilityRules, goals, weekStart]
   );
   const completed = tasks.filter(t => t.status === 'DONE').sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
   const activeChallenges = challenges.filter(c => c.status === 'ACTIVE');

@@ -2,12 +2,11 @@ import React from 'react';
 import { useAppStore } from '../../stores/appStore';
 import { getCalendarDaysDiff } from '../../engines/recommender';
 import { nextLectureStep, type LectureStep } from '../../engines/dayPlan';
+import { inDays, isSubjectFinished, nextExam } from '../../engines/exams';
 import { getCairoDateString } from '../../lib/dateUtils';
 import { fireConfettiSuccess } from '../../lib/confetti';
 import type { StudySession } from '../../types';
 import { Fold, Heading, Row } from './rows';
-
-const inDays = (n: number): string => (n === 0 ? 'النهارده' : n === 1 ? 'بكرة' : n === 2 ? 'بعد يومين' : `بعد ${n} ${n <= 10 ? 'أيام' : 'يوم'}`);
 
 const STEP: Record<LectureStep, { note: string; verb: string }> = {
   revise: { note: 'محتاجة مراجعة', verb: 'مراجعة' },
@@ -83,17 +82,18 @@ export const Upcoming: React.FC<{ now: Date }> = ({ now }) => {
         };
       }),
     ...universitySubjects
-      .map(s => ({ subject: s, date: [s.midExamDate, s.examDate].find(d => soon(d, 60)) }))
-      .filter(e => e.date)
-      .map(({ subject, date }) => {
-        const days = getCalendarDaysDiff(date!, now);
+      .flatMap(subject => {
+        const exam = nextExam(subject, now);
+        return exam && exam.days <= 60 ? [{ subject, days: exam.days }] : [];
+      })
+      .map(({ subject, days }) => {
         return {
           key: `exam-${subject.id}`,
           days,
           row: (
             <Row
               title={`امتحان ${subject.name}`}
-              note={inDays(days)}
+              note={[inDays(days), subject.scheduleDescription].filter(Boolean).join('، ')}
               onTap={() => useAppStore.getState().setActiveTab('UNIVERSITY')}
               onAdd={() => void add(`مراجعة وحل نماذج لامتحان: ${subject.name}`, 'P1_URGENT_IMPORTANT', 60)}
             />
@@ -102,9 +102,11 @@ export const Upcoming: React.FC<{ now: Date }> = ({ now }) => {
       })
   ].sort((a, b) => a.days - b.days);
 
+  const subjectOf = (s: StudySession) => universitySubjects.find(u => u.id === s.subjectId);
+  const examIn = (s: StudySession) => nextExam(subjectOf(s), now)?.days ?? 999;
   const waiting = studySessions
-    .filter(s => !(s.studyDone && s.reviseDone && s.solveDone))
-    .sort((a, b) => waitingOrder(a) - waitingOrder(b));
+    .filter(s => !(s.studyDone && s.reviseDone && s.solveDone) && !isSubjectFinished(subjectOf(s), now))
+    .sort((a, b) => examIn(a) - examIn(b) || waitingOrder(a) - waitingOrder(b));
 
   return (
     <>
@@ -123,7 +125,7 @@ export const Upcoming: React.FC<{ now: Date }> = ({ now }) => {
         <Fold title="محاضرات مستنياك" side={String(waiting.length)}>
           {waiting.slice(0, 4).map(s => {
             const step = nextLectureStep(s);
-            const subject = universitySubjects.find(u => u.id === s.subjectId)?.name ?? 'الجامعة';
+            const subject = subjectOf(s)?.name ?? 'الجامعة';
             return (
               <Row
                 key={s.id}

@@ -98,8 +98,8 @@ export const TodayScreen: React.FC<ArenaContext & { onOpen: (id: string) => void
         <div className="flex-1 min-w-0">
           <h1 className="text-lg font-bold leading-snug break-words">أهلًا يا {shortName(me.name)}</h1>
           <p className="mt-1 min-h-10 text-[13px] leading-5 text-[var(--muted)]">
+            <span className="block min-h-5">{hijri && <>{hijri.replace(/ (?=\d{4}$)/, '\u00a0')}{'\u00a0'}هـ</>}</span>
             <span className="block">{longDate(state.today)}</span>
-            {hijri && <span className="block">{hijri.replace(/ (?=\d{4}$)/, '\u00a0')}{'\u00a0'}هـ</span>}
           </p>
         </div>
         <p className="shrink-0 h-10 px-3 rounded-full bg-[var(--panel)] flex items-center gap-1.5 text-[15px] font-bold">

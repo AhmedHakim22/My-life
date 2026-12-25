@@ -322,7 +322,7 @@ const CLEARABLE_FIELDS: Record<string, string[]> = {
   tasks: ['dueDate', 'goalId', 'skillId', 'studySessionId'],
   goals: ['targetDate', 'domainId', 'parentGoalId'],
   habits: ['lastCompletedDate'],
-  universitySubjects: ['examDate', 'midExamDate'],
+  universitySubjects: ['examDate', 'midExamDate', 'scheduleDescription'],
   studySessions: ['notes']
 };
 
