@@ -101,9 +101,18 @@ export const ProfileFields: React.FC<{
     <Field label="اسمك اللي الناس هتشوفه">
       <input required maxLength={24} autoComplete="nickname" value={name} onChange={e => onName(e.target.value)} className="arena-input" />
     </Field>
-    <p className="!mt-2 text-sm text-[var(--muted)]">اسم مستعار كفاية، مش لازم اسمك الحقيقي.</p>
+    <p className="!mt-2 text-sm text-[var(--muted)]">اسم مستعار كفاية، مش لازم اسمك الحقيقي. صاحب الساحة بيشوف الاسم والشخصية وآخر يوم فتحت فيه بالتقريب، ومش بيشوف مهامك الخاصة.</p>
     <CharacterPicker picked={avatar} onPick={onAvatar} />
   </>
+);
+
+export const WORSHIP_NOTE = 'ده تحدي عبادة: مفيش ترتيب، ومحدش بيشوف خلّصت إيه، ولا حتى صاحب الساحة. بيظهر بس عدد اللي ماشيين معاك.';
+
+export const WorshipToggle: React.FC<{ checked: boolean; onChange: (isWorship: boolean) => void }> = ({ checked, onChange }) => (
+  <label className="flex items-start gap-3 min-h-[44px] cursor-pointer">
+    <input type="checkbox" checked={checked} onChange={e => onChange(e.target.checked)} className="arena-check" />
+    <span className="text-sm leading-relaxed">ده تحدي عبادة. من غير ترتيب، وكل واحد بيشوف نفسه بس.</span>
+  </label>
 );
 
 export const ShareToggle: React.FC<{ checked: boolean; onChange: (share: boolean) => void; disabled?: boolean }> = ({

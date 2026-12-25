@@ -84,7 +84,7 @@ function periodOf(c: ChallengeDates, clock: ArenaClock, period: Period): { from:
  * Two things make the result out of 100: 60 for the share of finished days, and 40 for the longest
  * run compared with the whole period. The period's length never changes, so finishing a day can
  * only raise the result. One missed day each week (Saturday to Friday) does not break the run,
- * unless the day before it was missed too.
+ * unless the day before it was missed too. Challenges of up to 7 days have no such rest day.
  */
 export function measure(c: ChallengeDates, p: ArenaParticipant, clock: ArenaClock, period: Period): Commitment {
   const { from, to } = periodOf(c, clock, period);
@@ -100,7 +100,7 @@ export function measure(c: ChallengeDates, p: ArenaParticipant, clock: ArenaCloc
   for (let date = c.startDate; date <= to; date = addDays(date, 1)) {
     if (weekStart(date) !== week) {
       week = weekStart(date);
-      restUsed = false;
+      restUsed = c.durationDays <= 7;
     }
     if (date === from) run = 0;
     const state = dayState(date, c, p, clock);

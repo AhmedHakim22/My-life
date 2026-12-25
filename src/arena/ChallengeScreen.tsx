@@ -1,20 +1,21 @@
 import React, { useState } from 'react';
-import { ArrowRight, ChevronLeft, Share2, ShieldCheck } from 'lucide-react';
+import { ArrowRight, Check, ChevronLeft, Share2, ShieldCheck } from 'lucide-react';
 import { arenaApi, type ArenaChallenge } from './api';
+import { JoinButton } from './ChallengesScreen';
 import { addDays, challengePhase, measure, standings } from './compliance';
 import { Runner } from './Runner';
 import { doneTasks, openDays, toggleTask } from './TodayScreen';
-import { count, countDays, describeTiming, ShareToggle, TaskButton, type ArenaContext } from './ui';
-
-export const joinLabel = (people: number): string =>
-  people === 0 ? 'ابدأه إنت' : `انضم مع ${count(people, 'واحد', 'اتنين', 'أشخاص', 'شخص')}`;
+import { busyUntil, daysToOpenNext, lockedBy, stationsOf } from './tiers';
+import { countDays, describeTiming, ShareToggle, TaskButton, WORSHIP_NOTE, type ArenaContext } from './ui';
 
 export const ChallengeScreen: React.FC<ArenaContext & {
   challenge: ArenaChallenge;
   onBack: () => void;
   onShare: () => void;
   onRanking: () => void;
-}> = ({ challenge, state, busy, run, onBack, onShare, onRanking }) => {
+  onEdit: () => void;
+  onSeries: () => void;
+}> = ({ challenge, state, busy, run, onBack, onShare, onRanking, onEdit, onSeries }) => {
   const [pickedDay, setPickedDay] = useState<string | null>(null);
   const [share, setShare] = useState(false);
   const me = challenge.participants.find(p => p.userId === state.me);
@@ -23,7 +24,9 @@ export const ChallengeScreen: React.FC<ArenaContext & {
   const day = pickedDay && days.includes(pickedDay) ? pickedDay : days[0];
   const all = me && measure(challenge, me, state, 'ALL');
   const restLeft = me && !measure(challenge, me, state, 'WEEK').ring.some(d => d !== 'd' && d !== 'f');
-  const myRank = me && standings(challenge, state, phase === 'ENDED' ? 'ALL' : 'WEEK').find(s => s.participant === me)?.rank;
+  const stations = me && phase !== 'UPCOMING' ? stationsOf(challenge, me.completedDays, state) : [];
+  const hasRest = challenge.durationDays > 7;
+  const myRank = me && !challenge.isWorship && standings(challenge, state, phase === 'ENDED' ? 'ALL' : 'WEEK').find(s => s.participant === me)?.rank;
 
   return (
     <>
@@ -56,7 +59,30 @@ export const ChallengeScreen: React.FC<ArenaContext & {
         </dl>
       )}
 
-      {me && phase === 'RUNNING' && (
+      {stations.length > 0 && (
+        <section className="arena-panel space-y-3">
+          <h2 className="font-bold">محطاتك</h2>
+          <ol className="space-y-3">
+            {stations.map((s, i) => (
+              <li key={i} className="flex items-center gap-3">
+                <span
+                  aria-hidden="true"
+                  className={`w-10 h-10 shrink-0 rounded-full grid place-items-center font-extrabold ${s.state === 'DONE' ? 'bg-[var(--accent)] text-[var(--on)]' : s.state === 'NOW' ? 'border-[3px] border-[var(--accent)]' : 'bg-[var(--raise)] text-[var(--muted)]'}`}
+                >
+                  {s.state === 'DONE' ? <Check className="w-5 h-5 stroke-[3]" /> : i + 1}
+                </span>
+                <span className="flex-1 text-[15px]">
+                  {s.state === 'NEXT' ? `${countDays(s.days)}، لسه جاية` : `${s.done} من ${s.days}`}
+                  {s.state === 'DONE' && '، وخدت شارتها'}
+                  {s.state === 'NOW' && `، فاضل ${countDays(daysToOpenNext(s.days) - s.done)} على الشارة`}
+                </span>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
+
+      {me && phase === 'RUNNING' && hasRest && (
         <section className="arena-panel flex items-start gap-3.5">
           <ShieldCheck className={`w-7 h-7 shrink-0 ${restLeft ? 'text-[var(--accent)]' : 'text-[var(--muted)]'}`} aria-hidden="true" />
           <div>
@@ -104,21 +130,24 @@ export const ChallengeScreen: React.FC<ArenaContext & {
 
       {!me && phase !== 'ENDED' && (
         <section className="space-y-4">
-          <ShareToggle checked={share} onChange={setShare} disabled={busy} />
-          <button type="button" disabled={busy} onClick={() => void run(() => arenaApi.join(challenge.id, share))} className="arena-btn arena-btn-main w-full">
-            {joinLabel(challenge.participants.length)}
-          </button>
+          {!challenge.isWorship && !busyUntil(challenge, state) && !lockedBy(challenge, state) && <ShareToggle checked={share} onChange={setShare} disabled={busy} />}
+          <JoinButton state={state} busy={busy} run={run} challenge={challenge} share={share} />
         </section>
       )}
 
-      {me && phase !== 'UPCOMING' && (
+      {challenge.isWorship && <p className="arena-panel text-[15px] leading-relaxed">{WORSHIP_NOTE}</p>}
+      {challenge.seriesId && (
+        <button type="button" onClick={onSeries} className="arena-btn arena-btn-line w-full">شوف باقي المحطات</button>
+      )}
+
+      {me && !challenge.isWorship && phase !== 'UPCOMING' && (
         <button type="button" onClick={onRanking} className="arena-btn arena-btn-main w-full !min-h-[68px] !justify-between text-start">
           <span>{myRank ? `مركزك ${myRank} ${phase === 'ENDED' ? 'في الآخر' : 'الأسبوع ده'}` : 'شوف الترتيب'}</span>
           <ChevronLeft className="w-6 h-6" aria-hidden="true" />
         </button>
       )}
 
-      {me && phase !== 'ENDED' && (
+      {me && !challenge.isWorship && phase !== 'ENDED' && (
         <div className="arena-panel">
           <ShareToggle checked={me.sharesDetails} disabled={busy} onChange={next => void run(() => arenaApi.join(challenge.id, next))} />
         </div>
@@ -137,6 +166,9 @@ export const ChallengeScreen: React.FC<ArenaContext & {
           >
             اخرج من التحدي
           </button>
+        )}
+        {state.isOwner && phase !== 'ENDED' && (
+          <button type="button" onClick={onEdit} className="min-h-[44px] text-sm font-bold underline underline-offset-4 cursor-pointer">عدّل التحدي</button>
         )}
         {state.isOwner && (
           <button

@@ -8,7 +8,8 @@ const person = (userId: string, completedDays: string[], joinedOn = '2027-01-01'
 });
 // Friday 1 January 2027, for 14 days. Weeks start on Saturday.
 const challenge = (participants: ArenaParticipant[]): ArenaChallenge => ({
-  id: 'c', title: 'c', icon: '🔥', createdBy: null, status: 'APPROVED', startDate: '2027-01-01', durationDays: 14, tasks: [], participants, cheersToday: []
+  id: 'c', title: 'c', icon: '🔥', createdBy: null, status: 'APPROVED', startDate: '2027-01-01', durationDays: 14, tasks: [], participants, cheersToday: [],
+  isWorship: false, seriesId: null, step: null, peopleCount: participants.length
 });
 const at = (today: string, yesterdayOpen = false) => ({ today, yesterdayOpen });
 
@@ -51,6 +52,13 @@ describe('Arena commitment', () => {
     expect(measure(challenge([p]), p, at('2027-01-12'), 'ALL').longest).toBe(3);
   });
 
+  it('gives no rest day in a challenge of up to 7 days', () => {
+    const p = person('a', ['2027-01-01', '2027-01-02', '2027-01-04']);
+    const ring = (durationDays: number) => measure({ startDate: '2027-01-01', durationDays }, p, at('2027-01-05'), 'ALL');
+    expect([ring(7).ring.join(''), ring(7).longest]).toEqual(['ddmdfff', 2]);
+    expect([ring(8).ring.join(''), ring(8).longest]).toEqual(['ddrdffff', 3]);
+  });
+
   it('puts the longer run first when commitment is equal', () => {
     const spread = person('spread', ['2027-01-01', '2027-01-02', '2027-01-03', '2027-01-05', '2027-01-06', '2027-01-07', '2027-01-08', '2027-01-09']);
     const broken = person('broken', ['2027-01-01', '2027-01-02', '2027-01-03', '2027-01-04', '2027-01-05', '2027-01-08', '2027-01-09', '2027-01-10']);
@@ -64,7 +72,7 @@ describe('Arena commitment', () => {
     let seed = 7;
     const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
     for (let n = 0; n < 1500; n++) {
-      const length = 3 + Math.floor(random() * 40);
+      const length = 1 + Math.floor(random() * 40);
       const today = Math.floor(random() * length);
       const start = addDays('2027-01-01', Math.floor(random() * 7));
       const luck = random();

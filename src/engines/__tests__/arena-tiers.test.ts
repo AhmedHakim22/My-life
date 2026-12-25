@@ -1,0 +1,67 @@
+import { describe, expect, it } from 'vitest';
+import type { ArenaChallenge, ArenaState } from '../../arena/api';
+import { addDays } from '../../arena/compliance';
+import { PRESETS, SERIES_PRESETS } from '../../arena/presets';
+import { busyUntil, daysToOpenNext, lockedBy, mineInTier, stationsOf, tierOf } from '../../arena/tiers';
+
+const TODAY = '2027-01-10';
+const challenge = (id: string, startsIn: number, durationDays: number, mine: string[] | null = null, more: Partial<ArenaChallenge> = {}): ArenaChallenge => ({
+  id, title: id, icon: '🔥', createdBy: null, status: 'APPROVED', isWorship: false, seriesId: null, step: null, peopleCount: 0,
+  startDate: addDays(TODAY, startsIn), durationDays, tasks: [], cheersToday: [],
+  participants: mine ? [{ userId: 'me', joinedOn: addDays(TODAY, startsIn), completedDays: mine, sharesDetails: false, recentTasks: null }] : [],
+  ...more
+});
+const arena = (challenges: ArenaChallenge[], slots = 1): ArenaState => ({
+  me: 'me', isOwner: false, isMember: true, today: TODAY, yesterdayOpen: false, entryCode: null, points: 0, ownTasks: [], series: {}, people: {}, challenges,
+  rules: { SHORT: { slots, tasks: 3 }, MEDIUM: { slots, tasks: 2 }, LONG: { slots, tasks: 1 } }
+});
+
+describe('Arena lengths', () => {
+  it('splits 1 to 90 days with no gap or overlap', () => {
+    expect([1, 7, 8, 30, 31, 90].map(d => tierOf(d).id)).toEqual(['SHORT', 'SHORT', 'MEDIUM', 'MEDIUM', 'LONG', 'LONG']);
+  });
+
+  it('holds a place on shared days only, so the next challenge can be booked', () => {
+    const mine = challenge('mine', -2, 7, []); // ends in 4 days
+    const state = (c: ArenaChallenge, slots = 1) => arena([mine, c], slots);
+    const sameDays = challenge('same', 0, 5), touches = challenge('touch', 4, 5), after = challenge('after', 5, 5), longer = challenge('longer', 0, 8);
+    expect(busyUntil(sameDays, state(sameDays))).toBe(addDays(TODAY, 5));
+    expect(busyUntil(touches, state(touches))).toBe(addDays(TODAY, 5));
+    expect(busyUntil(after, state(after))).toBeNull();
+    expect(busyUntil(longer, state(longer))).toBeNull();
+    expect(busyUntil(sameDays, state(sameDays, 2))).toBeNull();
+    expect(mineInTier('SHORT', state(after)).map(c => c.id)).toEqual(['mine']);
+  });
+
+  it('opens the next step after 7 days in 10, and for everyone on its first day', () => {
+    expect([1, 7, 10, 21, 30, 90].map(daysToOpenNext)).toEqual([1, 5, 7, 15, 21, 63]);
+    const days = (n: number) => Array.from({ length: n }, (_, i) => addDays(TODAY, i - 6));
+    const inSeries = (step: number) => ({ seriesId: 's', step });
+    const run = (done: number, startsIn: number) => {
+      const second = challenge('second', startsIn, 30, null, inSeries(2));
+      return lockedBy(second, arena([second, challenge('first', -6, 7, days(done), inSeries(1))]))?.id ?? null;
+    };
+    expect([run(4, 1), run(5, 1), run(0, 0)]).toEqual(['first', null, null]);
+  });
+
+  it('splits a long challenge into stations of 30 days', () => {
+    const start = -35;
+    const c = challenge('long', start, 66, []);
+    const days = Array.from({ length: 24 }, (_, i) => addDays(TODAY, start + i));
+    expect(stationsOf(c, [...days, TODAY], arena([c]))).toEqual([
+      { days: 30, done: 24, state: 'DONE' },
+      { days: 36, done: 1, state: 'NOW' }
+    ]);
+    expect(stationsOf(c, days.slice(0, 5), arena([c]))[0].state).toBe('MISSED');
+    expect(stationsOf(challenge('m', 0, 30), [], arena([]))).toEqual([]);
+  });
+
+  it('offers only ready challenges that follow the starting rules', () => {
+    const { rules } = arena([]);
+    for (const p of PRESETS) expect(p.tasks.length, p.title).toBeLessThanOrEqual(rules[tierOf(p.days).id].tasks);
+    for (const s of SERIES_PRESETS) {
+      expect(s.title.length).toBeLessThanOrEqual(40);
+      expect(s.steps.length).toBeGreaterThanOrEqual(2);
+    }
+  });
+});

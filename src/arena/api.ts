@@ -14,6 +14,12 @@ export interface ArenaParticipant {
   recentTasks: Record<string, string[]> | null;
 }
 
+/** 1 to 7 days, 8 to 30, and 31 to 90. */
+export type Tier = 'SHORT' | 'MEDIUM' | 'LONG';
+
+/** For each length: challenges a person can be in on the same day, and daily tasks a challenge can ask for. */
+export type ArenaRules = Record<Tier, { slots: number; tasks: number }>;
+
 export interface ArenaChallenge {
   id: string;
   title: string;
@@ -21,6 +27,12 @@ export interface ArenaChallenge {
   createdBy: string | null;
   /** Only published challenges reach everyone. A proposal reaches its author and the owner. */
   status: 'PENDING' | 'APPROVED' | 'REJECTED';
+  /** An act of worship has no ranking, and people in it see only themselves. */
+  isWorship: boolean;
+  seriesId: string | null;
+  step: number | null;
+  /** Everyone in it. `participants` holds only you when the challenge is worship. */
+  peopleCount: number;
   startDate: string;
   durationDays: number;
   tasks: { id: string; title: string }[];
@@ -44,6 +56,9 @@ export interface ArenaState {
   entryCode: string | null;
   points: number;
   ownTasks: OwnTask[];
+  rules: ArenaRules;
+  /** Series titles by id. */
+  series: Record<string, string>;
   people: Record<string, Person>;
   challenges: ArenaChallenge[];
 }
@@ -55,6 +70,27 @@ export interface ChallengeInput {
   days: number;
   tasks: string[];
   share: boolean;
+  isWorship: boolean;
+}
+
+export interface SeriesInput {
+  title: string;
+  icon: string;
+  startDate: string;
+  isWorship: boolean;
+  steps: { days: number; tasks: string[] }[];
+}
+
+/** What the owner sees. It holds no email, no private task and no exact visit date. */
+export interface AdminState {
+  openedToday: number;
+  openedThisWeek: number;
+  newThisWeek: number;
+  days: { day: string; people: number }[];
+  /** Percent still going, by challenge id. Missing for worship and for challenges younger than two days. */
+  staying: Record<string, number>;
+  people: { id: string; isNew: boolean; seen: 'TODAY' | 'WEEK' | 'MONTH' | 'AWAY' | 'UNKNOWN'; challenges: number }[];
+  removed: (Person & { id: string })[];
 }
 
 const ERROR_TEXT: Record<string, string> = {
@@ -69,8 +105,13 @@ const ERROR_TEXT: Record<string, string> = {
   TEXT_REQUIRED: 'فيه خانة فاضية، كمّلها',
   TEXT_TOO_LONG: 'النص طويل، اختصره شوية',
   BAD_START: 'البداية لازم تكون من النهارده لحد 30 يوم قدام',
-  BAD_DURATION: 'المدة لازم تكون من 3 لـ90 يوم',
-  BAD_TASKS: 'اكتب من مهمة لـ7 مهام',
+  BAD_DURATION: 'المدة لازم تكون من يوم لـ90 يوم',
+  BAD_TASKS: 'عدد المهام أكتر من المسموح للمدة دي',
+  BAD_STEPS: 'السلسلة من محطتين لـ5 محطات',
+  BAD_RULES: 'الأرقام لازم تكون من 1 لـ5',
+  TIER_FULL: 'مكانك في المدة دي مشغول. خلّص اللي معاك الأول',
+  STEP_LOCKED: 'المحطة دي لسه مقفولة. خلّص اللي قبلها، أو استنى يوم بدايتها',
+  PUBLISHED_FIXED: 'التحدي نزل للناس، فمدته وعدد مهامه ثابتين',
   CHALLENGE_ENDED: 'التحدي ده خلص',
   DAY_CLOSED: 'اليوم ده اتقفل. التسجيل بيقفل الظهر تاني يوم',
   DAY_OUTSIDE_CHALLENGE: 'اليوم ده بره أيام التحدي',
@@ -92,6 +133,11 @@ export const arenaApi = {
   /** Enters the arena the first time; afterwards it updates your name and picture. */
   enter: (code: string, name: string, avatar: string) =>
     call('arena_enter', { p_code: code, p_name: name, p_avatar: avatar }),
+  /** Remembers that you opened the arena today. */
+  seen: () => call('arena_seen'),
+  admin: () => call<AdminState>('arena_admin'),
+  setRules: (rules: ArenaRules) => call('arena_set_rules', { p_rules: rules }),
+  unblock: (userId: string) => call('arena_unblock', { p_user: userId }),
   block: (userId: string) => call('arena_block', { p_user: userId }),
   newCode: () => call('arena_new_code'),
   create: (input: ChallengeInput) =>
@@ -102,7 +148,26 @@ export const arenaApi = {
       p_start: input.startDate,
       p_days: input.days,
       p_tasks: input.tasks,
-      p_share: input.share
+      p_share: input.share,
+      p_worship: input.isWorship
+    }),
+  createSeries: (input: SeriesInput) =>
+    call<string>('arena_create_series', {
+      p_title: input.title,
+      p_icon: input.icon,
+      p_start: input.startDate,
+      p_worship: input.isWorship,
+      p_steps: input.steps
+    }),
+  edit: (challengeId: string, input: ChallengeInput) =>
+    call('arena_edit', {
+      p_challenge: challengeId,
+      p_title: input.title,
+      p_icon: input.icon,
+      p_start: input.startDate,
+      p_days: input.days,
+      p_tasks: input.tasks,
+      p_worship: input.isWorship
     }),
   review: (challengeId: string, approve: boolean) =>
     call('arena_review', { p_challenge: challengeId, p_approve: approve }),

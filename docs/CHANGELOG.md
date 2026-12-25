@@ -13,6 +13,9 @@ All notable changes to this project are documented in this file.
 
 - The arena is now called مِرماح, with its own logo and home-screen icon, and 40 cartoon characters to pick from. No database change.
 
+- Arena lengths: جولة (1-7 days), شوط (8-30) and رحلة (31-90), each with its own limit of challenges at once and tasks a day, plus 30-day stations in the longest one. Series of 2 to 5 challenges that follow each other. Worship challenges with no ranking. Ready challenges for each length. Needs `20261228_arena_lengths.sql`, which must run before this version of the site goes live.
+- Owner pages in the arena: activity, people (search, remove, let back), rules, series, and editing a challenge.
+
 ### Changed
 - Arena redesign: four screens (today, challenges, ranking, me), drawn animals with a ring that has one dash per day, badges, and four looks each person picks for their own device.
 - The arena ranking combines commitment and the longest run instead of commitment alone (DEC-029).

@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowRight, Flag, ListChecks, Loader2, Trophy, UserRound } from 'lucide-react';
-import { arenaApi, entryLink, parseEntryLink, type ArenaState } from './api';
+import { arenaApi, entryLink, parseEntryLink, type ArenaState, type Tier } from './api';
+import { AdminScreens, type AdminPage } from './AdminScreens';
 import { ChallengeForm } from './ChallengeForm';
 import { ChallengeScreen } from './ChallengeScreen';
 import { ChallengesScreen } from './ChallengesScreen';
@@ -9,6 +10,9 @@ import { useLook } from './look';
 import { MeScreen } from './MeScreen';
 import { RankingScreen } from './RankingScreen';
 import { randomAvatar } from './Runner';
+import { SeriesForm } from './SeriesForm';
+import { SeriesScreen } from './SeriesScreen';
+import { seriesSteps } from './tiers';
 import { TodayScreen } from './TodayScreen';
 import { countDays, Field, ProfileFields, type ArenaContext, type RunAction } from './ui';
 import './arena.css';
@@ -114,7 +118,10 @@ const TABS = [
   { id: 'ME', label: 'أنا', icon: UserRound }
 ] as const;
 type Tab = (typeof TABS)[number]['id'];
-type View = { name: Tab } | { name: 'CREATE' } | { name: 'CHALLENGE'; id: string };
+type View =
+  | { name: Tab | 'CREATE' | 'CREATE_SERIES' }
+  | { name: 'CHALLENGE' | 'SERIES' | 'EDIT'; id: string }
+  | { name: 'ADMIN'; page: AdminPage };
 
 /**
  * The whole challenge arena. On the friends' page it fills the screen (`fullPage`);
@@ -131,7 +138,14 @@ export const ArenaPanel: React.FC<{
   const [rankedId, setRankedId] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const look = useLook();
+  const [tier, setTier] = useState<Tier>('SHORT');
   const top = useRef<HTMLDivElement>(null);
+
+  // Counted once a day. The owner sees rough times only, and people are told so where they pick a name.
+  const openedOn = state?.isMember ? state.today : null;
+  useEffect(() => {
+    if (openedOn) arenaApi.seen().catch(e => console.warn('Visit not counted:', e));
+  }, [openedOn]);
 
   const go = (next: View) => {
     setNotice(null);
@@ -174,6 +188,7 @@ export const ArenaPanel: React.FC<{
   } else {
     const context: ArenaContext = { state, busy, run };
     const published = state.challenges.filter(c => c.status === 'APPROVED');
+    const invite = () => void share('اختار تحدي وابدأه معانا في مِرماح');
     const open = (id: string) => go({ name: 'CHALLENGE', id });
     const back = (label: string, to: View) => (
       <button type="button" onClick={() => go(to)} className="min-h-[44px] flex items-center gap-2 font-bold cursor-pointer">
@@ -188,12 +203,21 @@ export const ArenaPanel: React.FC<{
         break;
       case 'CHALLENGES':
         content = (
-          <ChallengesScreen {...context} onOpen={open} onCreate={() => go({ name: 'CREATE' })} onInvite={() => void share('اختار تحدي وابدأه معانا في مِرماح')} />
+          <ChallengesScreen
+            {...context}
+            tier={tier}
+            onTier={setTier}
+            onOpen={open}
+            onOpenSeries={id => go({ name: 'SERIES', id })}
+            onEdit={id => go({ name: 'EDIT', id })}
+            onCreate={() => go({ name: 'CREATE' })}
+            onInvite={invite}
+          />
         );
         break;
       case 'RANKING': {
         const ranked = published
-          .filter(c => c.participants.some(p => p.userId === state.me) && challengePhase(c, state) !== 'UPCOMING')
+          .filter(c => !c.isWorship && c.participants.some(p => p.userId === state.me) && challengePhase(c, state) !== 'UPCOMING')
           .sort((a, b) => Number(challengePhase(a, state) === 'ENDED') - Number(challengePhase(b, state) === 'ENDED'));
         content = (
           <RankingScreen {...context} challenges={ranked} challenge={ranked.find(c => c.id === rankedId) ?? ranked[0]} onPick={setRankedId} onChoose={() => go({ name: 'CHALLENGES' })} />
@@ -205,6 +229,7 @@ export const ArenaPanel: React.FC<{
           <MeScreen
             {...context}
             onSignOut={onSignOut}
+            onAdmin={() => go({ name: 'ADMIN', page: 'HOME' })}
             onShareWeek={days => void share(days === 0 ? 'أنا في مِرماح. تيجي معايا؟' : `خلّصت ${countDays(days)} الأسبوع ده في مِرماح. تيجي معايا؟`)}
           />
         );
@@ -215,7 +240,8 @@ export const ArenaPanel: React.FC<{
             {back('التحديات', { name: 'CHALLENGES' })}
             <h1 className="arena-title text-[28px]">{state.isOwner ? 'نزّل تحدي' : 'اقترح تحدي'}</h1>
             <ChallengeForm
-              isProposal={!state.isOwner}
+              mode={state.isOwner ? 'POST' : 'PROPOSE'}
+              rules={state.rules}
               today={state.today}
               busy={busy}
               onSubmit={input => {
@@ -228,6 +254,74 @@ export const ArenaPanel: React.FC<{
           </>
         );
         break;
+      case 'CREATE_SERIES':
+        content = (
+          <>
+            {back('إدارة مِرماح', { name: 'ADMIN', page: 'HOME' })}
+            <h1 className="arena-title text-[28px]">سلسلة جديدة</h1>
+            <SeriesForm
+              today={state.today}
+              busy={busy}
+              onSubmit={input => {
+                let id = '';
+                void run(async () => {
+                  id = await arenaApi.createSeries(input);
+                }).then(created => created && go({ name: 'SERIES', id }));
+              }}
+            />
+          </>
+        );
+        break;
+      case 'ADMIN':
+        content = (
+          <AdminScreens
+            {...context}
+            page={view.page}
+            onPage={page => go({ name: 'ADMIN', page })}
+            onLeave={() => go({ name: 'ME' })}
+            onProposals={() => go({ name: 'CHALLENGES' })}
+            onSeries={() => go({ name: 'CREATE_SERIES' })}
+            onInvite={invite}
+            onOpen={open}
+          />
+        );
+        break;
+      case 'SERIES':
+        content = (
+          <SeriesScreen {...context} title={state.series[view.id]} steps={seriesSteps(view.id, state)} onBack={() => go({ name: 'CHALLENGES' })} onOpen={open} />
+        );
+        break;
+      case 'EDIT': {
+        const target = state.challenges.find(c => c.id === view.id);
+        const isPublished = target?.status === 'APPROVED';
+        const done: View = isPublished ? { name: 'CHALLENGE', id: view.id } : { name: 'CHALLENGES' };
+        content = (
+          <>
+            {back('ارجع', done)}
+            <h1 className="arena-title text-[28px]">عدّل التحدي</h1>
+            {target && (
+              <ChallengeForm
+                mode={isPublished ? 'EDIT_PUBLISHED' : 'EDIT_PROPOSAL'}
+                today={state.today}
+                busy={busy}
+                rules={state.rules}
+                initial={{
+                  title: target.title,
+                  icon: target.icon,
+                  days: target.durationDays,
+                  // An old proposal can only start from today on.
+                  startDate: !isPublished && target.startDate < state.today ? state.today : target.startDate,
+                  tasks: target.tasks.map(t => t.title),
+                  isWorship: target.isWorship,
+                  share: false
+                }}
+                onSubmit={input => void run(() => arenaApi.edit(target.id, input)).then(saved => saved && go(done))}
+              />
+            )}
+          </>
+        );
+        break;
+      }
       case 'CHALLENGE': {
         const challenge = published.find(c => c.id === view.id);
         content = challenge ? (
@@ -236,7 +330,10 @@ export const ArenaPanel: React.FC<{
             {...context}
             challenge={challenge}
             onBack={() => go({ name: 'CHALLENGES' })}
-            onShare={() => void share(`أنا في تحدي "${challenge.title}". تيجي معايا؟`, challenge.id)}
+            // An invitation to worship does not say that you are in it.
+            onShare={() => void share(challenge.isWorship ? `تحدي "${challenge.title}" مفتوح للكل في مِرماح.` : `أنا في تحدي "${challenge.title}". تيجي معايا؟`, challenge.id)}
+            onEdit={() => go({ name: 'EDIT', id: challenge.id })}
+            onSeries={() => go({ name: 'SERIES', id: challenge.seriesId! })}
             onRanking={() => {
               setRankedId(challenge.id);
               go({ name: 'RANKING' });
@@ -252,7 +349,11 @@ export const ArenaPanel: React.FC<{
     }
   }
 
-  const tab: Tab = view.name === 'CREATE' || view.name === 'CHALLENGE' ? 'CHALLENGES' : view.name;
+  const tab: Tab = view.name === 'ADMIN' || view.name === 'CREATE_SERIES'
+    ? 'ME'
+    : view.name === 'CREATE' || view.name === 'EDIT' || view.name === 'CHALLENGE' || view.name === 'SERIES'
+      ? 'CHALLENGES'
+      : view.name;
   const menu = state?.isMember && (
     <nav aria-label="أقسام الساحة" className={`arena-nav ${fullPage ? 'arena-nav-page' : 'arena-nav-inside'}`}>
       {TABS.map(({ id, label, icon: Icon }) => (

@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
-import { Check, RotateCcw, Share2, Trophy, Zap } from 'lucide-react';
+import { Check, ChevronLeft, Milestone, RotateCcw, Settings2, Share2, Trophy, Zap } from 'lucide-react';
 import { arenaApi } from './api';
 import { challengePhase, measure } from './compliance';
 import { LOOKS, setLook, useLook } from './look';
 import { Runner } from './Runner';
+import { stationsOf } from './tiers';
 import { myWeek } from './TodayScreen';
 import { count, ProfileFields, type ArenaContext } from './ui';
 
@@ -43,45 +44,7 @@ const EditProfile: React.FC<ArenaContext & { onDone: () => void }> = ({ state, b
   );
 };
 
-const Admin: React.FC<ArenaContext> = ({ state, busy, run }) => {
-  const others = Object.entries(state.people).filter(([id]) => id !== state.me);
-  return (
-    <section className="arena-panel space-y-3">
-      <h2 className="font-bold">إدارة الساحة</h2>
-      <p className="text-sm text-[var(--muted)]">{others.length === 0 ? 'لسه محدش دخل غيرك.' : `معاك ${count(others.length, 'شخص واحد', 'شخصين', 'أشخاص', 'شخص')}`}</p>
-      <ul className="max-h-80 overflow-y-auto">
-        {others.map(([id, person]) => (
-          <li key={id} className="flex items-center gap-3 min-h-[52px]">
-            <Runner avatar={person.avatar} size={36} />
-            <span className="flex-1 truncate">{person.name}</span>
-            <button
-              type="button"
-              disabled={busy}
-              onClick={() => {
-                if (window.confirm(`تخرّج ${person.name} من الساحة؟ الحساب ده مش هيقدر يدخل تاني.`)) void run(() => arenaApi.block(id));
-              }}
-              className="min-h-[44px] px-2 text-sm font-bold text-[var(--danger)] cursor-pointer"
-            >
-              خرّجه
-            </button>
-          </li>
-        ))}
-      </ul>
-      <button
-        type="button"
-        disabled={busy}
-        onClick={() => {
-          if (window.confirm('تغيّر لينك الدخول؟ اللينك القديم هيقف، واللي جوه هيفضلوا جوه.')) void run(arenaApi.newCode);
-        }}
-        className="arena-btn arena-btn-line w-full"
-      >
-        غيّر لينك الدخول
-      </button>
-    </section>
-  );
-};
-
-export const MeScreen: React.FC<ArenaContext & { onShareWeek: (days: number) => void; onSignOut?: () => void }> = ({ onShareWeek, onSignOut, ...context }) => {
+export const MeScreen: React.FC<ArenaContext & { onShareWeek: (days: number) => void; onAdmin: () => void; onSignOut?: () => void }> = ({ onShareWeek, onAdmin, onSignOut, ...context }) => {
   const { state } = context;
   const look = useLook();
   const [editing, setEditing] = useState(false);
@@ -97,8 +60,10 @@ export const MeScreen: React.FC<ArenaContext & { onShareWeek: (days: number) => 
   const running = joined.length - ended;
   const longest = Math.max(0, ...joined.map(j => j.all.longest));
   const finishedDays = new Set(joined.flatMap(j => j.participant.completedDays)).size;
+  const stations = joined.flatMap(j => stationsOf(j.challenge, j.participant.completedDays, state)).filter(s => s.state === 'DONE').length;
   const cameBack = joined.some(j => /[rm]f*d/.test(j.all.ring.join('')));
   const week = myWeek(state);
+  const waiting = state.challenges.filter(c => c.status === 'PENDING').length;
 
   return (
     <>
@@ -111,6 +76,15 @@ export const MeScreen: React.FC<ArenaContext & { onShareWeek: (days: number) => 
         </button>
       </header>
       {editing && <EditProfile {...context} onDone={() => setEditing(false)} />}
+
+      {state.isOwner && (
+        <button type="button" onClick={onAdmin} className="arena-btn arena-btn-line w-full !min-h-[64px] !justify-between text-start">
+          <Settings2 className="w-6 h-6 text-[var(--accent)]" aria-hidden="true" />
+          <span className="flex-1">إدارة مِرماح</span>
+          {waiting > 0 && <span className="min-w-7 h-7 px-2 rounded-full bg-[var(--accent)] text-[var(--on)] text-sm grid place-items-center" aria-label={`${waiting} مستنيين موافقتك`}>{waiting}</span>}
+          <ChevronLeft className="w-5 h-5 text-[var(--muted)]" aria-hidden="true" />
+        </button>
+      )}
 
       <dl className="arena-panel !px-0 grid grid-cols-3 text-center">
         {[[state.points, 'نقطة'], [longest, 'أطول فترة بالأيام'], [ended, ended === 1 ? 'تحدي خلص' : 'تحديات خلصت']].map(([value, label], i) => (
@@ -128,6 +102,9 @@ export const MeScreen: React.FC<ArenaContext & { onShareWeek: (days: number) => 
           <Badge label="7 أيام ورا بعض" earned={longest >= 7} icon={<Zap className="w-7 h-7" />} />
           <Badge label="رجعت بعد يوم فات" earned={cameBack} icon={<RotateCcw className="w-7 h-7" />} />
           <Badge label="30 يوم مخلّصين" earned={finishedDays >= 30} icon={<Trophy className="w-7 h-7" />} />
+          {[1, 2, 3].map(n => (
+            <Badge key={n} label={['أول محطة', 'تاني محطة', 'تالت محطة'][n - 1]} earned={stations >= n} icon={<Milestone className="w-7 h-7" />} />
+          ))}
         </ul>
       </section>
 
@@ -154,7 +131,6 @@ export const MeScreen: React.FC<ArenaContext & { onShareWeek: (days: number) => 
         <Share2 className="w-5 h-5" />
         <span>شارك أسبوعك</span>
       </button>
-      {state.isOwner && <Admin {...context} />}
       {onSignOut && (
         <button type="button" onClick={onSignOut} className="mx-auto block min-h-[44px] px-4 text-[15px] font-semibold text-[var(--muted)] cursor-pointer">
           خروج
