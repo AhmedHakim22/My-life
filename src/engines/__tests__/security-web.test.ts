@@ -41,9 +41,9 @@ describe('the code', () => {
 
 describe('signing in', () => {
   it('refuses passwords that are easy to guess', () => {
-    for (const p of ['12345678', '87654321', 'aaaaaaaa', '11112222', 'abcdefgh', 'password', 'Password123', 'qwerty12', 'ahmed2026']) expect(isEasyPassword(p), p).toBe(true);
+    for (const p of ['123456', '654321', '111111', '121212', '123123', '112233', '12345678', '87654321', 'aaaaaaaa', '11112222', 'abcdefgh', 'password', 'Password123', 'qwerty12', 'ahmed2026']) expect(isEasyPassword(p), p).toBe(true);
     expect(isEasyPassword('karim.ali99', 'karim.ali@example.test')).toBe(true);
-    for (const p of ['قهوة الصبح ع البلكونة', 'blue river 42 stones', 'ahmed likes long walks', 'v9K!tq2Lx']) expect(isEasyPassword(p, 'karim@example.test'), p).toBe(false);
+    for (const p of ['قهوة الصبح ع البلكونة', 'blue river 42 stones', 'ahmed likes long walks', 'v9K!tq2Lx', '483920', '277292']) expect(isEasyPassword(p, 'karim@example.test'), p).toBe(false);
   });
 
   it('does not show what the server said when it is unexpected', () => {

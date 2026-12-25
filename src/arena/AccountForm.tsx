@@ -161,12 +161,12 @@ export const AccountForm: React.FC<{ code: string; onDone: () => void }> = ({ co
               <input dir="ltr" required autoComplete="off" autoCapitalize="characters" placeholder="XXXX-XXXX-XXXX" value={recovery} onChange={e => setRecovery(e.target.value)} className="arena-input" />
             </Field>
           )}
-          <Field label={step === 'FORGOT' ? 'كلمة سر جديدة، 8 حروف أو أكتر' : isNew ? 'كلمة سر، 8 حروف أو أكتر' : 'كلمة السر'}>
+          <Field label={step === 'FORGOT' ? 'كلمة سر جديدة، من 6 حروف أو أرقام' : isNew ? 'كلمة سر، من 6 حروف أو أرقام' : 'كلمة السر'}>
             <input
               type={showPassword ? 'text' : 'password'}
               dir="ltr"
               required
-              minLength={isNew ? 8 : undefined}
+              minLength={isNew ? 6 : undefined}
               maxLength={72}
               autoComplete={isNew ? 'new-password' : 'current-password'}
               value={password}

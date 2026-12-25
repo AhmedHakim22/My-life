@@ -124,6 +124,13 @@ describe('arena functions check who is calling', () => {
 });
 
 describe('recovery code', () => {
+  it('takes a password of 6 and refuses 5', async () => {
+    const right = (await as(FRIEND, 'select public.arena_new_recovery() code')).rows[0].code;
+    const recoverWith = (password: string) => as(VISITOR, 'select public.arena_recover($1, $2, $3) code', ['p2@example.test', right, password]);
+    expect((await recoverWith('48392')).error).toBe('BAD_PASSWORD');
+    expect((await recoverWith('483920')).rows[0].code).toMatch(/-/);
+  });
+
   const recover = (code: string, ip: string, forwarded = '') =>
     as(VISITOR, 'select public.arena_recover($1, $2, $3) code', ['p2@example.test', code, 'a new long password'], { 'cf-connecting-ip': ip, 'x-forwarded-for': forwarded });
 

@@ -1,6 +1,7 @@
 -- =============================================================================
 -- MASAAR arena: a limit on wrong recovery codes. After 10 wrong tries from one
--- connection in 15 minutes, that connection waits.
+-- connection in 15 minutes, that connection waits. A password may now have 6
+-- characters, as in Supabase's own setting.
 --
 -- Run AFTER 20261231_arena_commitment.sql, and after the site that understands an
 -- empty answer is live. It removes no rows. Safe to run more than once.
@@ -31,7 +32,7 @@ AS $$
     FROM (SELECT coalesce(nullif(current_setting('request.headers', TRUE), ''), '{}')::jsonb AS h) AS given
 $$;
 
--- Same as before, except that a wrong code returns NULL. An exception would also undo the count.
+-- Same as before, except for the length and that a wrong code returns NULL. An exception would also undo the count.
 CREATE OR REPLACE FUNCTION public.arena_recover(p_email TEXT, p_code TEXT, p_password TEXT) RETURNS TEXT
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = ''
 AS $$
@@ -39,7 +40,7 @@ DECLARE
     person UUID;
     visitor TEXT := private.arena_connection();
 BEGIN
-    IF p_password IS NULL OR length(p_password) < 8 OR octet_length(p_password) > 72 THEN RAISE EXCEPTION 'BAD_PASSWORD'; END IF;
+    IF p_password IS NULL OR length(p_password) < 6 OR octet_length(p_password) > 72 THEN RAISE EXCEPTION 'BAD_PASSWORD'; END IF;
     -- One at a time for each connection, so tries sent together are all counted.
     PERFORM pg_advisory_xact_lock(hashtextextended(visitor, 0));
     IF (SELECT count(*) FROM private.arena_wrong_codes WHERE connection = visitor AND tried_at > now() - INTERVAL '15 minutes') >= 10 THEN
