@@ -4,7 +4,7 @@ import type { ArenaRules, ChallengeInput } from './api';
 import { addDays } from './compliance';
 import { PRESETS, type ArenaPreset } from './presets';
 import { tierOf, TIERS } from './tiers';
-import { count, Field, ShareToggle, WorshipToggle } from './ui';
+import { count, Field, WorshipToggle } from './ui';
 
 export const ICONS = ['🔥', '📚', '📖', '🏃', '💪', '🌅', '🌙', '🎯'];
 
@@ -45,7 +45,6 @@ export const ChallengeForm: React.FC<{
   const [days, setDays] = useState(initial?.days ?? 7);
   const [startDate, setStartDate] = useState(initial?.startDate ?? today);
   const [tasks, setTasks] = useState(initial?.tasks ?? ['']);
-  const [share, setShare] = useState(false);
   const [isWorship, setIsWorship] = useState(initial?.isWorship ?? false);
 
   const isPublished = mode === 'EDIT_PUBLISHED';
@@ -63,13 +62,13 @@ export const ChallengeForm: React.FC<{
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    onSubmit({ title, icon, startDate, days, tasks: isPublished ? tasks : tasks.filter(t => t.trim()), share: share && !isWorship, isWorship });
+    onSubmit({ title, icon, startDate, days, tasks: isPublished ? tasks : tasks.filter(t => t.trim()), isWorship });
   };
 
   return (
     <form onSubmit={handleSubmit} className="space-y-5">
       {isPublished ? (
-        <p className="arena-panel text-[15px] leading-relaxed">التحدي نزل للناس، فمدته وعدد مهامه ثابتين. تقدر تغيّر الكلام{started ? '.' : ' ويوم البداية.'}</p>
+        <p className="arena-panel text-[15px] leading-relaxed">الناس دخلت التحدي، فمينفعش تغيّر مدته أو عدد مهامه. تقدر تغيّر الكلام{started ? '.' : ' ويوم البداية.'}</p>
       ) : (
         <>
           <div role="group" aria-label="مدة التحدي" className="grid grid-cols-3 gap-2">
@@ -174,9 +173,8 @@ export const ChallengeForm: React.FC<{
       <IconPicker picked={icon} onPick={setIcon} />
       {!isPublished && <WorshipToggle checked={isWorship} onChange={setIsWorship} />}
       {mode === 'PROPOSE' && (
-        <p className="text-sm text-[var(--muted)]">اقتراحك بيروح لصاحب الساحة، ولما يوافق بينزل للكل. لو وافق بعد يوم البداية، التحدي بيبدأ من يوم الموافقة.</p>
+        <p className="text-sm text-[var(--muted)]">صاحب مِرماح هيشوف اقتراحك الأول، ولما يوافق هينزل للكل.</p>
       )}
-      {mode === 'POST' && !isWorship && <ShareToggle checked={share} onChange={setShare} />}
 
       <button type="submit" disabled={busy || tasks.length > maxTasks} className="arena-btn arena-btn-main w-full">{SUBMIT[mode]}</button>
     </form>

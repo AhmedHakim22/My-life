@@ -1,29 +1,35 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowRight, Flag, ListChecks, Loader2, Trophy, UserRound } from 'lucide-react';
 import { arenaApi, entryLink, parseEntryLink, type ArenaState, type Tier } from './api';
+import { applyTick, keepTick, sendTick, waitingTicks, type Tick } from './outbox';
 import { AdminScreens, type AdminPage } from './AdminScreens';
 import { ChallengeForm } from './ChallengeForm';
 import { ChallengeScreen } from './ChallengeScreen';
 import { ChallengesScreen } from './ChallengesScreen';
 import { challengePhase } from './compliance';
 import { useLook } from './look';
+import { KitForm } from './KitForm';
+import { KitScreen } from './KitScreen';
 import { MeScreen } from './MeScreen';
 import { RankingScreen } from './RankingScreen';
 import { randomAvatar } from './Runner';
 import { SeriesForm } from './SeriesForm';
 import { SeriesScreen } from './SeriesScreen';
-import { seriesSteps } from './tiers';
+import { kitParts, seriesSteps } from './tiers';
 import { TodayScreen } from './TodayScreen';
 import { countDays, Field, ProfileFields, type ArenaContext, type RunAction } from './ui';
 import './arena.css';
 
 const REFRESH_MS = 180000;
+const withTicks = (state: ArenaState | null): ArenaState | null => state && waitingTicks(state.me).reduce(applyTick, state);
 
 /** Loads the arena and keeps it fresh while the page is visible. */
 function useArena() {
   const [state, setState] = useState<ArenaState | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [offline, setOffline] = useState(false);
+  const sending = useRef(new Set<string>());
   const latest = useRef(0);
   const confirmed = useRef<ArenaState | null>(null);
   const waiting = useRef(0);
@@ -36,12 +42,58 @@ function useArena() {
       // A slow older answer must not replace a newer one, or a tick that is still being saved.
       if (request !== latest.current || waiting.current > 0) return;
       confirmed.current = next;
-      setState(next);
+      setState(withTicks(next));
       if (!quiet) setError(null);
+      flush.current(next.me);
     } catch (e) {
       if (!quiet && request === latest.current) setError((e as Error).message);
     }
   }, []);
+
+  /** Sends one kept tick after everything before it. true unless the server refused it. */
+  const deliver = useCallback(
+    async (tick: Tick): Promise<boolean> => {
+      sending.current.add(tick.id);
+      waiting.current++;
+      const result = queue.current.then(() => sendTick(tick));
+      queue.current = result.catch(() => undefined);
+      let problem: string | null = null;
+      let saved = false;
+      try {
+        saved = await result;
+        setOffline(!saved);
+      } catch (e) {
+        problem = (e as Error).message;
+      }
+      sending.current.delete(tick.id);
+      waiting.current--;
+      if (waiting.current === 0) {
+        if (problem) setState(withTicks(confirmed.current));
+        if (saved || problem) await refresh(true);
+      }
+      if (problem) setError(problem);
+      return problem === null;
+    },
+    [refresh]
+  );
+
+  // Ticks made without a connection, or just before the page was closed.
+  const flush = useRef<(user: string) => void>(() => {});
+  flush.current = user => {
+    for (const tick of waitingTicks(user)) if (!sending.current.has(tick.id)) void deliver(tick);
+  };
+
+  const tick = useCallback<ArenaContext['tick']>(
+    input => {
+      if (!confirmed.current) return Promise.resolve(false);
+      const kept: Tick = { ...input, id: crypto.randomUUID(), user: confirmed.current.me };
+      setError(null);
+      keepTick(kept);
+      setState(s => s && applyTick(s, kept));
+      return deliver(kept);
+    },
+    [deliver]
+  );
 
   useEffect(() => {
     void refresh(false);
@@ -50,10 +102,12 @@ function useArena() {
     };
     const timer = window.setInterval(refreshIfVisible, REFRESH_MS);
     document.addEventListener('visibilitychange', refreshIfVisible);
+    window.addEventListener('online', refreshIfVisible);
     return () => {
       latest.current++;
       window.clearInterval(timer);
       document.removeEventListener('visibilitychange', refreshIfVisible);
+      window.removeEventListener('online', refreshIfVisible);
     };
   }, [refresh]);
 
@@ -74,7 +128,7 @@ function useArena() {
       }
       waiting.current--;
       if (waiting.current === 0) {
-        if (problem) setState(confirmed.current);
+        if (problem) setState(withTicks(confirmed.current));
         await refresh(problem !== null);
       }
       if (problem) setError(problem);
@@ -84,7 +138,7 @@ function useArena() {
     [refresh]
   );
 
-  return { state, error, busy, run, retry: () => refresh(false) };
+  return { state, error, busy, offline, run, tick, retry: () => refresh(false) };
 }
 
 const EnterForm: React.FC<ArenaContext & { initialCode: string }> = ({ state, busy, run, initialCode }) => {
@@ -99,14 +153,14 @@ const EnterForm: React.FC<ArenaContext & { initialCode: string }> = ({ state, bu
       }}
       className="arena-panel space-y-5"
     >
-      <h2 className="arena-title text-2xl">فاضل اسمك وشخصيتك</h2>
+      <h2 className="arena-title text-2xl">إنت مين؟</h2>
       {!state.isOwner && (
-        <Field label="لينك الدخول">
+        <Field label="لينك الدعوة">
           <input required dir="ltr" value={link} onChange={e => setLink(e.target.value)} className="arena-input" />
         </Field>
       )}
       <ProfileFields name={name} avatar={avatar} onName={setName} onAvatar={setAvatar} />
-      <button type="submit" disabled={busy} className="arena-btn arena-btn-main w-full">ادخل الساحة</button>
+      <button type="submit" disabled={busy} className="arena-btn arena-btn-main w-full">يلا نبدأ</button>
     </form>
   );
 };
@@ -119,9 +173,19 @@ const TABS = [
 ] as const;
 type Tab = (typeof TABS)[number]['id'];
 type View =
-  | { name: Tab | 'CREATE' | 'CREATE_SERIES' }
-  | { name: 'CHALLENGE' | 'SERIES' | 'EDIT'; id: string }
+  | { name: Tab | 'CREATE' | 'CREATE_SERIES' | 'CREATE_KIT' }
+  | { name: 'CHALLENGE' | 'SERIES' | 'KIT' | 'EDIT'; id: string }
   | { name: 'ADMIN'; page: AdminPage };
+
+/** Kept in the browser's own history, so the phone's back button goes back one screen. */
+interface Place {
+  view: View;
+  before: View | null;
+}
+const placeNow = (): Place | undefined => window.history.state?.mermah;
+const savePlace = (place: Place, method: 'pushState' | 'replaceState') => window.history[method]({ mermah: place }, '');
+const same = (a: View, b: View) => JSON.stringify(a) === JSON.stringify(b);
+const isForm = (view: View) => view.name.startsWith('CREATE') || view.name === 'EDIT';
 
 /**
  * The whole challenge arena. On the friends' page it fills the screen (`fullPage`);
@@ -133,8 +197,10 @@ export const ArenaPanel: React.FC<{
   fullPage?: boolean;
   onSignOut?: () => void;
 }> = ({ entryCode = '', openChallengeId = null, fullPage = false, onSignOut }) => {
-  const { state, error, busy, run, retry } = useArena();
-  const [view, setView] = useState<View>(openChallengeId ? { name: 'CHALLENGE', id: openChallengeId } : { name: 'TODAY' });
+  const { state, error, busy, offline, run, tick, retry } = useArena();
+  const [view, setView] = useState<View>(
+    () => (fullPage && placeNow()?.view) || (openChallengeId ? { name: 'CHALLENGE', id: openChallengeId } : { name: 'TODAY' })
+  );
   const [rankedId, setRankedId] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const look = useLook();
@@ -147,11 +213,38 @@ export const ArenaPanel: React.FC<{
     if (openedOn) arenaApi.seen().catch(e => console.warn('Visit not counted:', e));
   }, [openedOn]);
 
-  const go = (next: View) => {
+  const show = (next: View) => {
     setNotice(null);
     setView(next);
     if (fullPage) window.scrollTo(0, 0);
     else top.current?.scrollIntoView({ block: 'start' });
+  };
+
+  useEffect(() => {
+    if (!fullPage) return;
+    if (!placeNow()) savePlace({ view, before: null }, 'replaceState');
+    const onBack = () => show(placeNow()?.view ?? { name: 'TODAY' });
+    window.addEventListener('popstate', onBack);
+    return () => window.removeEventListener('popstate', onBack);
+  }, [fullPage]);
+
+  const go = (next: View) => {
+    if (fullPage && !same(next, view)) {
+      const before = placeNow()?.before ?? null;
+      // Going back must never reopen a form that was already sent.
+      if (isForm(view)) {
+        if (before && same(before, next)) return window.history.back();
+        savePlace({ view: next, before }, 'replaceState');
+      } else savePlace({ view: next, before: view }, 'pushState');
+    }
+    show(next);
+  };
+
+  /** The page's own back button. It uses the phone's history when that leads to the same place. */
+  const up = (to: View) => {
+    const before = placeNow()?.before;
+    if (fullPage && before && same(before, to)) window.history.back();
+    else go(to);
   };
 
   const share = async (text: string, challengeId?: string) => {
@@ -181,17 +274,24 @@ export const ArenaPanel: React.FC<{
   } else if (!state.isMember) {
     content = (
       <>
-        <EnterForm state={state} busy={busy} run={run} initialCode={entryCode} />
+        {state.removed && (
+          <section role="status" className="arena-panel space-y-2">
+            <h2 className="arena-title text-2xl">{state.removed.canReturn ? 'خرجت من مِرماح' : 'حسابك موقوف'}</h2>
+            {state.removed.reason && <p className="font-semibold break-words">السبب: {state.removed.reason}</p>}
+            <p className="text-[15px] text-[var(--muted)]">{state.removed.canReturn ? 'صلّح السبب، وارجع بلينك الدعوة.' : 'لو شايف إن ده غلط، كلّم اللي بعتلك الدعوة.'}</p>
+          </section>
+        )}
+        {(!state.removed || state.removed.canReturn) && <EnterForm state={state} busy={busy} run={run} tick={tick} initialCode={entryCode} />}
         {onSignOut && <button type="button" onClick={onSignOut} className="mx-auto block min-h-[44px] px-4 font-semibold text-[var(--muted)] cursor-pointer">خروج</button>}
       </>
     );
   } else {
-    const context: ArenaContext = { state, busy, run };
+    const context: ArenaContext = { state, busy, run, tick };
     const published = state.challenges.filter(c => c.status === 'APPROVED');
     const invite = () => void share('اختار تحدي وابدأه معانا في مِرماح');
     const open = (id: string) => go({ name: 'CHALLENGE', id });
     const back = (label: string, to: View) => (
-      <button type="button" onClick={() => go(to)} className="min-h-[44px] flex items-center gap-2 font-bold cursor-pointer">
+      <button type="button" onClick={() => up(to)} className="min-h-[44px] flex items-center gap-2 font-bold cursor-pointer">
         <ArrowRight className="w-5 h-5" />
         <span>{label}</span>
       </button>
@@ -199,7 +299,7 @@ export const ArenaPanel: React.FC<{
 
     switch (view.name) {
       case 'TODAY':
-        content = <TodayScreen {...context} onOpen={open} onChoose={() => go({ name: 'CHALLENGES' })} />;
+        content = <TodayScreen {...context} onOpen={open} onChoose={() => go({ name: 'CHALLENGES' })} onProtect={() => go({ name: 'ME' })} />;
         break;
       case 'CHALLENGES':
         content = (
@@ -209,6 +309,7 @@ export const ArenaPanel: React.FC<{
             onTier={setTier}
             onOpen={open}
             onOpenSeries={id => go({ name: 'SERIES', id })}
+            onOpenKit={id => go({ name: 'KIT', id })}
             onEdit={id => go({ name: 'EDIT', id })}
             onCreate={() => go({ name: 'CREATE' })}
             onInvite={invite}
@@ -272,15 +373,35 @@ export const ArenaPanel: React.FC<{
           </>
         );
         break;
+      case 'CREATE_KIT':
+        content = (
+          <>
+            {back('إدارة مِرماح', { name: 'ADMIN', page: 'HOME' })}
+            <h1 className="arena-title text-[28px]">طقم جديد</h1>
+            <KitForm
+              today={state.today}
+              rules={state.rules}
+              busy={busy}
+              onSubmit={input => {
+                let id = '';
+                void run(async () => {
+                  id = await arenaApi.createKit(input);
+                }).then(created => created && go({ name: 'KIT', id }));
+              }}
+            />
+          </>
+        );
+        break;
       case 'ADMIN':
         content = (
           <AdminScreens
             {...context}
             page={view.page}
-            onPage={page => go({ name: 'ADMIN', page })}
-            onLeave={() => go({ name: 'ME' })}
+            onPage={page => (page === 'HOME' ? up : go)({ name: 'ADMIN', page })}
+            onLeave={() => up({ name: 'ME' })}
             onProposals={() => go({ name: 'CHALLENGES' })}
             onSeries={() => go({ name: 'CREATE_SERIES' })}
+            onKit={() => go({ name: 'CREATE_KIT' })}
             onInvite={invite}
             onOpen={open}
           />
@@ -288,8 +409,11 @@ export const ArenaPanel: React.FC<{
         break;
       case 'SERIES':
         content = (
-          <SeriesScreen {...context} title={state.series[view.id]} steps={seriesSteps(view.id, state)} onBack={() => go({ name: 'CHALLENGES' })} onOpen={open} />
+          <SeriesScreen {...context} title={state.series[view.id]} steps={seriesSteps(view.id, state)} onBack={() => up({ name: 'CHALLENGES' })} onOpen={open} />
         );
+        break;
+      case 'KIT':
+        content = <KitScreen {...context} title={state.kits[view.id]} parts={kitParts(view.id, state)} onBack={() => up({ name: 'CHALLENGES' })} onOpen={open} />;
         break;
       case 'EDIT': {
         const target = state.challenges.find(c => c.id === view.id);
@@ -312,8 +436,7 @@ export const ArenaPanel: React.FC<{
                   // An old proposal can only start from today on.
                   startDate: !isPublished && target.startDate < state.today ? state.today : target.startDate,
                   tasks: target.tasks.map(t => t.title),
-                  isWorship: target.isWorship,
-                  share: false
+                  isWorship: target.isWorship
                 }}
                 onSubmit={input => void run(() => arenaApi.edit(target.id, input)).then(saved => saved && go(done))}
               />
@@ -329,11 +452,12 @@ export const ArenaPanel: React.FC<{
             key={challenge.id}
             {...context}
             challenge={challenge}
-            onBack={() => go({ name: 'CHALLENGES' })}
+            onBack={() => up({ name: 'CHALLENGES' })}
             // An invitation to worship does not say that you are in it.
             onShare={() => void share(challenge.isWorship ? `تحدي "${challenge.title}" مفتوح للكل في مِرماح.` : `أنا في تحدي "${challenge.title}". تيجي معايا؟`, challenge.id)}
             onEdit={() => go({ name: 'EDIT', id: challenge.id })}
             onSeries={() => go({ name: 'SERIES', id: challenge.seriesId! })}
+            onKit={() => go({ name: 'KIT', id: challenge.kitId! })}
             onRanking={() => {
               setRankedId(challenge.id);
               go({ name: 'RANKING' });
@@ -349,13 +473,13 @@ export const ArenaPanel: React.FC<{
     }
   }
 
-  const tab: Tab = view.name === 'ADMIN' || view.name === 'CREATE_SERIES'
+  const tab: Tab = view.name === 'ADMIN' || view.name === 'CREATE_SERIES' || view.name === 'CREATE_KIT'
     ? 'ME'
-    : view.name === 'CREATE' || view.name === 'EDIT' || view.name === 'CHALLENGE' || view.name === 'SERIES'
+    : view.name === 'CREATE' || view.name === 'EDIT' || view.name === 'CHALLENGE' || view.name === 'SERIES' || view.name === 'KIT'
       ? 'CHALLENGES'
       : view.name;
   const menu = state?.isMember && (
-    <nav aria-label="أقسام الساحة" className={`arena-nav ${fullPage ? 'arena-nav-page' : 'arena-nav-inside'}`}>
+    <nav aria-label="أقسام مِرماح" className={`arena-nav ${fullPage ? 'arena-nav-page' : 'arena-nav-inside'}`}>
       {TABS.map(({ id, label, icon: Icon }) => (
         <button
           key={id}
@@ -376,6 +500,7 @@ export const ArenaPanel: React.FC<{
       <div className="space-y-5">
         {!fullPage && menu}
         {error && <p role="alert" className="rounded-[18px] p-3.5 font-bold bg-[var(--danger)] text-[var(--bg)]">{error}</p>}
+        {offline && <p role="status" className="rounded-[18px] p-3.5 font-semibold bg-[var(--raise)]">مفيش نت. علاماتك محفوظة على الموبايل، وهتتبعت لوحدها أول ما النت يرجع.</p>}
         {notice && <p role="status" className="rounded-[18px] p-3.5 font-bold bg-[var(--accent)] text-[var(--on)] break-words select-text">{notice}</p>}
         {content}
       </div>

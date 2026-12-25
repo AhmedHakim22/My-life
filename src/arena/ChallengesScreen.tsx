@@ -1,28 +1,28 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { ChevronLeft, Lock, Plus } from 'lucide-react';
 import { arenaApi, type ArenaChallenge, type Tier } from './api';
-import { challengePhase, daysBetween, measure } from './compliance';
+import { challengePhase, daysBetween, lastDay, measure } from './compliance';
 import { ProposalCard } from './ProposalCard';
 import { Runner } from './Runner';
-import { busyUntil, lockedBy, mineInTier, seriesSteps, shortDate, TIERS } from './tiers';
-import { count, describeTiming, ShareToggle, WORSHIP_NOTE, type ArenaContext } from './ui';
+import { busyUntil, kitParts, lockedBy, mineInTier, seriesSteps, shortDate, tierOf, TIERS } from './tiers';
+import { count, countDays, describeTiming, WORSHIP_NOTE, type ArenaContext } from './ui';
 
 const RULES: Record<Tier, string> = {
-  SHORT: 'كل يوم محسوب، ومفيش يوم راحة.',
-  MEDIUM: 'ليك يوم راحة كل أسبوع، والترتيب بيبدأ من جديد كل سبت.',
-  LONG: 'حاجة صغيرة كل يوم، ومحطة كل 30 يوم. وليك يوم راحة كل أسبوع.'
+  SHORT: 'قصيرة وسريعة، ومن غير يوم راحة.',
+  MEDIUM: 'أطول شوية، وليك يوم راحة كل أسبوع.',
+  LONG: 'حاجة صغيرة كل يوم، وليك يوم راحة كل أسبوع.'
 };
 
 const joinLabel = (c: ArenaChallenge, booking: boolean): string =>
   booking ? 'احجز مكانك' : c.peopleCount === 0 ? 'ابدأه إنت' : `انضم مع ${count(c.peopleCount, 'واحد', 'اتنين', 'أشخاص', 'شخص')}`;
 
 /** Joins a challenge, or says exactly why it is closed to you now. */
-export const JoinButton: React.FC<ArenaContext & { challenge: ArenaChallenge; share?: boolean; onJoined?: () => void }> = ({
+export const JoinButton: React.FC<ArenaContext & { challenge: ArenaChallenge; quiet?: boolean; onJoined?: () => void }> = ({
   challenge,
   state,
   busy,
   run,
-  share = false,
+  quiet = false,
   onJoined
 }) => {
   const locked = lockedBy(challenge, state);
@@ -31,7 +31,7 @@ export const JoinButton: React.FC<ArenaContext & { challenge: ArenaChallenge; sh
     return (
       <p className="min-h-[54px] px-4 py-2 rounded-[18px] bg-[var(--raise)] flex items-center justify-center gap-2 text-center text-[15px] font-semibold text-[var(--muted)]">
         <Lock className="w-[18px] h-[18px] shrink-0" aria-hidden="true" />
-        {locked ? `تفتحلك لما تخلّص المحطة ${locked.step}، أو يوم ${shortDate(challenge.startDate)}` : `مكانك مشغول، يفضى يوم ${shortDate(until!)}`}
+        {locked ? `تفتحلك لما تخلّص المحطة ${locked.step}، أو يوم ${shortDate(challenge.startDate)}` : `معاك ${tierOf(challenge.durationDays).name} دلوقتي. تقدر تدخل ده يوم ${shortDate(until!)}`}
       </p>
     );
   }
@@ -40,44 +40,41 @@ export const JoinButton: React.FC<ArenaContext & { challenge: ArenaChallenge; sh
     <button
       type="button"
       disabled={busy}
-      onClick={() => void run(() => arenaApi.join(challenge.id, share)).then(joined => joined && onJoined?.())}
-      className="arena-btn arena-btn-main w-full"
+      onClick={() => void run(() => arenaApi.join(challenge.id, false)).then(joined => joined && onJoined?.())}
+      className={`arena-btn w-full ${quiet ? 'arena-btn-line' : 'arena-btn-main'}`}
     >
       {joinLabel(challenge, booking)}
     </button>
   );
 };
 
-const OpenChallenge: React.FC<ArenaContext & { challenge: ArenaChallenge; onOpen: () => void }> = ({ challenge, onOpen, ...context }) => {
-  const [share, setShare] = useState(false);
-  const canJoin = busyUntil(challenge, context.state) === null;
-  return (
-    <article className="arena-panel space-y-4">
-      <button type="button" onClick={onOpen} className="w-full min-h-[44px] flex items-start gap-3 text-start cursor-pointer">
-        <span className="flex-1 min-w-0">
-          <span className="block arena-title text-xl break-words">{challenge.title}</span>
-          <span className="block text-sm text-[var(--muted)]">{describeTiming(challenge, context.state)}</span>
-        </span>
-        <span className="text-3xl" aria-hidden="true">{challenge.icon}</span>
-      </button>
-      <ul className="space-y-1.5 list-disc ps-5 break-words">
-        {challenge.tasks.map(t => <li key={t.id}>{t.title}</li>)}
-      </ul>
-      {challenge.isWorship ? <p className="text-sm text-[var(--muted)]">{WORSHIP_NOTE}</p> : canJoin && <ShareToggle checked={share} onChange={setShare} disabled={context.busy} />}
-      <JoinButton {...context} challenge={challenge} share={share} onJoined={onOpen} />
-    </article>
-  );
-};
+const OpenChallenge: React.FC<ArenaContext & { challenge: ArenaChallenge; onOpen: () => void }> = ({ challenge, onOpen, ...context }) => (
+  <article className="arena-panel space-y-4">
+    <button type="button" onClick={onOpen} className="w-full min-h-[44px] flex items-start gap-3 text-start cursor-pointer">
+      <span className="flex-1 min-w-0">
+        <span className="block arena-title text-xl break-words">{challenge.title}</span>
+        <span className="block text-sm text-[var(--muted)]">{describeTiming(challenge, context.state)}</span>
+      </span>
+      <span className="text-3xl" aria-hidden="true">{challenge.icon}</span>
+    </button>
+    <ul className="space-y-1.5 list-disc ps-5 break-words">
+      {challenge.tasks.map(t => <li key={t.id}>{t.title}</li>)}
+    </ul>
+    {challenge.isWorship && <p className="text-sm text-[var(--muted)]">{WORSHIP_NOTE}</p>}
+    <JoinButton {...context} challenge={challenge} onJoined={onOpen} />
+  </article>
+);
 
 export const ChallengesScreen: React.FC<ArenaContext & {
   tier: Tier;
   onTier: (tier: Tier) => void;
   onOpen: (id: string) => void;
   onOpenSeries: (id: string) => void;
+  onOpenKit: (id: string) => void;
   onEdit: (id: string) => void;
   onCreate: () => void;
   onInvite: () => void;
-}> = ({ tier, onTier, onOpen, onOpenSeries, onEdit, onCreate, onInvite, ...context }) => {
+}> = ({ tier, onTier, onOpen, onOpenSeries, onOpenKit, onEdit, onCreate, onInvite, ...context }) => {
   const { state } = context;
   const mineIn = (c: ArenaChallenge) => c.participants.find(p => p.userId === state.me);
   const published = state.challenges.filter(c => c.status === 'APPROVED');
@@ -88,8 +85,15 @@ export const ChallengesScreen: React.FC<ArenaContext & {
   const mine = published.filter(c => mineIn(c) && !ended(c) && inTier(c)).sort((a, b) => a.startDate.localeCompare(b.startDate));
   const finished = published.filter(c => mineIn(c) && ended(c));
   const open = published
-    .filter(c => !mineIn(c) && !ended(c) && !c.seriesId && inTier(c))
-    .sort((a, b) => b.peopleCount - a.peopleCount);
+    .filter(c => !mineIn(c) && !ended(c) && !c.seriesId && !c.kitId && inTier(c))
+    // What can start today comes first, then the nearest.
+    .sort((a, b) => {
+      const wait = (c: ArenaChallenge) => Math.max(0, daysBetween(state.today, c.startDate));
+      return wait(a) - wait(b) || b.peopleCount - a.peopleCount;
+    });
+  const kits = Object.entries(state.kits)
+    .map(([id, title]) => ({ id, title, parts: kitParts(id, state) }))
+    .filter(k => k.parts.some(c => !ended(c)));
   const series = Object.entries(state.series)
     .map(([id, title]) => ({ id, title, steps: seriesSteps(id, state) }))
     .filter(s => s.steps.some(c => !ended(c)));
@@ -131,6 +135,7 @@ export const ChallengesScreen: React.FC<ArenaContext & {
           const current = mineInTier(t.id, state).filter(c => c.startDate <= state.today);
           const first = current[0];
           const day = first ? daysBetween(first.startDate, state.today) + 1 : 0;
+          const left = first ? daysBetween(state.today, lastDay(first)) + 1 : 0;
           const places = state.rules[t.id].slots;
           return (
             <button
@@ -146,14 +151,14 @@ export const ChallengesScreen: React.FC<ArenaContext & {
                 <span className="block h-full rounded-full bg-[var(--accent)]" style={{ width: first ? `${(day / first.durationDays) * 100}%` : 0 }} />
               </span>
               <span className="text-[13px] font-semibold">
-                {!first ? 'مكانك فاضي' : places > 1 ? `${current.length} من ${places} أماكن` : `اليوم ${day} من ${first.durationDays}`}
+                {!first ? 'لسه فاضية' : places > 1 ? `معاك ${current.length} من ${places}` : left === 1 ? 'آخر يوم' : `فاضل ${countDays(left)}`}
               </span>
             </button>
           );
         })}
       </div>
       <p className="arena-panel text-[15px] leading-relaxed">
-        {RULES[tier]} <span className="text-[var(--muted)]">لحد {count(tasks, 'مهمة واحدة', 'مهمتين', 'مهام', 'مهمة')} في اليوم، و{count(slots, 'تحدي واحد', 'تحديين', 'تحديات', 'تحدي')} في نفس الوقت.</span>
+        {RULES[tier]} <span className="text-[var(--muted)]">{count(tasks, 'مهمة واحدة', 'مهمتين', 'مهام', 'مهمة')} في اليوم بالكتير. تقدر تاخد جولة وشوط ورحلة مع بعض، {count(slots, 'واحد', 'اتنين', 'تحديات', 'تحدي')} من كل نوع.</span>
       </p>
 
       {mine.length > 0 && (
@@ -163,17 +168,32 @@ export const ChallengesScreen: React.FC<ArenaContext & {
         </section>
       )}
       <section className="space-y-3">
-        <h2 className="font-bold">{mine.length > 0 ? 'لما تخلّص اللي معاك' : 'اختار واحد وابدأ'}</h2>
+        <h2 className="font-bold">{mine.length > 0 ? 'تحديات تانية' : 'اختار واحد وابدأ'}</h2>
         {open.map(c => <OpenChallenge key={c.id} challenge={c} {...context} onOpen={() => onOpen(c.id)} />)}
         {open.length === 0 && (
           <p className="arena-panel">
-            {state.isOwner ? 'مفيش تحديات تانية في المدة دي. نزّل واحد واعزم ناس عليه.' : 'مفيش تحديات تانية في المدة دي دلوقتي. أول ما ينزل واحد هتلاقيه هنا.'}
+            {state.isOwner ? 'مفيش غير كده هنا. نزّل واحد جديد.' : 'مفيش غير كده هنا دلوقتي. جرّب نوع تاني من فوق.'}
           </p>
         )}
       </section>
+      {kits.length > 0 && (
+        <section className="space-y-2">
+          <h2 className="font-bold">أطقم، 3 تحديات بتكمّل بعض</h2>
+          {kits.map(k => (
+            <button key={k.id} type="button" onClick={() => onOpenKit(k.id)} className="arena-panel w-full flex items-center gap-3.5 text-start cursor-pointer">
+              <span className="w-14 text-3xl text-center" aria-hidden="true">{k.parts[0].icon}</span>
+              <span className="flex-1 min-w-0">
+                <span className="block font-bold break-words">{k.title}</span>
+                <span className="block text-sm text-[var(--muted)]">{k.parts.map(c => tierOf(c.durationDays).name).join(' + ')}</span>
+              </span>
+              <ChevronLeft className="w-5 h-5 shrink-0 text-[var(--muted)]" aria-hidden="true" />
+            </button>
+          ))}
+        </section>
+      )}
       {series.length > 0 && (
         <section className="space-y-2">
-          <h2 className="font-bold">سلاسل، كل محطة بتجهّزك للي بعدها</h2>
+          <h2 className="font-bold">سلاسل، خطوة ورا خطوة</h2>
           {series.map(s => (
             <button key={s.id} type="button" onClick={() => onOpenSeries(s.id)} className="arena-panel w-full flex items-center gap-3.5 text-start cursor-pointer">
               <span className="w-14 text-3xl text-center" aria-hidden="true">{s.steps[0].icon}</span>
@@ -192,7 +212,7 @@ export const ChallengesScreen: React.FC<ArenaContext & {
           {finished.map(c => row(c, 'شوف النتيجة'))}
         </section>
       )}
-      <button type="button" onClick={onInvite} className="arena-btn arena-btn-line w-full">اعزم ناس للساحة</button>
+      <button type="button" onClick={onInvite} className="arena-btn arena-btn-line w-full">اعزم أصحابك</button>
     </>
   );
 };

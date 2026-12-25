@@ -1,17 +1,23 @@
 import React, { useState } from 'react';
 import { Check } from 'lucide-react';
 import type { ArenaChallenge, ArenaState } from './api';
-import { challengePhase, daysBetween } from './compliance';
+import { challengePhase, daysBetween, lastDay } from './compliance';
+import type { Tick } from './outbox';
 import { CHARACTERS } from './characters';
 import { Runner } from './Runner';
 
 /** Runs an action, refreshes the arena and reports whether it worked. `preview` shows the result at once. */
 export type RunAction = (action: () => Promise<unknown>, preview?: (state: ArenaState) => ArenaState) => Promise<boolean>;
 
+/** What the name means, for people who never heard it. */
+export const NAME_STORY = 'المِرماح لعبة خيل من صعيد مصر: فارس قدام فارس، والناس حواليهم بتشجّع. هنا الفارس إنت، والسباق هو يومك.';
+
 export interface ArenaContext {
   state: ArenaState;
   busy: boolean;
   run: RunAction;
+  /** Shows a tick at once and keeps it on the phone until the server has it. false when it was refused. */
+  tick: (tick: Omit<Tick, 'id' | 'user'>) => Promise<boolean>;
 }
 
 /** Arabic counting: one, two, 3 to 10, then the singular again. */
@@ -28,8 +34,17 @@ export function describeTiming(challenge: ArenaChallenge, state: ArenaState): st
     }
     case 'ENDED':
       return `خلص، كان ${countDays(durationDays)}`;
-    default:
-      return `اليوم ${Math.min(durationDays, daysBetween(startDate, state.today) + 1)} من ${durationDays}`;
+    default: {
+      const left = daysBetween(state.today, lastDay(challenge)) + 1;
+      if (left < 1) return 'خلص امبارح';
+      const leftText = left === 1 ? 'آخر يوم' : `فاضل ${countDays(left)}`;
+      const me = challenge.participants.find(p => p.userId === state.me);
+      if (!me) return `شغّال دلوقتي، ${leftText}`;
+      // Someone who came late counts from their own first day.
+      if (me.joinedOn === state.today && startDate < state.today) return `بدأت النهارده، ${leftText}`;
+      if (me.joinedOn > startDate) return `يومك ${daysBetween(me.joinedOn, state.today) + 1}، ${leftText}`;
+      return `اليوم ${durationDays - left + 1} من ${durationDays}`;
+    }
   }
 }
 
@@ -50,7 +65,7 @@ const CharacterPicker: React.FC<{ picked: string; onPick: (id: string) => void }
   return (
     <fieldset>
       <legend className="text-sm font-semibold">شخصيتك</legend>
-      <p className="mt-1 mb-2.5 text-sm text-[var(--muted)]">دي اللي هتظهر للناس. مفيش صور شخصية هنا.</p>
+      <p className="mt-1 mb-2.5 text-sm text-[var(--muted)]">دي اللي هتظهر للناس بدل صورتك.</p>
       <div className="grid grid-cols-2 gap-1 p-1 mb-2.5 rounded-[18px] bg-[var(--raise)]">
         {GROUPS.map(({ id, label }) => (
           <button
@@ -101,17 +116,17 @@ export const ProfileFields: React.FC<{
     <Field label="اسمك اللي الناس هتشوفه">
       <input required maxLength={24} autoComplete="nickname" value={name} onChange={e => onName(e.target.value)} className="arena-input" />
     </Field>
-    <p className="!mt-2 text-sm text-[var(--muted)]">اسم مستعار كفاية، مش لازم اسمك الحقيقي. صاحب الساحة بيشوف الاسم والشخصية وآخر يوم فتحت فيه بالتقريب، والساحة مش بتوريه مهامك الخاصة.</p>
+    <p className="!mt-2 text-sm text-[var(--muted)]">أي اسم يعجبك، بس من غير رقم تليفون. صاحب مِرماح بيشوف اسمك وشخصيتك وآخر مرة فتحت بالتقريب، ومهامك الخاصة مش بتظهرله.</p>
     <CharacterPicker picked={avatar} onPick={onAvatar} />
   </>
 );
 
-export const WORSHIP_NOTE = 'ده تحدي عبادة: مفيش ترتيب، والساحة مش بتوري حد خلّصت إيه، ولا حتى صاحبها. بيظهر بس عدد اللي ماشيين معاك.';
+export const WORSHIP_NOTE = 'ده تحدي عبادة، فمفيش ترتيب. ومِرماح مش بيوري حد خلّصت إيه، ولا حتى صاحبه. بيظهر بس عدد اللي معاك.';
 
 export const WorshipToggle: React.FC<{ checked: boolean; onChange: (isWorship: boolean) => void }> = ({ checked, onChange }) => (
   <label className="flex items-start gap-3 min-h-[44px] cursor-pointer">
     <input type="checkbox" checked={checked} onChange={e => onChange(e.target.checked)} className="arena-check" />
-    <span className="text-sm leading-relaxed">ده تحدي عبادة. من غير ترتيب، وكل واحد بيشوف نفسه بس.</span>
+    <span className="text-sm leading-relaxed">ده تحدي عبادة: من غير ترتيب، وكل واحد بيشوف نفسه بس.</span>
   </label>
 );
 
@@ -122,7 +137,10 @@ export const ShareToggle: React.FC<{ checked: boolean; onChange: (share: boolean
 }) => (
   <label className="flex items-start gap-3 min-h-[44px] cursor-pointer">
     <input type="checkbox" checked={checked} disabled={disabled} onChange={e => onChange(e.target.checked)} className="arena-check" />
-    <span className="text-sm leading-relaxed">ورّيهم أنهي مهام خلصتها. لو مقفولة، هيشوفوا إنك خلّصت يومك بس.</span>
+    <span>
+      <span className="block font-bold">خلّي الناس تشوف مهامي</span>
+      <span className="block text-sm text-[var(--muted)]">{checked ? 'بيشوفوا كل مهمة خلّصتها.' : 'دلوقتي بيشوفوا إنك خلّصت يومك، من غير تفاصيل.'}</span>
+    </span>
   </label>
 );
 

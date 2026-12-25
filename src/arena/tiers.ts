@@ -62,6 +62,16 @@ export interface Station {
   state: 'DONE' | 'NOW' | 'MISSED' | 'NEXT';
 }
 
+/** The challenges of a kit, shortest first. */
+export const kitParts = (kitId: string, state: ArenaState): ArenaChallenge[] =>
+  state.challenges.filter(c => c.kitId === kitId && c.status === 'APPROVED').sort((a, b) => a.durationDays - b.durationDays);
+
+/** True when a person finished a جولة, a شوط and a رحلة on the same day. */
+export function isFullDay(day: string, state: ArenaState): boolean {
+  const finished = state.challenges.filter(c => c.participants.some(p => p.userId === state.me && p.completedDays.includes(day)));
+  return TIERS.every(t => finished.some(c => tierOf(c.durationDays).id === t.id));
+}
+
 /** A long challenge is split into parts of 30 days; the last part takes the days left over. */
 export function stationsOf(challenge: ArenaChallenge, completedDays: string[], state: ArenaState): Station[] {
   if (tierOf(challenge.durationDays).id !== 'LONG') return [];

@@ -5,7 +5,7 @@ import { JoinButton } from './ChallengesScreen';
 import { addDays, challengePhase, measure, standings } from './compliance';
 import { Runner } from './Runner';
 import { doneTasks, openDays, toggleTask } from './TodayScreen';
-import { busyUntil, daysToOpenNext, lockedBy, stationsOf } from './tiers';
+import { daysToOpenNext, stationsOf } from './tiers';
 import { countDays, describeTiming, ShareToggle, TaskButton, WORSHIP_NOTE, type ArenaContext } from './ui';
 
 export const ChallengeScreen: React.FC<ArenaContext & {
@@ -15,9 +15,9 @@ export const ChallengeScreen: React.FC<ArenaContext & {
   onRanking: () => void;
   onEdit: () => void;
   onSeries: () => void;
-}> = ({ challenge, state, busy, run, onBack, onShare, onRanking, onEdit, onSeries }) => {
+  onKit: () => void;
+}> = ({ challenge, state, busy, run, tick, onBack, onShare, onRanking, onEdit, onSeries, onKit }) => {
   const [pickedDay, setPickedDay] = useState<string | null>(null);
-  const [share, setShare] = useState(false);
   const me = challenge.participants.find(p => p.userId === state.me);
   const phase = challengePhase(challenge, state);
   const days = openDays(challenge, state);
@@ -42,7 +42,6 @@ export const ChallengeScreen: React.FC<ArenaContext & {
         <h1 className="arena-title mt-4 text-[28px] break-words max-w-full">{challenge.title}</h1>
         <p className="mt-1 text-[15px] text-[var(--muted)] text-balance">
           {describeTiming(challenge, state)}
-          {all && phase === 'RUNNING' && (all.ring.some(d => d === 'r' || d === 'm') ? '. كل شرطة يوم، والرفيعة يوم فات.' : '. كل شرطة يوم.')}
         </p>
       </header>
 
@@ -86,9 +85,9 @@ export const ChallengeScreen: React.FC<ArenaContext & {
         <section className="arena-panel flex items-start gap-3.5">
           <ShieldCheck className={`w-7 h-7 shrink-0 ${restLeft ? 'text-[var(--accent)]' : 'text-[var(--muted)]'}`} aria-hidden="true" />
           <div>
-            <h2 className="font-bold">{restLeft ? 'يوم الراحة لسه معاك' : 'يوم الراحة اتاخد الأسبوع ده'}</h2>
+            <h2 className="font-bold">{restLeft ? 'معاك يوم راحة الأسبوع ده' : 'خدت يوم الراحة الأسبوع ده'}</h2>
             <p className="mt-1 text-sm leading-relaxed text-[var(--muted)]">
-              يوم واحد في الأسبوع لو فاتك، فترتك ما تتقطعش. ولو رجعت تاني يوم، ليك 15 نقطة.
+              {restLeft ? 'لو فاتك يوم، مش هيأثر على أطول فترة ليك. ولو رجعت اليوم اللي بعده، ليك 15 نقطة.' : 'كمّل باقي الأيام، ويوم راحة جديد هيجيلك يوم السبت.'}
             </p>
           </div>
         </section>
@@ -115,7 +114,7 @@ export const ChallengeScreen: React.FC<ArenaContext & {
               key={task.id}
               title={task.title}
               done={doneTasks(challenge, state, day).includes(task.id)}
-              onToggle={() => toggleTask(challenge, state, day, task.id, run)}
+              onToggle={() => toggleTask(challenge, state, day, task.id, tick)}
             />
           ))}
         </section>
@@ -130,14 +129,17 @@ export const ChallengeScreen: React.FC<ArenaContext & {
 
       {!me && phase !== 'ENDED' && (
         <section className="space-y-4">
-          {!challenge.isWorship && !busyUntil(challenge, state) && !lockedBy(challenge, state) && <ShareToggle checked={share} onChange={setShare} disabled={busy} />}
-          <JoinButton state={state} busy={busy} run={run} challenge={challenge} share={share} />
+          <JoinButton state={state} busy={busy} run={run} tick={tick} challenge={challenge} />
         </section>
       )}
 
       {challenge.isWorship && <p className="arena-panel text-[15px] leading-relaxed">{WORSHIP_NOTE}</p>}
       {challenge.seriesId && (
         <button type="button" onClick={onSeries} className="arena-btn arena-btn-line w-full">شوف باقي المحطات</button>
+      )}
+
+      {challenge.kitId && (
+        <button type="button" onClick={onKit} className="arena-btn arena-btn-line w-full">شوف باقي الطقم</button>
       )}
 
       {me && !challenge.isWorship && phase !== 'UPCOMING' && (

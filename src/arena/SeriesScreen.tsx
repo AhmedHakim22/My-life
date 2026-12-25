@@ -53,7 +53,7 @@ export const SeriesScreen: React.FC<ArenaContext & {
                     </span>
                     <p className="text-[15px]">
                       خلّصت {done} من {step.durationDays}
-                      {!passed && phase === 'RUNNING' && i < steps.length - 1 && `. خلّص ${countDays(needed)} والمحطة الجاية تفتحلك.`}
+                      {!passed && phase === 'RUNNING' && i < steps.length - 1 && `. لما توصل لـ${needed}، المحطة الجاية تفتحلك.`}
                     </p>
                   </div>
                 )}
@@ -77,7 +77,7 @@ export const SeriesScreen: React.FC<ArenaContext & {
           {WORSHIP_NOTE}
         </p>
       )}
-      <p className="text-[15px] leading-relaxed text-[var(--muted)]">لو فاتك أيام كتير، ولا يهمك: المحطة الجاية بتفتح للكل يوم بدايتها، ونقطك مش بتضيع.</p>
+      <p className="text-[15px] leading-relaxed text-[var(--muted)]">فاتك أيام؟ ولا يهمك. المحطة الجاية هتفتحلك يوم بدايتها، ونقطك معاك.</p>
     </>
   );
 };

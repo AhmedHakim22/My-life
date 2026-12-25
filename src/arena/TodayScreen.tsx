@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
-import { Plus, X, Zap } from 'lucide-react';
+import { KeyRound, Plus, X, Zap } from 'lucide-react';
 import { fireConfettiSuccess } from '../lib/confetti';
 import { arenaApi, type ArenaChallenge, type ArenaState } from './api';
+import { isFullDay } from './tiers';
 import { addDays, dayState, isDayOpen, weekStart, type RingDay } from './compliance';
 import { Runner } from './Runner';
-import { count, describeTiming, TaskButton, type ArenaContext, type RunAction } from './ui';
+import { count, describeTiming, TaskButton, type ArenaContext } from './ui';
 
 const OWN_TASKS_A_DAY = 3;
 
@@ -18,37 +19,11 @@ export function openDays(challenge: ArenaChallenge, state: ArenaState): string[]
 export const doneTasks = (challenge: ArenaChallenge, state: ArenaState, day: string): string[] =>
   challenge.participants.find(p => p.userId === state.me)?.recentTasks?.[day] ?? [];
 
-/** Ticks a task on screen at once; the server then confirms it and recounts the points. */
-export function toggleTask(challenge: ArenaChallenge, state: ArenaState, day: string, taskId: string, run: RunAction): void {
+export function toggleTask(challenge: ArenaChallenge, state: ArenaState, day: string, taskId: string, tick: ArenaContext['tick']): void {
   const before = doneTasks(challenge, state, day);
   const done = !before.includes(taskId);
-  const after = done ? [...before, taskId] : before.filter(id => id !== taskId);
-  const wasFull = before.length === challenge.tasks.length;
-  const isFull = after.length === challenge.tasks.length;
-  void run(
-    () => arenaApi.check(challenge.id, day, taskId, done),
-    s => ({
-      ...s,
-      points: s.points + (done ? 10 : -10) + (isFull ? 20 : wasFull ? -20 : 0),
-      challenges: s.challenges.map(c =>
-        c.id !== challenge.id
-          ? c
-          : {
-              ...c,
-              participants: c.participants.map(p =>
-                p.userId !== s.me
-                  ? p
-                  : {
-                      ...p,
-                      recentTasks: { ...p.recentTasks, [day]: after },
-                      completedDays: isFull ? [...p.completedDays.filter(d => d !== day), day].sort() : p.completedDays.filter(d => d !== day)
-                    }
-              )
-            }
-      )
-    })
-  ).then(saved => {
-    if (saved && isFull) fireConfettiSuccess();
+  void tick({ challenge: challenge.id, day, task: taskId, done }).then(kept => {
+    if (kept && done && before.length + 1 === challenge.tasks.length) fireConfettiSuccess();
   });
 }
 
@@ -62,7 +37,7 @@ export function myWeek(state: ArenaState): RingDay[] {
 const longDate = (day: string): string =>
   new Intl.DateTimeFormat('ar-EG-u-nu-latn', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(`${day}T00:00:00Z`));
 
-export const TodayScreen: React.FC<ArenaContext & { onOpen: (id: string) => void; onChoose: () => void }> = ({ state, busy, run, onOpen, onChoose }) => {
+export const TodayScreen: React.FC<ArenaContext & { onOpen: (id: string) => void; onChoose: () => void; onProtect: () => void }> = ({ state, busy, run, tick, onOpen, onChoose, onProtect }) => {
   const [showYesterday, setShowYesterday] = useState(false);
   const [adding, setAdding] = useState(false);
   const [title, setTitle] = useState('');
@@ -72,24 +47,25 @@ export const TodayScreen: React.FC<ArenaContext & { onOpen: (id: string) => void
   const canLogYesterday = published.some(c => openDays(c, state).includes(yesterday));
   const day = showYesterday && canLogYesterday ? yesterday : state.today;
   const isToday = day === state.today;
-  const active = published.filter(c => openDays(c, state).includes(day));
+  const active = published.filter(c => openDays(c, state).includes(day)).sort((a, b) => a.durationDays - b.durationDays);
   const own = isToday ? state.ownTasks : [];
 
   const total = active.reduce((sum, c) => sum + c.tasks.length, 0) + own.length;
   const done = active.reduce((sum, c) => sum + doneTasks(c, state, day).length, 0) + own.filter(t => t.done).length;
   const left = total - done;
+  const fullDay = left === 0 && isFullDay(day, state);
   const me = state.people[state.me];
   const fans = [...new Set(published.flatMap(c => c.cheersToday.filter(x => x.to === state.me).map(x => state.people[x.from]?.name)))].filter(Boolean);
 
   return (
     <>
-      <header className="flex items-center gap-3">
-        <Runner avatar={me.avatar} size={56} ring={myWeek(state)} />
+      <header className="flex items-center gap-2.5">
+        <Runner avatar={me.avatar} size={52} ring={myWeek(state)} />
         <div className="flex-1 min-w-0">
-          <h1 className="text-xl font-bold truncate">أهلًا يا {me.name}</h1>
-          <p className="text-sm text-[var(--muted)]">{longDate(state.today)}</p>
+          <h1 className={`font-bold leading-snug break-words ${me.name.length > 10 ? 'text-base' : 'text-lg'}`}>أهلًا يا {me.name}</h1>
+          <p className="text-[13px] text-[var(--muted)]">{longDate(state.today)}</p>
         </div>
-        <p className="shrink-0 h-10 px-3.5 rounded-full bg-[var(--panel)] flex items-center gap-1.5 text-[15px] font-bold">
+        <p className="shrink-0 h-10 px-3 rounded-full bg-[var(--panel)] flex items-center gap-1.5 text-[15px] font-bold">
           <Zap className="w-[18px] h-[18px] text-[var(--accent)] fill-current" aria-hidden="true" />
           {state.points} نقطة
         </p>
@@ -97,14 +73,14 @@ export const TodayScreen: React.FC<ArenaContext & { onOpen: (id: string) => void
 
       <section className="arena-hero" aria-label="يومك">
         <p className="arena-title text-[32px]">
-          {total === 0 ? 'ابدأ أول تحدي' : left === 0 ? 'خلّصت يومك' : `فاضلك ${count(left, 'مهمة بس', 'مهمتين', 'مهام', 'مهمة')}`}
+          {total === 0 ? 'ابدأ أول تحدي' : left === 0 ? (fullDay ? 'يوم كامل!' : 'خلّصت يومك') : `فاضلك ${count(left, 'مهمة بس', 'مهمتين', 'مهام', 'مهمة')}`}
         </p>
         <p className="mt-1 text-[15px] font-medium">
           {total === 0
             ? 'اختار تحدي يعجبك، ومهامه هتظهرلك هنا كل يوم.'
             : left === 0
-              ? isToday ? 'يومك اتحسب. أشوفك بكرة.' : 'كده امبارح اتحسب.'
-              : 'كل تحدي تخلّص يومه بـ20 نقطة زيادة.'}
+              ? fullDay ? 'خلّصت جولة وشوط ورحلة في يوم واحد.' : isToday ? 'برافو. أشوفك بكرة.' : 'كده امبارح اتحسب.'
+              : 'خلّص مهام أي تحدي كلها، وخد 20 نقطة زيادة.'}
         </p>
         {total > 0 && (
           <div className="mt-4 flex gap-1.5" role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={done} aria-label="مهام خلصت">
@@ -141,16 +117,23 @@ export const TodayScreen: React.FC<ArenaContext & { onOpen: (id: string) => void
         </div>
       )}
 
+      {!state.hasRecovery && !state.isOwner && (
+        <button type="button" onClick={onProtect} className="arena-btn arena-btn-line w-full !justify-start text-start !text-[15px]">
+          <KeyRound className="w-5 h-5 shrink-0 text-[var(--accent)]" aria-hidden="true" />
+          <span>اعمل كود يرجّع حسابك لو نسيت كلمة السر</span>
+        </button>
+      )}
+
       {active.map(challenge => (
         <section key={challenge.id} className="space-y-2">
           <button type="button" onClick={() => onOpen(challenge.id)} className="w-full min-h-[44px] flex items-center justify-between gap-3 text-start cursor-pointer">
-            <span className="min-w-0 truncate font-bold">{challenge.title}</span>
-            <span className="shrink-0 text-sm text-[var(--muted)]">{describeTiming(challenge, state)}</span>
+            <span className="min-w-0 break-words font-bold">{challenge.title}</span>
+            <span className="shrink-0 max-w-[45%] text-end text-sm text-[var(--muted)]">{describeTiming(challenge, state)}</span>
           </button>
           {challenge.tasks.map(task => {
             const ticked = doneTasks(challenge, state, day).includes(task.id);
             return (
-              <TaskButton key={task.id} title={task.title} done={ticked} onToggle={() => toggleTask(challenge, state, day, task.id, run)}>
+              <TaskButton key={task.id} title={task.title} done={ticked} onToggle={() => toggleTask(challenge, state, day, task.id, tick)}>
                 <span dir="ltr" className={`text-sm font-bold ${ticked ? 'text-[var(--accent)]' : 'text-[var(--muted)]'}`}>+10</span>
               </TaskButton>
             );
@@ -169,16 +152,7 @@ export const TodayScreen: React.FC<ArenaContext & { onOpen: (id: string) => void
               <TaskButton
                 title={task.title}
                 done={task.done}
-                onToggle={() =>
-                  void run(
-                    () => arenaApi.checkOwnTask(task.id, !task.done),
-                    s => ({
-                      ...s,
-                      points: s.points + (task.done ? -10 : 10),
-                      ownTasks: s.ownTasks.map(t => (t.id === task.id ? { ...t, done: !task.done } : t))
-                    })
-                  )
-                }
+                onToggle={() => void tick({ challenge: null, day, task: task.id, done: !task.done })}
               >
                 <span dir="ltr" className={`text-sm font-bold ${task.done ? 'text-[var(--accent)]' : 'text-[var(--muted)]'}`}>+10</span>
               </TaskButton>
@@ -212,7 +186,7 @@ export const TodayScreen: React.FC<ArenaContext & { onOpen: (id: string) => void
             own.length < OWN_TASKS_A_DAY && (
               <button type="button" onClick={() => setAdding(true)} className="arena-btn w-full border-[1.5px] border-dashed border-[var(--miss)] text-[var(--muted)]">
                 <Plus className="w-5 h-5" />
-                <span>زوّد مهمة ليك، فاضل {OWN_TASKS_A_DAY - own.length}</span>
+                <span>زوّد مهمة ليك</span>
               </button>
             )
           )}

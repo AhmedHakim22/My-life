@@ -21,7 +21,7 @@ export const RankingScreen: React.FC<ArenaContext & {
       <>
         <h1 className="arena-title text-[28px]">الترتيب</h1>
         <div className="arena-panel space-y-4 text-center">
-          <p>الترتيب هيظهر هنا أول ما يبدأ أي تحدي إنت داخله.</p>
+          <p>ادخل تحدي، وترتيبك هيظهر هنا.</p>
           <button type="button" onClick={onChoose} className="arena-btn arena-btn-main w-full">اختار تحدي</button>
         </div>
       </>
@@ -121,13 +121,13 @@ export const RankingScreen: React.FC<ArenaContext & {
         </ol>
       )}
 
-      <section className="arena-panel">
-        <h2 className="font-bold">الدرجة من 100، من حاجتين</h2>
+      <details className="arena-panel">
+        <summary className="min-h-[28px] font-bold cursor-pointer">الدرجة بتتحسب إزاي؟</summary>
         <ul className="mt-2.5 space-y-2 text-sm">
-          <li className="flex items-center gap-2.5"><span className="w-3.5 h-3.5 rounded-[5px] bg-[var(--accent)]" /><span><b>60</b> على نسبة التزامك</span></li>
+          <li className="flex items-center gap-2.5"><span className="w-3.5 h-3.5 rounded-[5px] bg-[var(--accent)]" /><span><b>60</b> على الأيام اللي خلّصتها</span></li>
           <li className="flex items-center gap-2.5"><span className="w-3.5 h-3.5 rounded-[5px] bg-[var(--text)]" /><span><b>40</b> على أطول فترة ورا بعض</span></li>
         </ul>
-      </section>
+      </details>
 
       {near.length > 0 && (
         <ol aria-label="الناس القريبة منك" className="space-y-2">
@@ -141,7 +141,7 @@ export const RankingScreen: React.FC<ArenaContext & {
                 <div className="flex-1 min-w-0">
                   <p className="text-[15px] font-bold truncate">{nameOf(s)}</p>
                   <p className="text-[13px] text-[var(--muted)]">
-                    {s.percent === null ? 'لسه أول يوم' : `التزام ${s.percent}%، وأطول فترة ${countDays(s.longest)}`}
+                    {s.percent === null ? 'لسه أول يوم' : `خلّص ${s.percent}% من أيامه، وأطول فترة ${countDays(s.longest)}`}
                   </p>
                   <span className="mt-2 flex gap-0.5 h-2 rounded-full overflow-hidden bg-[var(--line)]">
                     <span className="bg-[var(--accent)]" style={{ width: `${s.commitPart}%` }} />

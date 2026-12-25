@@ -53,3 +53,22 @@ export const SERIES_PRESETS: SeriesPreset[] = [
     steps: [{ days: 7, task: '15 دقيقة مشي' }, { days: 30, task: 'نص ساعة مشي' }, { days: 60, task: 'نص ساعة، نصها جري خفيف' }]
   }
 ];
+
+/** Kits: one task for each length, shortest first, so all three together are 3 tasks a day. */
+export const KIT_PRESETS: { title: string; icon: string; parts: { days: number; task: string }[] }[] = [
+  {
+    title: 'مذاكرة',
+    icon: '📖',
+    parts: [{ days: 7, task: 'الموبايل بره الأوضة وقت النوم' }, { days: 21, task: 'ساعة مذاكرة من غير موبايل' }, { days: 60, task: 'راجع اللي ذاكرته 10 دقايق' }]
+  },
+  {
+    title: 'قراءة',
+    icon: '📚',
+    parts: [{ days: 7, task: 'نص ساعة سوشيال بالكتير' }, { days: 21, task: 'اقرا 10 صفحات' }, { days: 66, task: 'لخّص اللي قريته في سطر' }]
+  },
+  {
+    title: 'حركة',
+    icon: '🏃',
+    parts: [{ days: 7, task: 'في السرير قبل 12' }, { days: 21, task: 'نص ساعة مشي' }, { days: 60, task: '5 دقايق تمارين خفيفة' }]
+  }
+];

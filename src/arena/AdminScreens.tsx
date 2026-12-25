@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
-import { ArrowRight, ChevronLeft, Link2, ListTree, Minus, Plus, Search, Settings2, ShieldCheck, Users } from 'lucide-react';
+import { ArrowRight, ChevronLeft, Layers, Link2, ListTree, Minus, Plus, Search, Settings2, ShieldCheck, Users } from 'lucide-react';
 import { arenaApi, type AdminState, type ArenaRules } from './api';
 import { challengePhase, daysBetween } from './compliance';
+import { hasContact } from './contact';
 import { Runner } from './Runner';
 import { shortDate, tierOf, TIERS } from './tiers';
 import { count, describeTiming, type ArenaContext } from './ui';
@@ -52,15 +53,16 @@ const DaysChart: React.FC<{ days: AdminState['days']; today: string }> = ({ days
   );
 };
 
-const Home: React.FC<ArenaContext & { admin: AdminState; onBack: () => void; onPage: (page: AdminPage) => void; onProposals: () => void; onSeries: () => void; onInvite: () => void; onOpen: (id: string) => void }> = ({
-  admin, state, busy, run, onBack, onPage, onProposals, onSeries, onInvite, onOpen
+const Home: React.FC<ArenaContext & { admin: AdminState; onBack: () => void; onPage: (page: AdminPage) => void; onProposals: () => void; onSeries: () => void; onKit: () => void; onInvite: () => void; onOpen: (id: string) => void }> = ({
+  admin, state, busy, run, onBack, onPage, onProposals, onSeries, onKit, onInvite, onOpen
 }) => {
   const waiting = state.challenges.filter(c => c.status === 'PENDING').length;
   const running = state.challenges.filter(c => c.status === 'APPROVED' && challengePhase(c, state) !== 'ENDED').sort((a, b) => b.peopleCount - a.peopleCount);
   const tiles = [
     { icon: Users, title: 'الناس', note: `${admin.people.length} من 300`, go: () => onPage('PEOPLE') },
     { icon: Settings2, title: 'القواعد والحدود', note: 'المدد وعدد المهام', go: () => onPage('RULES') },
-    { icon: ListTree, title: 'سلسلة جديدة', note: 'تحديات مبنية على بعض', go: onSeries },
+    { icon: Layers, title: 'طقم جديد', note: '3 تحديات بتكمّل بعض', go: onKit },
+    { icon: ListTree, title: 'سلسلة جديدة', note: 'خطوة ورا خطوة', go: onSeries },
     { icon: Link2, title: 'لينك الدعوة', note: 'ابعته لأي حد', go: onInvite }
   ];
   return (
@@ -118,7 +120,7 @@ const Home: React.FC<ArenaContext & { admin: AdminState; onBack: () => void; onP
       </section>
       <div className="grid grid-cols-2 gap-2.5">
         {tiles.map(({ icon: Icon, title, note, go }) => (
-          <button key={title} type="button" onClick={go} className="arena-panel min-h-[104px] flex flex-col justify-between gap-2.5 text-start cursor-pointer">
+          <button key={title} type="button" onClick={go} className="arena-panel min-h-[104px] last:odd:col-span-2 flex flex-col justify-between gap-2.5 text-start cursor-pointer">
             <Icon className="w-6 h-6 text-[var(--accent)]" aria-hidden="true" />
             <span>
               <span className="block font-bold">{title}</span>
@@ -155,9 +157,65 @@ const FILTERS = [
   { id: 'NEW', label: 'جداد', keep: (p: AdminState['people'][number]) => p.isNew }
 ] as const;
 
+const REASONS = ['كاتب رقم تليفون', 'كلام أو اسم مش لائق', 'بيضايق الناس'];
+
+/** Removing someone: why, and whether the invite link still lets them back. */
+const RemoveForm: React.FC<{ name: string; reason: string; busy: boolean; onRemove: (reason: string, canReturn: boolean) => void; onCancel: () => void }> = ({
+  name, reason: first, busy, onRemove, onCancel
+}) => {
+  const [reason, setReason] = useState(first);
+  const [canReturn, setCanReturn] = useState(false);
+  return (
+    <form
+      onSubmit={e => {
+        e.preventDefault();
+        onRemove(reason.trim(), canReturn);
+      }}
+      className="pb-4 space-y-3"
+    >
+      <div className="flex flex-wrap gap-2">
+        {REASONS.map(r => (
+          <button
+            key={r}
+            type="button"
+            aria-pressed={reason === r}
+            onClick={() => setReason(r)}
+            className={`min-h-[44px] px-3.5 rounded-full text-sm font-semibold cursor-pointer ${reason === r ? 'bg-[var(--accent)] text-[var(--on)]' : 'bg-[var(--raise)]'}`}
+          >
+            {r}
+          </button>
+        ))}
+      </div>
+      <label className="block space-y-1.5">
+        <span className="text-sm font-semibold">السبب، {name} هيقراه لما يفتح مِرماح</span>
+        <input required maxLength={200} value={reason} onChange={e => setReason(e.target.value)} className="arena-input" />
+      </label>
+      <div role="group" aria-label="نوع الإيقاف" className="grid grid-cols-2 gap-2">
+        {([[false, 'بلوك', 'ما يرجعش غير بإذنك'], [true, 'يخرج بس', 'يصلّح ويرجع باللينك']] as const).map(([value, label, note]) => (
+          <button
+            key={label}
+            type="button"
+            aria-pressed={canReturn === value}
+            onClick={() => setCanReturn(value)}
+            className={`min-h-[64px] px-2 rounded-[18px] bg-[var(--raise)] border-2 cursor-pointer ${canReturn === value ? 'border-[var(--accent)]' : 'border-transparent'}`}
+          >
+            <span className="block font-bold">{label}</span>
+            <span className="block text-[13px] text-[var(--muted)]">{note}</span>
+          </button>
+        ))}
+      </div>
+      <div className="grid grid-cols-2 gap-2">
+        <button type="submit" disabled={busy} className="arena-btn bg-[var(--danger)] text-[var(--bg)]">{canReturn ? 'خرّجه' : 'اعمله بلوك'}</button>
+        <button type="button" onClick={onCancel} className="arena-btn arena-btn-line">إلغاء</button>
+      </div>
+    </form>
+  );
+};
+
 const People: React.FC<ArenaContext & { admin: AdminState; reload: () => void; onBack: () => void }> = ({ admin, state, busy, run, reload, onBack }) => {
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<(typeof FILTERS)[number]['id']>('ALL');
+  const [removing, setRemoving] = useState<string | null>(null);
   const { keep } = FILTERS.find(f => f.id === filter)!;
   const shown = admin.people.filter(p => state.people[p.id] && keep(p) && state.people[p.id].name.includes(query.trim()));
   return (
@@ -182,36 +240,56 @@ const People: React.FC<ArenaContext & { admin: AdminState; reload: () => void; o
       </div>
       <ul className="arena-panel !py-1 divide-y divide-[var(--line)]">
         {shown.map(({ id, seen, challenges }) => (
-          <li key={id} className="min-h-[72px] py-2 flex items-center gap-3">
+          <li key={id}>
+           <div className="min-h-[72px] py-2 flex items-center gap-3">
             <Runner avatar={state.people[id].avatar} size={48} />
             <div className="flex-1 min-w-0">
               <p className="font-bold truncate">{state.people[id].name}</p>
+              {hasContact(state.people[id].name) && <p className="text-sm font-bold text-[var(--danger)]">اسمه فيه رقم أو لينك</p>}
               <p className="text-sm text-[var(--muted)]">{SEEN[seen]}، {challenges === 0 ? 'مش في تحدي' : `في ${count(challenges, 'تحدي واحد', 'تحديين', 'تحديات', 'تحدي')}`}</p>
             </div>
             {id !== state.me && (
               <button
                 type="button"
                 disabled={busy}
-                onClick={() => {
-                  if (window.confirm(`تخرّج ${state.people[id].name} من الساحة؟ تقدر ترجّعه بعدين من آخر الصفحة.`)) void run(() => arenaApi.block(id)).then(reload);
-                }}
+                aria-expanded={removing === id}
+                onClick={() => setRemoving(removing === id ? null : id)}
                 className="min-h-[44px] px-2 text-sm font-bold text-[var(--danger)] cursor-pointer"
               >
-                خرّجه
+                وقّفه
               </button>
             )}
+           </div>
+           {removing === id && (
+             <RemoveForm
+               name={state.people[id].name}
+               reason={hasContact(state.people[id].name) ? REASONS[0] : ''}
+               busy={busy}
+               onCancel={() => setRemoving(null)}
+               onRemove={(reason, canReturn) =>
+                 void run(() => arenaApi.block(id, reason, canReturn)).then(done => {
+                   if (!done) return;
+                   setRemoving(null);
+                   reload();
+                 })
+               }
+             />
+           )}
           </li>
         ))}
         {shown.length === 0 && <li className="py-4 text-[15px] text-[var(--muted)]">مفيش حد هنا.</li>}
       </ul>
       {admin.removed.length > 0 && (
         <section className="space-y-2">
-          <h2 className="font-bold">خرّجتهم</h2>
+          <h2 className="font-bold">وقّفتهم</h2>
           <ul className="arena-panel !py-1 divide-y divide-[var(--line)]">
             {admin.removed.map(person => (
               <li key={person.id} className="min-h-[60px] flex items-center gap-3">
                 <Runner avatar={person.avatar} size={36} />
-                <span className="flex-1 truncate">{person.name}</span>
+                <span className="flex-1 min-w-0 py-2">
+                  <span className="block truncate">{person.name}</span>
+                  <span className="block text-sm text-[var(--muted)] break-words">{person.canReturn ? 'خرج، ويقدر يرجع' : 'بلوك'}{person.reason && `: ${person.reason}`}</span>
+                </span>
                 <button type="button" disabled={busy} onClick={() => void run(() => arenaApi.unblock(person.id)).then(reload)} className="min-h-[44px] px-2 text-sm font-bold cursor-pointer">رجّعه</button>
               </li>
             ))}
@@ -285,9 +363,10 @@ export const AdminScreens: React.FC<ArenaContext & {
   onLeave: () => void;
   onProposals: () => void;
   onSeries: () => void;
+  onKit: () => void;
   onInvite: () => void;
   onOpen: (id: string) => void;
-}> = ({ page, onPage, onLeave, onProposals, onSeries, onInvite, onOpen, ...context }) => {
+}> = ({ page, onPage, onLeave, onProposals, onSeries, onKit, onInvite, onOpen, ...context }) => {
   const [admin, setAdmin] = useState<AdminState | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const load = () => {
@@ -308,6 +387,6 @@ export const AdminScreens: React.FC<ArenaContext & {
   return page === 'PEOPLE' ? (
     <People {...context} admin={admin} reload={load} onBack={() => onPage('HOME')} />
   ) : (
-    <Home {...context} admin={admin} onBack={onLeave} onPage={onPage} onProposals={onProposals} onSeries={onSeries} onInvite={onInvite} onOpen={onOpen} />
+    <Home {...context} admin={admin} onBack={onLeave} onPage={onPage} onProposals={onProposals} onSeries={onSeries} onKit={onKit} onInvite={onInvite} onOpen={onOpen} />
   );
 };

@@ -31,6 +31,8 @@ export interface ArenaChallenge {
   isWorship: boolean;
   seriesId: string | null;
   step: number | null;
+  /** Three challenges, one of each length, that complete each other. */
+  kitId: string | null;
   /** Everyone in it. `participants` holds only you when the challenge is worship. */
   peopleCount: number;
   startDate: string;
@@ -59,6 +61,12 @@ export interface ArenaState {
   rules: ArenaRules;
   /** Series titles by id. */
   series: Record<string, string>;
+  /** Kit titles by id. */
+  kits: Record<string, string>;
+  /** False for people who joined before recovery codes existed. */
+  hasRecovery: boolean;
+  /** Set when the owner removed you. */
+  removed: { reason: string | null; canReturn: boolean } | null;
   people: Record<string, Person>;
   challenges: ArenaChallenge[];
 }
@@ -69,7 +77,6 @@ export interface ChallengeInput {
   startDate: string;
   days: number;
   tasks: string[];
-  share: boolean;
   isWorship: boolean;
 }
 
@@ -81,6 +88,15 @@ export interface SeriesInput {
   steps: { days: number; tasks: string[] }[];
 }
 
+export interface KitInput {
+  title: string;
+  icon: string;
+  startDate: string;
+  isWorship: boolean;
+  /** One of each length. */
+  parts: { days: number; tasks: string[] }[];
+}
+
 /** What the owner sees. It holds no email, no private task and no exact visit date. */
 export interface AdminState {
   openedToday: number;
@@ -90,14 +106,18 @@ export interface AdminState {
   /** Percent still going, by challenge id. Missing for worship and for challenges younger than two days. */
   staying: Record<string, number>;
   people: { id: string; isNew: boolean; seen: 'TODAY' | 'WEEK' | 'MONTH' | 'AWAY' | 'UNKNOWN'; challenges: number }[];
-  removed: (Person & { id: string })[];
+  removed: (Person & { id: string; reason: string | null; canReturn: boolean })[];
 }
 
-const ERROR_TEXT: Record<string, string> = {
+export const ERROR_TEXT: Record<string, string> = {
   NOT_ALLOWED: 'مش مسموح بالخطوة دي من حسابك',
   NOT_FOUND: 'التحدي ده اتمسح',
-  BAD_CODE: 'لينك الدخول قديم أو ناقص. اطلب لينك جديد',
-  ARENA_FULL: 'الساحة كملت',
+  BAD_CODE: 'اللينك ده قديم أو ناقص. اطلب لينك جديد',
+  BAD_RECOVERY: 'الإيميل أو الكود غلط. راجعهم وجرّب تاني',
+  BAD_PASSWORD: 'كلمة السر لازم تكون 8 حروف أو أكتر',
+  NO_CONTACT: 'ممنوع رقم تليفون أو لينك أو إيميل هنا. ده لأمان الناس',
+  BAD_KIT: 'الطقم لازم يكون جولة وشوط ورحلة',
+  ARENA_FULL: 'مِرماح كملت دلوقتي',
   CHALLENGE_FULL: 'التحدي كمل، فيه 300 شخص',
   HAS_PENDING: 'عندك اقتراح مستني موافقة. استنى الرد عليه أو اسحبه',
   ALREADY_REVIEWED: 'الاقتراح ده اتسحب أو اترد عليه خلاص',
@@ -109,14 +129,17 @@ const ERROR_TEXT: Record<string, string> = {
   BAD_TASKS: 'عدد المهام أكتر من المسموح للمدة دي',
   BAD_STEPS: 'السلسلة من محطتين لـ5 محطات',
   BAD_RULES: 'الأرقام لازم تكون من 1 لـ5',
-  TIER_FULL: 'مكانك في المدة دي مشغول. خلّص اللي معاك الأول',
-  STEP_LOCKED: 'المحطة دي لسه مقفولة. خلّص اللي قبلها، أو استنى يوم بدايتها',
-  PUBLISHED_FIXED: 'التحدي نزل للناس، فمدته وعدد مهامه ثابتين',
+  TIER_FULL: 'معاك تحدي من النوع ده. خلّصه الأول',
+  STEP_LOCKED: 'المحطة دي لسه مقفولة. خلّص اللي قبلها الأول',
+  PUBLISHED_FIXED: 'التحدي نزل للناس، فمينفعش تغيّر مدته أو عدد مهامه',
   CHALLENGE_ENDED: 'التحدي ده خلص',
-  DAY_CLOSED: 'اليوم ده اتقفل. التسجيل بيقفل الظهر تاني يوم',
+  DAY_CLOSED: 'اليوم ده اتقفل. آخر ميعاد كان الظهر تاني يوم',
   DAY_OUTSIDE_CHALLENGE: 'اليوم ده بره أيام التحدي',
   NOT_PARTICIPANT: 'انضم للتحدي الأول'
 };
+
+/** The server was not reached, so trying again later can work. */
+export class OfflineError extends Error {}
 
 async function call<T = void>(fn: string, args: Record<string, unknown> = {}): Promise<T> {
   if (!supabase) throw new Error('السحابة مش متظبطة على النسخة دي');
@@ -125,11 +148,19 @@ async function call<T = void>(fn: string, args: Record<string, unknown> = {}): P
   if (error.code === 'PGRST202') throw new Error('مِرماح لسه مش متفعّلة في قاعدة البيانات');
   if (ERROR_TEXT[error.message]) throw new Error(ERROR_TEXT[error.message]);
   console.warn(`${fn} failed:`, error);
-  throw new Error('معرفناش نوصل للسيرفر. شوف النت وجرّب تاني');
+  // The database always gives a code. Without one, the request never got there.
+  if (!error.code) throw new OfflineError('مفيش نت دلوقتي. اتصل وجرّب تاني');
+  throw new Error('حصلت مشكلة. جرّب تاني كمان شوية');
 }
 
 export const arenaApi = {
   state: () => call<ArenaState>('arena_state'),
+  /** These two work before signing in. */
+  linkWorks: (code: string) => call<boolean>('arena_code_ok', { p_code: code }),
+  /** Sets a new password and returns a new recovery code. */
+  recover: (email: string, code: string, password: string) =>
+    call<string>('arena_recover', { p_email: email, p_code: code, p_password: password }),
+  newRecovery: () => call<string>('arena_new_recovery'),
   /** Enters the arena the first time; afterwards it updates your name and picture. */
   enter: (code: string, name: string, avatar: string) =>
     call('arena_enter', { p_code: code, p_name: name, p_avatar: avatar }),
@@ -138,7 +169,9 @@ export const arenaApi = {
   admin: () => call<AdminState>('arena_admin'),
   setRules: (rules: ArenaRules) => call('arena_set_rules', { p_rules: rules }),
   unblock: (userId: string) => call('arena_unblock', { p_user: userId }),
-  block: (userId: string) => call('arena_block', { p_user: userId }),
+  /** The person reads the reason the next time they open the arena. */
+  block: (userId: string, reason: string, canReturn: boolean) =>
+    call('arena_block', { p_user: userId, p_reason: reason, p_can_return: canReturn }),
   newCode: () => call('arena_new_code'),
   create: (input: ChallengeInput) =>
     call<string>('arena_create', {
@@ -148,7 +181,7 @@ export const arenaApi = {
       p_start: input.startDate,
       p_days: input.days,
       p_tasks: input.tasks,
-      p_share: input.share,
+      p_share: false,
       p_worship: input.isWorship
     }),
   createSeries: (input: SeriesInput) =>
@@ -158,6 +191,14 @@ export const arenaApi = {
       p_start: input.startDate,
       p_worship: input.isWorship,
       p_steps: input.steps
+    }),
+  createKit: (input: KitInput) =>
+    call<string>('arena_create_kit', {
+      p_title: input.title,
+      p_icon: input.icon,
+      p_start: input.startDate,
+      p_worship: input.isWorship,
+      p_parts: input.parts
     }),
   edit: (challengeId: string, input: ChallengeInput) =>
     call('arena_edit', {

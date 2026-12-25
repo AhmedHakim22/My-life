@@ -18,6 +18,8 @@
 
 > **Today page and new menu (2026-12-25):** built and tested locally, not uploaded. Not yet tried on a real phone.
 
+> **Arena tester fixes (2026-12-25):** built and tested locally with `supabase/migrations/20261229_arena_recovery_kits.sql`, not uploaded and not run on the live database. The recovery function changes `auth.users`, so check its permissions on Supabase first. Not yet tried on a real phone.
+
 ## Core MASAAR V2 Highlights:
 1. **Ahmed 181 Classified Books Library Integration (`LifeOS_Library_Codex_Ready.md`):**
    - 181 categorized books imported directly into the user's personal library across 10 core categories (`REL-01`, `REL-02`, `THK-01`, `KNOW-01`, `SCI-01`, `PSY-01`, `DEV-01`, `BUS-01`, `LIT-01`, `NOV-01`) + `UNCATEGORIZED`.

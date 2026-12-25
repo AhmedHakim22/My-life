@@ -26,7 +26,7 @@ export const ProposalCard: React.FC<ArenaContext & { proposal: ArenaChallenge; o
       {isMine ? (
         <>
           <p className="text-base">
-            {rejected ? 'الاقتراح ده ما اتقبلش. تقدر تقترح غيره.' : 'مستني موافقة صاحب الساحة. أول ما يوافق هينزل للكل، وهتبقى داخل فيه لو مكانك فاضي.'}
+            {rejected ? 'ما اتقبلش المرة دي. جرّب تقترح غيره.' : 'مستني الموافقة. أول ما يتوافق عليه هينزل للكل.'}
           </p>
           <button type="button" disabled={busy} onClick={remove} className="arena-btn arena-btn-line w-full">
             {rejected ? 'تمام، شيله' : 'اسحب الاقتراح'}

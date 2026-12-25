@@ -1,18 +1,18 @@
 import { describe, expect, it } from 'vitest';
 import type { ArenaChallenge, ArenaState } from '../../arena/api';
 import { addDays } from '../../arena/compliance';
-import { PRESETS, SERIES_PRESETS } from '../../arena/presets';
-import { busyUntil, daysToOpenNext, lockedBy, mineInTier, stationsOf, tierOf } from '../../arena/tiers';
+import { KIT_PRESETS, PRESETS, SERIES_PRESETS } from '../../arena/presets';
+import { busyUntil, daysToOpenNext, lockedBy, isFullDay, mineInTier, stationsOf, tierOf } from '../../arena/tiers';
 
 const TODAY = '2027-01-10';
 const challenge = (id: string, startsIn: number, durationDays: number, mine: string[] | null = null, more: Partial<ArenaChallenge> = {}): ArenaChallenge => ({
-  id, title: id, icon: '🔥', createdBy: null, status: 'APPROVED', isWorship: false, seriesId: null, step: null, peopleCount: 0,
+  id, title: id, icon: '🔥', createdBy: null, status: 'APPROVED', isWorship: false, seriesId: null, step: null, kitId: null, peopleCount: 0,
   startDate: addDays(TODAY, startsIn), durationDays, tasks: [], cheersToday: [],
   participants: mine ? [{ userId: 'me', joinedOn: addDays(TODAY, startsIn), completedDays: mine, sharesDetails: false, recentTasks: null }] : [],
   ...more
 });
 const arena = (challenges: ArenaChallenge[], slots = 1): ArenaState => ({
-  me: 'me', isOwner: false, isMember: true, today: TODAY, yesterdayOpen: false, entryCode: null, points: 0, ownTasks: [], series: {}, people: {}, challenges,
+  me: 'me', isOwner: false, isMember: true, today: TODAY, yesterdayOpen: false, entryCode: null, points: 0, ownTasks: [], series: {}, kits: {}, hasRecovery: true, removed: null, people: {}, challenges,
   rules: { SHORT: { slots, tasks: 3 }, MEDIUM: { slots, tasks: 2 }, LONG: { slots, tasks: 1 } }
 });
 
@@ -63,5 +63,19 @@ describe('Arena lengths', () => {
       expect(s.title.length).toBeLessThanOrEqual(40);
       expect(s.steps.length).toBeGreaterThanOrEqual(2);
     }
+  });
+});
+
+describe('Arena kits', () => {
+  it('has one ready challenge of each length, shortest first', () => {
+    for (const kit of KIT_PRESETS) expect(kit.parts.map(p => tierOf(p.days).id)).toEqual(['SHORT', 'MEDIUM', 'LONG']);
+  });
+
+  it('allows one of each length together, and counts a full day only when all three are finished', () => {
+    const short = challenge('s', 0, 7, [TODAY]), medium = challenge('m', 0, 21, [TODAY]), long = challenge('l', 0, 60, [TODAY]);
+    expect([short, medium, long].map(c => busyUntil(c, arena([short, medium, long])))).toEqual([null, null, null]);
+    expect(isFullDay(TODAY, arena([short, medium, long]))).toBe(true);
+    expect(isFullDay(TODAY, arena([short, medium, challenge('l', 0, 60, [])]))).toBe(false);
+    expect(isFullDay(TODAY, arena([short, challenge('s2', 0, 7, [TODAY]), long]))).toBe(false);
   });
 });

@@ -99,7 +99,7 @@ export const SeriesForm: React.FC<{ today: string; busy: boolean; onSubmit: (inp
       <IconPicker picked={icon} onPick={setIcon} />
       <WorshipToggle checked={isWorship} onChange={setIsWorship} />
       <p className="text-sm leading-relaxed text-[var(--muted)]">
-        السلسلة كلها {countDays(steps.reduce((sum, s) => sum + s.days, 0))}. المحطة بتفتح بدري للي خلّص اللي قبلها، وبتفتح للكل يوم بدايتها. ولو الموعد اتغيّر، زي رؤية رمضان، تقدر تعدّل يوم أي محطة لسه مابدأتش.
+        السلسلة كلها {countDays(steps.reduce((sum, s) => sum + s.days, 0))}. كل محطة بتفتح يوم بدايتها، وبدري للي خلّص اللي قبلها. تقدر تغيّر ميعاد أي محطة لسه مابدأتش، زي رمضان.
       </p>
       <button type="submit" disabled={busy} className="arena-btn arena-btn-main w-full">نزّل السلسلة</button>
     </form>
