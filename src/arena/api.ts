@@ -9,6 +9,8 @@ export interface ArenaParticipant {
   userId: string;
   joinedOn: string;
   sharesDetails: boolean;
+  /** Chosen, but closed until a friend is in it too. No ticks and no points until then. */
+  waiting: boolean;
   completedDays: string[];
   /** Finished tasks of today and yesterday. null when this person keeps them private. */
   recentTasks: Record<string, string[]> | null;
@@ -35,6 +37,8 @@ export interface ArenaChallenge {
   kitId: string | null;
   /** Everyone in it. `participants` holds only you when the challenge is worship. */
   peopleCount: number;
+  /** Your friends who are in it or waiting in it. Always empty for worship. */
+  friendsIn: string[];
   startDate: string;
   durationDays: number;
   tasks: { id: string; title: string }[];
@@ -47,6 +51,8 @@ export interface OwnTask {
   id: string;
   title: string;
   done: boolean;
+  /** False when it was written before your first friend came. */
+  earns: boolean;
 }
 
 export interface ArenaState {
@@ -55,7 +61,15 @@ export interface ArenaState {
   isMember: boolean;
   today: string;
   yesterdayOpen: boolean;
+  /** The owner's starting link, for the first people. null for everyone else. */
   entryCode: string | null;
+  /** Your own link, and how many friends entered with it. null for visitors. */
+  invite: { code: string; used: number; /** null: as many as you like. */ limit: number | null } | null;
+  /** What everyone but the owner gets. */
+  inviteLimit: number;
+  friends: string[];
+  /** True from your first friend on, even if that friend leaves. */
+  started: boolean;
   points: number;
   ownTasks: OwnTask[];
   rules: ArenaRules;
@@ -70,6 +84,11 @@ export interface ArenaState {
   people: Record<string, Person>;
   challenges: ArenaChallenge[];
 }
+
+/** What an invite link is. null when it does not work. */
+export type FriendLink =
+  | { kind: 'START' }
+  | { kind: 'FRIEND'; name: string; avatar: string; mine: boolean; known: boolean; full: boolean };
 
 export interface ChallengeInput {
   title: string;
@@ -105,7 +124,9 @@ export interface AdminState {
   days: { day: string; people: number }[];
   /** Percent still going, by challenge id. Missing for worship and for challenges younger than two days. */
   staying: Record<string, number>;
-  people: { id: string; isNew: boolean; seen: 'TODAY' | 'WEEK' | 'MONTH' | 'AWAY' | 'UNKNOWN'; challenges: number }[];
+  /** Of the people inside for two days or more: how many had a friend enter with their link in the first two. */
+  bringing: { people: number; brought: number };
+  people: { id: string; isNew: boolean; invitedBy: string | null; seen: 'TODAY' | 'WEEK' | 'MONTH' | 'AWAY' | 'UNKNOWN'; challenges: number }[];
   removed: (Person & { id: string; reason: string | null; canReturn: boolean })[];
 }
 
@@ -128,14 +149,17 @@ export const ERROR_TEXT: Record<string, string> = {
   BAD_DURATION: 'المدة لازم تكون من يوم لـ90 يوم',
   BAD_TASKS: 'عدد المهام أكتر من المسموح للمدة دي',
   BAD_STEPS: 'السلسلة من محطتين لـ5 محطات',
-  BAD_RULES: 'الأرقام لازم تكون من 1 لـ5',
+  BAD_RULES: 'الرقم ده بره المسموح',
   TIER_FULL: 'معاك تحدي من النوع ده. خلّصه الأول',
   STEP_LOCKED: 'المحطة دي لسه مقفولة. خلّص اللي قبلها الأول',
   PUBLISHED_FIXED: 'التحدي نزل للناس، فمينفعش تغيّر مدته أو عدد مهامه',
   CHALLENGE_ENDED: 'التحدي ده خلص',
   DAY_CLOSED: 'اليوم ده اتقفل. آخر ميعاد كان الظهر تاني يوم',
   DAY_OUTSIDE_CHALLENGE: 'اليوم ده بره أيام التحدي',
-  NOT_PARTICIPANT: 'انضم للتحدي الأول'
+  NOT_PARTICIPANT: 'انضم للتحدي الأول',
+  WAITING_FRIEND: 'التحدي هيبدأ أول ما صاحبك يدخله',
+  INVITES_USED: 'دعوات اللينك ده كملت. اطلب لينك من صاحب تاني',
+  OWN_LINK: 'ده لينكك إنت. ابعته لصاحبك'
 };
 
 /** The server was not reached, so trying again later can work. */
@@ -173,6 +197,11 @@ export const arenaApi = {
   block: (userId: string, reason: string, canReturn: boolean) =>
     call('arena_block', { p_user: userId, p_reason: reason, p_can_return: canReturn }),
   newCode: () => call('arena_new_code'),
+  /** Works before signing in. */
+  inviteFrom: (code: string) => call<FriendLink | null>('arena_invite_from', { p_code: code }),
+  befriend: (code: string) => call('arena_befriend', { p_code: code }),
+  setInviteLimit: (limit: number) => call('arena_set_invites', { p_limit: limit }),
+  newInvite: () => call('arena_new_invite'),
   create: (input: ChallengeInput) =>
     call<string>('arena_create', {
       p_title: input.title,
@@ -224,7 +253,7 @@ export const arenaApi = {
 };
 
 /** مِرماح's own address. A local copy keeps its links to itself. */
-const arenaHome = (): string => {
+export const arenaHome = (): string => {
   const { hostname, origin } = window.location;
   if (hostname.endsWith('.vercel.app')) return 'https://mirmah.vercel.app/';
   return origin + (import.meta.env.MODE === 'mermah' ? '/' : '/arena/');

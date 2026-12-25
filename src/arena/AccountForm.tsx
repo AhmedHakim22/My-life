@@ -2,26 +2,28 @@ import React, { useEffect, useState } from 'react';
 import { Loader2 } from 'lucide-react';
 import { describeAuthError } from '../lib/auth';
 import { supabase } from '../lib/supabase';
-import { arenaApi, ERROR_TEXT, parseEntryLink } from './api';
+import { arenaApi, ERROR_TEXT, parseEntryLink, type FriendLink } from './api';
 import { hasContact } from './contact';
 import { RecoveryCode } from './RecoveryCode';
-import { randomAvatar } from './Runner';
+import { shortName } from './names';
+import { LAW } from './Friends';
+import { randomAvatar, Runner } from './Runner';
 import { Field, ProfileFields } from './ui';
 
 type Step = 'SIGN_IN' | 'LINK' | 'PROFILE' | 'ACCOUNT' | 'FORGOT';
 const TITLES: Record<Step, string> = {
   SIGN_IN: 'أهلًا بيك تاني',
-  LINK: 'معاك لينك دعوة؟',
+  LINK: 'مِرماح بالدعوة بس',
   PROFILE: 'إنت مين؟',
   ACCOUNT: 'آخر خطوة',
   FORGOT: 'رجّع حسابك'
 };
 const NEXT: Record<Step, string> = { SIGN_IN: 'دخول', LINK: 'كمّل', PROFILE: 'كمّل', ACCOUNT: 'يلا نبدأ', FORGOT: 'رجّعه' };
-const OLD_LINK = 'اللينك ده قديم. اطلب لينك جديد من اللي بعتهولك.';
+const OLD_LINK = 'اللينك ده مش شغّال. اطلب لينك جديد من صاحبك.';
 
 /** Signing in, joining in two short steps, or coming back with a recovery code. */
 export const AccountForm: React.FC<{ code: string; onDone: () => void }> = ({ code, onDone }) => {
-  const [step, setStep] = useState<Step>(code ? 'PROFILE' : 'SIGN_IN');
+  const [step, setStep] = useState<Step>(code ? 'PROFILE' : 'LINK');
   const [link, setLink] = useState(code);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -33,6 +35,16 @@ export const AccountForm: React.FC<{ code: string; onDone: () => void }> = ({ co
   const [busy, setBusy] = useState(false);
   const [newCode, setNewCode] = useState<string | null>(null);
 
+  const [from, setFrom] = useState<FriendLink | null>(null);
+
+  /** Reads the link. Returns what is wrong with it, or null. */
+  const readLink = async (text: string): Promise<string | null> => {
+    const found = await arenaApi.inviteFrom(text);
+    setFrom(found);
+    if (!found) return OLD_LINK;
+    return found.kind === 'FRIEND' && found.full ? `دعوات ${shortName(found.name)} كملت. اطلب لينك من صاحب تاني.` : null;
+  };
+
   const go = (next: Step, problem: string | null = null) => {
     setStep(next);
     setError(problem);
@@ -41,13 +53,14 @@ export const AccountForm: React.FC<{ code: string; onDone: () => void }> = ({ co
 
   // An old link is caught here, before anyone fills in a form.
   useEffect(() => {
-    if (code) arenaApi.linkWorks(code).then(works => works || go('LINK', OLD_LINK), e => console.warn('Link not checked:', e));
+    if (code) readLink(code).then(problem => problem && go('LINK', problem), e => console.warn('Link not checked:', e));
   }, [code]);
 
   const submit = async (): Promise<string | null> => {
     if (!supabase) return 'السحابة مش متظبطة على النسخة دي';
     if (step === 'LINK') {
-      if (!(await arenaApi.linkWorks(parseEntryLink(link).code))) return OLD_LINK;
+      const problem = await readLink(parseEntryLink(link).code);
+      if (problem) return problem;
       go('PROFILE');
       return null;
     }
@@ -122,8 +135,15 @@ export const AccountForm: React.FC<{ code: string; onDone: () => void }> = ({ co
         <h2 className="arena-title text-2xl">{TITLES[step]}</h2>
       </div>
 
+      {step === 'PROFILE' && from?.kind === 'FRIEND' && (
+        <div className="p-3 rounded-[18px] bg-[var(--raise)] flex items-center gap-3">
+          <Runner avatar={from.avatar} size={48} />
+          <p className="flex-1 min-w-0 text-[15px] leading-relaxed"><b className="break-words">{shortName(from.name)}</b> اختارك من أقرب الناس ليه. أول ما تدخل هتبقوا أصحاب هنا.</p>
+        </div>
+      )}
+      {step === 'LINK' && <p className="!mt-2.5 text-[15px] leading-relaxed text-[var(--muted)]">{LAW} اطلب لينك من صاحبك اللي جوه، وادخل بيه.</p>}
       {step === 'LINK' && (
-        <Field label="حط اللينك هنا">
+        <Field label="معاك اللينك؟ حطه هنا">
           <input required dir="ltr" value={link} onChange={e => setLink(e.target.value)} className="arena-input" />
         </Field>
       )}
@@ -165,7 +185,7 @@ export const AccountForm: React.FC<{ code: string; onDone: () => void }> = ({ co
       </button>
       <div>
         {step === 'SIGN_IN' && other('نسيت كلمة السر', 'FORGOT')}
-        {step === 'SIGN_IN' && other('أول مرة هنا', link ? 'PROFILE' : 'LINK')}
+        {step === 'SIGN_IN' && other('أول مرة هنا', link && from ? 'PROFILE' : 'LINK')}
         {step === 'ACCOUNT' && other('ارجع خطوة', 'PROFILE')}
         {step !== 'SIGN_IN' && other(step === 'FORGOT' ? 'ارجع للدخول' : 'عندي حساب', 'SIGN_IN')}
         {step === 'FORGOT' && <p className="mt-2 text-sm text-[var(--muted)]">مش لاقي الكود؟ مش هنعرف نرجّع الحساب من غيره. اعمل حساب جديد بإيميل تاني.</p>}

@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
-import { Check, ChevronLeft, KeyRound, Layers, Milestone, RotateCcw, Settings2, Share2, Trophy, Zap } from 'lucide-react';
+import { Check, ChevronLeft, KeyRound, Layers, Lock, Milestone, RotateCcw, Settings2, Share2, Trophy, Zap } from 'lucide-react';
 import { arenaApi } from './api';
 import { challengePhase, measure } from './compliance';
+import { InviteCard } from './Friends';
 import { LOOKS, setLook, useLook } from './look';
 import { RecoveryCode } from './RecoveryCode';
 import { Runner } from './Runner';
@@ -46,7 +47,7 @@ const EditProfile: React.FC<ArenaContext & { onDone: () => void }> = ({ state, b
   );
 };
 
-export const MeScreen: React.FC<ArenaContext & { onShareWeek: (days: number) => void; onAdmin: () => void; onSignOut?: () => void }> = ({ onShareWeek, onAdmin, onSignOut, ...context }) => {
+export const MeScreen: React.FC<ArenaContext & { onShareWeek: (days: number) => void; onInvite: () => void; onVault?: () => void; onAdmin: () => void; onSignOut?: () => void }> = ({ onShareWeek, onInvite, onVault, onAdmin, onSignOut, ...context }) => {
   const { state, busy, run } = context;
   const [newCode, setNewCode] = useState<string | null>(null);
   const look = useLook();
@@ -57,7 +58,7 @@ export const MeScreen: React.FC<ArenaContext & { onShareWeek: (days: number) => 
     .filter(c => c.status === 'APPROVED')
     .flatMap(challenge => {
       const participant = challenge.participants.find(p => p.userId === state.me);
-      return participant ? [{ challenge, participant, all: measure(challenge, participant, state, 'ALL') }] : [];
+      return participant && !participant.waiting ? [{ challenge, participant, all: measure(challenge, participant, state, 'ALL') }] : [];
     });
   const ended = joined.filter(j => challengePhase(j.challenge, state) === 'ENDED').length;
   const running = joined.length - ended;
@@ -106,6 +107,19 @@ export const MeScreen: React.FC<ArenaContext & { onShareWeek: (days: number) => 
           </div>
         ))}
       </dl>
+
+      {onVault && (
+        <button type="button" onClick={onVault} className="arena-btn arena-btn-line w-full !min-h-[68px] !justify-between text-start">
+          <Lock className="w-6 h-6 shrink-0 text-[var(--accent)]" aria-hidden="true" />
+          <span className="flex-1">
+            <span className="block">الخزنة السرية</span>
+            <span className="block text-sm font-medium text-[var(--muted)]">كلام ليك إنت بس، برقم سري</span>
+          </span>
+          <ChevronLeft className="w-5 h-5 shrink-0 text-[var(--muted)]" aria-hidden="true" />
+        </button>
+      )}
+
+      <InviteCard {...context} onInvite={onInvite} />
 
       <section className="space-y-3.5">
         <h2 className="font-bold">شاراتك</h2>

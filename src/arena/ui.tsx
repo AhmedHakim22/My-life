@@ -39,6 +39,7 @@ export function describeTiming(challenge: ArenaChallenge, state: ArenaState): st
       if (left < 1) return 'خلص امبارح';
       const leftText = left === 1 ? 'آخر يوم' : `فاضل ${countDays(left)}`;
       const me = challenge.participants.find(p => p.userId === state.me);
+      if (me?.waiting) return `مستني صاحبك، ${leftText}`;
       if (!me) return `شغّال دلوقتي، ${leftText}`;
       // Someone who came late counts from their own first day.
       if (me.joinedOn === state.today && startDate < state.today) return `بدأت النهارده، ${leftText}`;

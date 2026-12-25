@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
-import { KeyRound, Plus, X, Zap } from 'lucide-react';
+import { KeyRound, Plus, Share2, X, Zap } from 'lucide-react';
 import { fireConfettiSuccess } from '../lib/confetti';
 import { arenaApi, type ArenaChallenge, type ArenaState } from './api';
 import { isFullDay } from './tiers';
-import { addDays, dayState, isDayOpen, weekStart, type RingDay } from './compliance';
+import { LAW } from './Friends';
+import { addDays, challengePhase, dayState, isDayOpen, weekStart, type RingDay } from './compliance';
 import { Runner } from './Runner';
 import { shortName } from './names';
 import { count, describeTiming, TaskButton, type ArenaContext } from './ui';
@@ -13,7 +14,7 @@ const OWN_TASKS_A_DAY = 3;
 /** The days a person can still log in this challenge: today, and yesterday until noon. */
 export function openDays(challenge: ArenaChallenge, state: ArenaState): string[] {
   const me = challenge.participants.find(p => p.userId === state.me);
-  if (!me) return [];
+  if (!me || me.waiting) return [];
   return [state.today, addDays(state.today, -1)].filter(d => isDayOpen(d, state) && dayState(d, challenge, me, state) !== 'OUTSIDE');
 }
 
@@ -38,7 +39,7 @@ export function myWeek(state: ArenaState): RingDay[] {
 const longDate = (day: string): string =>
   new Intl.DateTimeFormat('ar-EG-u-nu-latn', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(`${day}T00:00:00Z`));
 
-export const TodayScreen: React.FC<ArenaContext & { onOpen: (id: string) => void; onChoose: () => void; onProtect: () => void }> = ({ state, busy, run, tick, onOpen, onChoose, onProtect }) => {
+export const TodayScreen: React.FC<ArenaContext & { onOpen: (id: string) => void; onChoose: () => void; onProtect: () => void; onInvite: () => void; onInviteTo: (challenge: ArenaChallenge) => void }> = ({ state, busy, run, tick, onOpen, onChoose, onProtect, onInvite, onInviteTo }) => {
   const [showYesterday, setShowYesterday] = useState(false);
   const [adding, setAdding] = useState(false);
   const [title, setTitle] = useState('');
@@ -50,6 +51,12 @@ export const TodayScreen: React.FC<ArenaContext & { onOpen: (id: string) => void
   const isToday = day === state.today;
   const active = published.filter(c => openDays(c, state).includes(day)).sort((a, b) => a.durationDays - b.durationDays);
   const own = isToday ? state.ownTasks : [];
+  const waiting = published.filter(c => challengePhase(c, state) !== 'ENDED' && c.participants.some(p => p.userId === state.me && p.waiting));
+  // A friend is already in a challenge you have not entered.
+  const calling = published.find(c => c.friendsIn.some(id => state.people[id]) && challengePhase(c, state) !== 'ENDED' && !c.participants.some(p => p.userId === state.me));
+  const caller = calling && shortName(state.people[calling.friendsIn.find(id => state.people[id])!].name);
+  // Nothing to do today, because the challenges you chose wait for a friend.
+  const alone = !state.started || (active.length === 0 && waiting.length > 0);
 
   const total = active.reduce((sum, c) => sum + c.tasks.length, 0) + own.length;
   const done = active.reduce((sum, c) => sum + doneTasks(c, state, day).length, 0) + own.filter(t => t.done).length;
@@ -74,24 +81,32 @@ export const TodayScreen: React.FC<ArenaContext & { onOpen: (id: string) => void
 
       <section className="arena-hero" aria-label="يومك">
         <p className="arena-title text-[32px]">
-          {total === 0 ? 'ابدأ أول تحدي' : left === 0 ? (fullDay ? 'يوم كامل!' : 'خلّصت يومك') : `فاضلك ${count(left, 'مهمة بس', 'مهمتين', 'مهام', 'مهمة')}`}
+          {alone ? (state.started ? 'مستنيين الفارس التاني' : 'مين هيبقى قدامك؟') : total === 0 ? (calling ? 'صاحبك مستنيك' : 'ابدأ أول تحدي') : left === 0 ? (fullDay ? 'يوم كامل!' : 'خلّصت يومك') : `فاضلك ${count(left, 'مهمة بس', 'مهمتين', 'مهام', 'مهمة')}`}
         </p>
         <p className="text-[15px] font-medium leading-relaxed">
-          {total === 0
-            ? 'اختار تحدي يعجبك، ومهامه هتظهرلك هنا كل يوم.'
+          {alone
+            ? state.started ? `"${waiting[0].title}" هيبدأ أول ما واحد من أصحابك يدخله.` : `${LAW} ابعت لينكك لصاحبك، وأول ما يدخل معاك نفس التحدي هتبدأوا سوا.`
+            : total === 0
+            ? calling ? `${caller} في تحدي "${calling.title}". ادخلوه سوا، وابدأوا من النهارده.` : 'اختار تحدي يعجبك، ومهامه هتظهرلك هنا كل يوم.'
             : left === 0
               ? fullDay ? 'خلّصت جولة وشوط ورحلة في يوم واحد.' : isToday ? 'برافو. أشوفك بكرة.' : 'كده امبارح اتحسب.'
               : 'خلّص مهام أي تحدي كلها، وخد 20 نقطة زيادة.'}
         </p>
-        {total > 0 && (
+        {total > 0 && !alone && (
           <div className="mt-4 flex gap-1.5" role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={done} aria-label="مهام خلصت">
             {Array.from({ length: total }, (_, i) => (
               <span key={i} className={`flex-1 h-2.5 rounded-full bg-[var(--on)] transition-opacity ${i < done ? '' : 'opacity-20'}`} />
             ))}
           </div>
         )}
-        {total === 0 && (
-          <button type="button" onClick={onChoose} className="arena-btn w-full mt-4 bg-[var(--on)] text-[var(--accent)]">اختار تحدي</button>
+        {alone && (
+          <button type="button" onClick={() => (waiting.length > 0 ? onInviteTo(waiting[0]) : onInvite())} className="arena-btn w-full mt-4 bg-[var(--on)] text-[var(--accent)]">
+            <Share2 className="w-5 h-5" aria-hidden="true" />
+            <span>{waiting.length > 0 ? 'ابعته لصاحبك' : 'اعزم صاحبك'}</span>
+          </button>
+        )}
+        {total === 0 && !alone && (
+          <button type="button" onClick={() => (calling ? onOpen(calling.id) : onChoose())} className="arena-btn w-full mt-4 bg-[var(--on)] text-[var(--accent)]">{calling ? 'شوف التحدي' : 'اختار تحدي'}</button>
         )}
       </section>
 
@@ -118,11 +133,27 @@ export const TodayScreen: React.FC<ArenaContext & { onOpen: (id: string) => void
         </div>
       )}
 
+      {!state.started && waiting.length === 0 && (
+        <button type="button" onClick={onChoose} className="arena-btn arena-btn-line w-full">اختار تحديكم لحد ما ييجي</button>
+      )}
+
       {!state.hasRecovery && !state.isOwner && (
         <button type="button" onClick={onProtect} className="arena-btn arena-btn-line w-full !justify-start text-start !text-[15px]">
           <KeyRound className="w-5 h-5 shrink-0 text-[var(--accent)]" aria-hidden="true" />
           <span>اعمل كود يرجّع حسابك لو نسيت كلمة السر</span>
         </button>
+      )}
+
+      {waiting.length > 0 && isToday && (
+        <section className="space-y-2">
+          <h2 className="font-bold">مستنيين صاحبك</h2>
+          {waiting.map(c => (
+            <div key={c.id} className="arena-panel !py-2 flex items-center gap-2">
+              <button type="button" onClick={() => onOpen(c.id)} className="flex-1 min-w-0 min-h-[48px] text-start font-semibold break-words cursor-pointer">{c.title}</button>
+              <button type="button" onClick={() => onInviteTo(c)} aria-label={`ابعت ${c.title} لصاحبك`} className="w-11 h-11 shrink-0 grid place-items-center text-[var(--accent)] cursor-pointer"><Share2 className="w-5 h-5" /></button>
+            </div>
+          ))}
+        </section>
       )}
 
       {active.map(challenge => (
@@ -148,6 +179,7 @@ export const TodayScreen: React.FC<ArenaContext & { onOpen: (id: string) => void
             <h2 className="font-bold">مهامي الخاصة</h2>
             <span className="text-sm text-[var(--muted)]">محدش يشوفها غيرك</span>
           </div>
+          {!state.started && <p className="text-sm text-[var(--muted)]">النقاط بتبدأ مع أول صاحب ليك هنا.</p>}
           {own.map(task => (
             <div key={task.id} className="flex items-center gap-1">
               <TaskButton
@@ -155,7 +187,7 @@ export const TodayScreen: React.FC<ArenaContext & { onOpen: (id: string) => void
                 done={task.done}
                 onToggle={() => void tick({ challenge: null, day, task: task.id, done: !task.done })}
               >
-                <span dir="ltr" className={`text-sm font-bold ${task.done ? 'text-[var(--accent)]' : 'text-[var(--muted)]'}`}>+10</span>
+                {task.earns && <span dir="ltr" className={`text-sm font-bold ${task.done ? 'text-[var(--accent)]' : 'text-[var(--muted)]'}`}>+10</span>}
               </TaskButton>
               <button
                 type="button"

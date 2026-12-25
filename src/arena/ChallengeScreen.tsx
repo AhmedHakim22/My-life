@@ -3,6 +3,7 @@ import { ArrowRight, Check, ChevronLeft, Share2, ShieldCheck } from 'lucide-reac
 import { arenaApi, type ArenaChallenge } from './api';
 import { JoinButton } from './ChallengesScreen';
 import { addDays, challengePhase, measure, standings } from './compliance';
+import { FaceToFace } from './Friends';
 import { Runner } from './Runner';
 import { doneTasks, openDays, toggleTask } from './TodayScreen';
 import { daysToOpenNext, stationsOf } from './tiers';
@@ -18,7 +19,9 @@ export const ChallengeScreen: React.FC<ArenaContext & {
   onKit: () => void;
 }> = ({ challenge, state, busy, run, tick, onBack, onShare, onRanking, onEdit, onSeries, onKit }) => {
   const [pickedDay, setPickedDay] = useState<string | null>(null);
-  const me = challenge.participants.find(p => p.userId === state.me);
+  const entry = challenge.participants.find(p => p.userId === state.me);
+  // Everything about your days waits until the challenge opens for you.
+  const me = entry?.waiting ? undefined : entry;
   const phase = challengePhase(challenge, state);
   const days = openDays(challenge, state);
   const day = pickedDay && days.includes(pickedDay) ? pickedDay : days[0];
@@ -44,6 +47,8 @@ export const ChallengeScreen: React.FC<ArenaContext & {
           {describeTiming(challenge, state)}
         </p>
       </header>
+
+      {phase !== 'ENDED' && <FaceToFace state={state} challenge={challenge} onInvite={onShare} />}
 
       {all && phase !== 'UPCOMING' && (
         <dl className="grid grid-cols-2 gap-2.5">
@@ -127,7 +132,7 @@ export const ChallengeScreen: React.FC<ArenaContext & {
         </section>
       )}
 
-      {!me && phase !== 'ENDED' && (
+      {!entry && phase !== 'ENDED' && (
         <section className="space-y-4">
           <JoinButton state={state} busy={busy} run={run} tick={tick} challenge={challenge} />
         </section>
@@ -155,7 +160,7 @@ export const ChallengeScreen: React.FC<ArenaContext & {
         </div>
       )}
       <div className="flex flex-wrap gap-x-6">
-        {me && phase !== 'ENDED' && (
+        {entry && phase !== 'ENDED' && (
           <button
             type="button"
             disabled={busy}

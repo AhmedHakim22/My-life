@@ -4,12 +4,12 @@ import { addDays, challengePhase, dayState, measure, standings, weekStart } from
 import { parseEntryLink } from '../../arena/api';
 
 const person = (userId: string, completedDays: string[], joinedOn = '2027-01-01'): ArenaParticipant => ({
-  userId, joinedOn, completedDays, sharesDetails: false, recentTasks: null
+  userId, joinedOn, completedDays, sharesDetails: false, waiting: false, recentTasks: null
 });
 // Friday 1 January 2027, for 14 days. Weeks start on Saturday.
 const challenge = (participants: ArenaParticipant[]): ArenaChallenge => ({
   id: 'c', title: 'c', icon: '🔥', createdBy: null, status: 'APPROVED', startDate: '2027-01-01', durationDays: 14, tasks: [], participants, cheersToday: [],
-  isWorship: false, seriesId: null, step: null, kitId: null, peopleCount: participants.length
+  isWorship: false, seriesId: null, step: null, kitId: null, peopleCount: participants.length, friendsIn: []
 });
 const at = (today: string, yesterdayOpen = false) => ({ today, yesterdayOpen });
 

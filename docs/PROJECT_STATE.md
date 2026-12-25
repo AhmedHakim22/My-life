@@ -22,6 +22,8 @@
 >
 > **Arena tester fixes (2026-12-25):** live and checked. `supabase/migrations/20261229_arena_recovery_kits.sql` has been run on the live database, and the recovery function was checked there with a made-up account in a transaction that undoes itself. Signing in with a recovered password has only been tried locally. Not yet tried on a real phone.
 
+> **Friend law, vault and prompts (2026-12-25):** built and tried on the local machine only. `supabase/migrations/20261230_arena_friends.sql` has not been run on the live database and nothing has been uploaded. Not tried on a real phone.
+
 ## Core MASAAR V2 Highlights:
 1. **Ahmed 181 Classified Books Library Integration (`LifeOS_Library_Codex_Ready.md`):**
    - 181 categorized books imported directly into the user's personal library across 10 core categories (`REL-01`, `REL-02`, `THK-01`, `KNOW-01`, `SCI-01`, `PSY-01`, `DEV-01`, `BUS-01`, `LIT-01`, `NOV-01`) + `UNCATEGORIZED`.

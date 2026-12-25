@@ -6,13 +6,13 @@ import { busyUntil, daysToOpenNext, lockedBy, isFullDay, mineInTier, stationsOf,
 
 const TODAY = '2027-01-10';
 const challenge = (id: string, startsIn: number, durationDays: number, mine: string[] | null = null, more: Partial<ArenaChallenge> = {}): ArenaChallenge => ({
-  id, title: id, icon: '🔥', createdBy: null, status: 'APPROVED', isWorship: false, seriesId: null, step: null, kitId: null, peopleCount: 0,
+  id, title: id, icon: '🔥', createdBy: null, status: 'APPROVED', isWorship: false, seriesId: null, step: null, kitId: null, peopleCount: 0, friendsIn: [],
   startDate: addDays(TODAY, startsIn), durationDays, tasks: [], cheersToday: [],
-  participants: mine ? [{ userId: 'me', joinedOn: addDays(TODAY, startsIn), completedDays: mine, sharesDetails: false, recentTasks: null }] : [],
+  participants: mine ? [{ userId: 'me', joinedOn: addDays(TODAY, startsIn), completedDays: mine, sharesDetails: false, waiting: false, recentTasks: null }] : [],
   ...more
 });
 const arena = (challenges: ArenaChallenge[], slots = 1): ArenaState => ({
-  me: 'me', isOwner: false, isMember: true, today: TODAY, yesterdayOpen: false, entryCode: null, points: 0, ownTasks: [], series: {}, kits: {}, hasRecovery: true, removed: null, people: {}, challenges,
+  me: 'me', isOwner: false, isMember: true, today: TODAY, yesterdayOpen: false, entryCode: null, invite: null, inviteLimit: 2, friends: [], started: true, points: 0, ownTasks: [], series: {}, kits: {}, hasRecovery: true, removed: null, people: {}, challenges,
   rules: { SHORT: { slots, tasks: 3 }, MEDIUM: { slots, tasks: 2 }, LONG: { slots, tasks: 1 } }
 });
 
@@ -58,7 +58,8 @@ describe('Arena lengths', () => {
 
   it('offers only ready challenges that follow the starting rules', () => {
     const { rules } = arena([]);
-    for (const p of PRESETS) expect(p.tasks.length, p.title).toBeLessThanOrEqual(rules[tierOf(p.days).id].tasks);
+    // Routine 90 is for the owner, who can raise the limit up to the server's 5.
+    for (const p of PRESETS) expect(p.tasks.length, p.title).toBeLessThanOrEqual(p.title.startsWith('روتين 90') ? 5 : rules[tierOf(p.days).id].tasks);
     for (const s of SERIES_PRESETS) {
       expect(s.title.length).toBeLessThanOrEqual(40);
       expect(s.steps.length).toBeGreaterThanOrEqual(2);

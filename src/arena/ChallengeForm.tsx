@@ -56,7 +56,7 @@ export const ChallengeForm: React.FC<{
     setTitle(preset.title);
     setIcon(preset.icon);
     setDays(preset.days);
-    setTasks(preset.tasks.slice(0, rules[tierOf(preset.days).id].tasks));
+    setTasks(preset.tasks);
     setIsWorship(preset.isWorship ?? false);
   };
 
@@ -89,7 +89,7 @@ export const ChallengeForm: React.FC<{
             <div className="space-y-2">
               <p className="text-sm font-bold">ابدأ من تحدي جاهز، أو اكتب بتاعك</p>
               <div className="grid grid-cols-2 gap-2">
-                {PRESETS.filter(p => tierOf(p.days).id === tier.id).map(preset => (
+                {PRESETS.filter(p => tierOf(p.days).id === tier.id && (mode === 'POST' || p.tasks.length <= maxTasks)).map(preset => (
                   <button key={preset.title} type="button" onClick={() => usePreset(preset)} className="arena-btn arena-btn-line !px-3 !text-[15px] leading-snug">
                     {preset.title}
                   </button>
@@ -137,7 +137,7 @@ export const ChallengeForm: React.FC<{
         )}
         {tasks.length > maxTasks && (
           <p role="alert" className="text-sm font-bold text-[var(--danger)]">
-            {tier.name} بتاخد {count(maxTasks, 'مهمة واحدة', 'مهمتين', 'مهام', 'مهمة')} بس في اليوم. شيل الزيادة.
+            {tier.name} بتاخد {count(maxTasks, 'مهمة واحدة', 'مهمتين', 'مهام', 'مهمة')} بس في اليوم. شيل الزيادة{mode === 'POST' && '، أو زوّد الحد من «القواعد والحدود»'}.
           </p>
         )}
       </fieldset>

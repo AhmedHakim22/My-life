@@ -62,7 +62,7 @@ export function applyTick(state: ArenaState, tick: Tick): ArenaState {
   if (!id) {
     const own = state.ownTasks.find(t => t.id === task);
     if (!own || own.done === done) return state;
-    return { ...state, points: state.points + (done ? 10 : -10), ownTasks: state.ownTasks.map(t => (t === own ? { ...t, done } : t)) };
+    return { ...state, points: state.points + (own.earns ? (done ? 10 : -10) : 0), ownTasks: state.ownTasks.map(t => (t === own ? { ...t, done } : t)) };
   }
   const from = state.challenges.find(c => c.id === id);
   const title = from?.tasks.find(t => t.id === task)?.title;
@@ -73,7 +73,7 @@ export function applyTick(state: ArenaState, tick: Tick): ArenaState {
   const challenges = state.challenges.map(c => {
     const mine = c.participants.find(p => p.userId === state.me);
     const last = Date.parse(c.startDate) + c.durationDays * 86400000;
-    if (!mine || c.status !== 'APPROVED' || c.isWorship !== from.isWorship || day < c.startDate || day < mine.joinedOn || Date.parse(day) >= last) return c;
+    if (!mine || mine.waiting || c.status !== 'APPROVED' || c.isWorship !== from.isWorship || day < c.startDate || day < mine.joinedOn || Date.parse(day) >= last) return c;
     const before = mine.recentTasks?.[day] ?? [];
     const twins = c.tasks.filter(t => (c === from ? t.id === task : t.title === title) && before.includes(t.id) !== done).map(t => t.id);
     if (twins.length === 0) return c;

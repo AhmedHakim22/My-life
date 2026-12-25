@@ -1,7 +1,8 @@
 import React from 'react';
 import { ChevronLeft, Lock, Plus } from 'lucide-react';
-import { arenaApi, type ArenaChallenge, type Tier } from './api';
+import { arenaApi, type ArenaChallenge, type ArenaState, type Tier } from './api';
 import { challengePhase, daysBetween, lastDay, measure } from './compliance';
+import { shortName } from './names';
 import { ProposalCard } from './ProposalCard';
 import { Runner } from './Runner';
 import { busyUntil, kitParts, lockedBy, mineInTier, seriesSteps, shortDate, tierOf, TIERS } from './tiers';
@@ -13,8 +14,14 @@ const RULES: Record<Tier, string> = {
   LONG: 'حاجة صغيرة كل يوم، وليك يوم راحة كل أسبوع.'
 };
 
-const joinLabel = (c: ArenaChallenge, booking: boolean): string =>
-  booking ? 'احجز مكانك' : c.peopleCount === 0 ? 'ابدأه إنت' : `انضم مع ${count(c.peopleCount, 'واحد', 'اتنين', 'أشخاص', 'شخص')}`;
+const joinLabel = (c: ArenaChallenge, booking: boolean, state: ArenaState): string => {
+  const friends = c.friendsIn.filter(id => state.people[id]);
+  if (friends.length > 0) return `ادخل مع ${shortName(state.people[friends[0]].name)}${friends.length > 1 ? ` و${friends.length - 1} كمان` : ''}`;
+  if (booking) return 'احجز مكانك';
+  // A friend anywhere in the arena is enough for worship.
+  if (c.isWorship && state.started) return c.peopleCount === 0 ? 'ابدأه إنت' : `انضم مع ${count(c.peopleCount, 'واحد', 'اتنين', 'أشخاص', 'شخص')}`;
+  return 'اختاره واعزم صاحبك';
+};
 
 /** Joins a challenge, or says exactly why it is closed to you now. */
 export const JoinButton: React.FC<ArenaContext & { challenge: ArenaChallenge; quiet?: boolean; onJoined?: () => void }> = ({
@@ -43,7 +50,7 @@ export const JoinButton: React.FC<ArenaContext & { challenge: ArenaChallenge; qu
       onClick={() => void run(() => arenaApi.join(challenge.id, false)).then(joined => joined && onJoined?.())}
       className={`arena-btn w-full ${quiet ? 'arena-btn-line' : 'arena-btn-main'}`}
     >
-      {joinLabel(challenge, booking)}
+      {joinLabel(challenge, booking, state)}
     </button>
   );
 };
@@ -86,10 +93,10 @@ export const ChallengesScreen: React.FC<ArenaContext & {
   const finished = published.filter(c => mineIn(c) && ended(c));
   const open = published
     .filter(c => !mineIn(c) && !ended(c) && !c.seriesId && !c.kitId && inTier(c))
-    // What can start today comes first, then the nearest.
+    // A challenge with a friend in it comes first, then what can start today, then the nearest.
     .sort((a, b) => {
       const wait = (c: ArenaChallenge) => Math.max(0, daysBetween(state.today, c.startDate));
-      return wait(a) - wait(b) || b.peopleCount - a.peopleCount;
+      return Number(b.friendsIn.length > 0) - Number(a.friendsIn.length > 0) || wait(a) - wait(b) || b.peopleCount - a.peopleCount;
     });
   const kits = Object.entries(state.kits)
     .map(([id, title]) => ({ id, title, parts: kitParts(id, state) }))

@@ -19,6 +19,9 @@ export const PRESETS: ArenaPreset[] = [
   { title: '66 يوم قراءة', icon: '📚', days: 66, tasks: ['اقرا صفحتين قبل النوم'] },
   { title: '60 يوم ورد قرآن', icon: '🌙', days: 60, tasks: ['صفحتين قرآن'], isWorship: true },
   { title: '90 يوم مذاكرة', icon: '📖', days: 90, tasks: ['ساعة مذاكرة من غير موبايل'] },
+  // From MASAAR's 90 days of 90 minutes: 70 minutes here, and 20 of worship in a challenge nobody else can see into.
+  { title: 'روتين 90', icon: '🔥', days: 90, tasks: ['20 دقيقة حركة', '15 دقيقة قراءة', '15 دقيقة تتعلم مهارة', 'دش بمية ساقعة', '10 دقايق اهتمام بنفسك'] },
+  { title: 'روتين 90، العبادة', icon: '🌙', days: 90, tasks: ['10 دقايق قرآن', 'الوتر ومراجعة يومك'], isWorship: true },
   { title: '90 يوم حركة', icon: '💪', days: 90, tasks: ['20 دقيقة حركة'] }
 ];
 

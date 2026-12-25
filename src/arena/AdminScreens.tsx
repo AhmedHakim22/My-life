@@ -63,7 +63,7 @@ const Home: React.FC<ArenaContext & { admin: AdminState; onBack: () => void; onP
     { icon: Settings2, title: 'القواعد والحدود', note: 'المدد وعدد المهام', go: () => onPage('RULES') },
     { icon: Layers, title: 'طقم جديد', note: '3 تحديات بتكمّل بعض', go: onKit },
     { icon: ListTree, title: 'سلسلة جديدة', note: 'خطوة ورا خطوة', go: onSeries },
-    { icon: Link2, title: 'لينك الدعوة', note: 'ابعته لأي حد', go: onInvite }
+    { icon: Link2, title: 'لينك البداية', note: 'لأول ناس بس، من غير دعوة من صاحب', go: onInvite }
   ];
   return (
     <>
@@ -90,6 +90,15 @@ const Home: React.FC<ArenaContext & { admin: AdminState; onBack: () => void; onP
         </button>
       )}
       <DaysChart days={admin.days} today={state.today} />
+      {admin.bringing.people > 0 && (
+        <section className="arena-panel">
+          <h2 className="font-bold">جابوا صاحبهم في أول يومين</h2>
+          <p className="mt-0.5 text-[15px] text-[var(--muted)]">{admin.bringing.brought} من {people(admin.bringing.people)}</p>
+          <span className="mt-3 block h-2 rounded-full overflow-hidden bg-[var(--raise)]" aria-hidden="true">
+            <span className="block h-full rounded-full bg-[var(--accent)]" style={{ width: `${(admin.bringing.brought / admin.bringing.people) * 100}%` }} />
+          </span>
+        </section>
+      )}
       <section className="arena-panel">
         <h2 className="font-bold">التحديات الشغّالة</h2>
         {running.length === 0 && <p className="mt-2 text-[15px] text-[var(--muted)]">لسه مفيش. نزّل أول تحدي من صفحة التحديات.</p>}
@@ -133,11 +142,11 @@ const Home: React.FC<ArenaContext & { admin: AdminState; onBack: () => void; onP
         type="button"
         disabled={busy}
         onClick={() => {
-          if (window.confirm('تغيّر لينك الدخول؟ اللينك القديم هيقف، واللي جوه هيفضلوا جوه.')) void run(arenaApi.newCode);
+          if (window.confirm('تغيّر لينك البداية؟ اللينك القديم هيقف، واللي جوه هيفضلوا جوه.')) void run(arenaApi.newCode);
         }}
         className="mx-auto block min-h-[44px] px-4 text-[15px] font-semibold underline underline-offset-4 cursor-pointer"
       >
-        غيّر لينك الدعوة
+        غيّر لينك البداية
       </button>
     </>
   );
@@ -239,7 +248,7 @@ const People: React.FC<ArenaContext & { admin: AdminState; reload: () => void; o
         ))}
       </div>
       <ul className="arena-panel !py-1 divide-y divide-[var(--line)]">
-        {shown.map(({ id, seen, challenges }) => (
+        {shown.map(({ id, seen, challenges, invitedBy }) => (
           <li key={id}>
            <div className="min-h-[72px] py-2 flex items-center gap-3">
             <Runner avatar={state.people[id].avatar} size={48} />
@@ -247,6 +256,7 @@ const People: React.FC<ArenaContext & { admin: AdminState; reload: () => void; o
               <p className="font-bold break-words">{state.people[id].name}</p>
               {hasContact(state.people[id].name) && <p className="text-sm font-bold text-[var(--danger)]">اسمه فيه رقم أو لينك</p>}
               <p className="text-sm text-[var(--muted)]">{SEEN[seen]}، {challenges === 0 ? 'مش في تحدي' : `في ${count(challenges, 'تحدي واحد', 'تحديين', 'تحديات', 'تحدي')}`}</p>
+              {id !== state.me && <p className="text-sm text-[var(--muted)] break-words">{invitedBy ? `عن طريق ${invitedBy}` : 'دخل بلينك البداية'}</p>}
             </div>
             {id !== state.me && (
               <button
@@ -300,7 +310,7 @@ const People: React.FC<ArenaContext & { admin: AdminState; reload: () => void; o
         <ShieldCheck className="w-6 h-6 shrink-0 text-[var(--accent)]" aria-hidden="true" />
         <div>
           <h2 className="font-bold">خصوصية الناس</h2>
-          <p className="mt-0.5 text-[var(--muted)]">هنا الاسم اللي اختاره كل واحد وشخصيته، وآخر مرة فتح بالتقريب. مفيش إيميل، ولا مهام خاصة، ولا تحديات العبادة اللي داخلها، ولا الساعة اللي فتح فيها.</p>
+          <p className="mt-0.5 text-[var(--muted)]">هنا الاسم اللي اختاره كل واحد وشخصيته، ومين عزمه، وآخر مرة فتح بالتقريب. مفيش إيميل، ولا مهام خاصة، ولا تحديات العبادة اللي داخلها، ولا الساعة اللي فتح فيها.</p>
         </div>
       </section>
     </>
@@ -309,9 +319,10 @@ const People: React.FC<ArenaContext & { admin: AdminState; reload: () => void; o
 
 const Rules: React.FC<ArenaContext & { onBack: () => void }> = ({ state, busy, run, onBack }) => {
   const [rules, setRules] = useState<ArenaRules>(state.rules);
+  const [invites, setInvites] = useState(state.inviteLimit);
   const [saved, setSaved] = useState(false);
   const total = TIERS.reduce((sum, t) => sum + rules[t.id].slots * rules[t.id].tasks, 0);
-  const changed = JSON.stringify(TIERS.map(t => [rules[t.id].slots, rules[t.id].tasks])) !== JSON.stringify(TIERS.map(t => [state.rules[t.id].slots, state.rules[t.id].tasks]));
+  const changed = invites !== state.inviteLimit || JSON.stringify(TIERS.map(t => [rules[t.id].slots, rules[t.id].tasks])) !== JSON.stringify(TIERS.map(t => [state.rules[t.id].slots, state.rules[t.id].tasks]));
   return (
     <>
       <Header title="القواعد والحدود" note="التغيير مش بيخرّج حد من تحدي هو فيه" onBack={onBack} />
@@ -348,8 +359,35 @@ const Rules: React.FC<ArenaContext & { onBack: () => void }> = ({ state, busy, r
           })}
         </section>
       ))}
+      <section className="arena-panel">
+        <h2 className="arena-title text-xl">الدعوات</h2>
+        <div className="mt-3 flex items-center gap-2">
+          <span className="flex-1 text-[15px]">دعوات كل واحد</span>
+          {([[-1, 'قلّل', Minus], [1, 'زوّد', Plus]] as const).map(([by, name, Icon]) => (
+            <React.Fragment key={by}>
+              {by === 1 && <span className="w-8 text-center text-xl font-extrabold">{invites}</span>}
+              <button
+                type="button"
+                aria-label={`${name} دعوات كل واحد`}
+                disabled={invites + by < 1 || invites + by > 50}
+                onClick={() => {
+                  setSaved(false);
+                  setInvites(invites + by);
+                }}
+                className="w-11 h-11 rounded-[14px] bg-[var(--raise)] grid place-items-center cursor-pointer disabled:opacity-40 disabled:cursor-default"
+              >
+                <Icon className="w-5 h-5" />
+              </button>
+            </React.Fragment>
+          ))}
+        </div>
+        <p className="mt-3 text-sm text-[var(--muted)]">دعواتك إنت من غير عدد. ولو قلّلت الرقم، اللي دخلوا هيفضلوا.</p>
+      </section>
       <p className="text-[15px] leading-relaxed text-[var(--muted)]">بالقواعد دي، أكتر واحد مشغول عنده {count(total, 'مهمة واحدة', 'مهمتين', 'مهام', 'مهمة')} في اليوم. والنقط بتتحسب على أحسن 3 تحديات في اليوم.</p>
-      <button type="button" disabled={busy || !changed} onClick={() => void run(() => arenaApi.setRules(rules)).then(setSaved)} className="arena-btn arena-btn-main w-full">
+      <button type="button" disabled={busy || !changed} onClick={() => void run(async () => {
+        await arenaApi.setRules(rules);
+        await arenaApi.setInviteLimit(invites);
+      }).then(setSaved)} className="arena-btn arena-btn-main w-full">
         {saved && !changed ? 'اتحفظت' : 'احفظ القواعد'}
       </button>
     </>

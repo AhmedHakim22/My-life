@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowRight, Flag, ListChecks, Loader2, Trophy, UserRound } from 'lucide-react';
-import { arenaApi, entryLink, parseEntryLink, type ArenaState, type Tier } from './api';
+import { arenaApi, entryLink, parseEntryLink, type ArenaChallenge, type ArenaState, type Tier } from './api';
 import { applyTick, keepTick, sendTick, waitingTicks, type Tick } from './outbox';
 import { AdminScreens, type AdminPage } from './AdminScreens';
 import { ChallengeForm } from './ChallengeForm';
@@ -15,8 +15,10 @@ import { RankingScreen } from './RankingScreen';
 import { randomAvatar } from './Runner';
 import { SeriesForm } from './SeriesForm';
 import { SeriesScreen } from './SeriesScreen';
+import { FriendOffer, invitesLeft, LAW } from './Friends';
 import { kitParts, seriesSteps } from './tiers';
 import { TodayScreen } from './TodayScreen';
+import { VaultScreens, type VaultPage } from './VaultScreens';
 import { countDays, Field, ProfileFields, type ArenaContext, type RunAction } from './ui';
 import './arena.css';
 
@@ -175,7 +177,8 @@ type Tab = (typeof TABS)[number]['id'];
 type View =
   | { name: Tab | 'CREATE' | 'CREATE_SERIES' | 'CREATE_KIT' }
   | { name: 'CHALLENGE' | 'SERIES' | 'KIT' | 'EDIT'; id: string }
-  | { name: 'ADMIN'; page: AdminPage };
+  | { name: 'ADMIN'; page: AdminPage }
+  | { name: 'VAULT'; page: VaultPage };
 
 /** Kept in the browser's own history, so the phone's back button goes back one screen. */
 interface Place {
@@ -247,15 +250,15 @@ export const ArenaPanel: React.FC<{
     else go(to);
   };
 
-  const share = async (text: string, challengeId?: string) => {
-    if (!state?.entryCode) return;
-    const url = entryLink(state.entryCode, challengeId);
+  const share = async (text: string, challengeId?: string, code = state?.invite?.code) => {
+    if (!code) return;
+    const url = entryLink(code, challengeId);
     try {
       if (navigator.share) {
         await navigator.share({ title: 'مِرماح', text, url });
       } else {
         await navigator.clipboard.writeText(`${text}\n${url}`);
-        setNotice('الكلام واللينك اتنسخوا، ابعتهم لأي حد.');
+        setNotice('الكلام واللينك اتنسخوا. ابعتهم لصاحبك.');
       }
     } catch (e) {
       if ((e as Error).name !== 'AbortError') setNotice(url);
@@ -271,6 +274,16 @@ export const ArenaPanel: React.FC<{
         <Loader2 className="w-8 h-8 animate-spin" />
       </div>
     );
+  } else if (view.name === 'VAULT') {
+    // Open to people the owner removed too: what they wrote is theirs.
+    content = (
+      <VaultScreens
+        user={state.me}
+        page={view.page}
+        onPage={page => (page.at === 'HOME' ? up : go)({ name: 'VAULT', page })}
+        onLeave={() => up({ name: 'ME' })}
+      />
+    );
   } else if (!state.isMember) {
     content = (
       <>
@@ -278,17 +291,23 @@ export const ArenaPanel: React.FC<{
           <section role="status" className="arena-panel space-y-2">
             <h2 className="arena-title text-2xl">{state.removed.canReturn ? 'خرجت من مِرماح' : 'حسابك موقوف'}</h2>
             {state.removed.reason && <p className="font-semibold break-words">السبب: {state.removed.reason}</p>}
-            <p className="text-[15px] text-[var(--muted)]">{state.removed.canReturn ? 'صلّح السبب، وارجع بلينك الدعوة.' : 'لو شايف إن ده غلط، كلّم اللي بعتلك الدعوة.'}</p>
+            <p className="text-[15px] text-[var(--muted)]">{state.removed.canReturn ? 'صلّح السبب، وارجع بلينك من صاحبك.' : 'لو شايف إن ده غلط، كلّم اللي بعتلك الدعوة.'}</p>
           </section>
         )}
         {(!state.removed || state.removed.canReturn) && <EnterForm state={state} busy={busy} run={run} tick={tick} initialCode={entryCode} />}
+        {fullPage && state.removed && <button type="button" onClick={() => go({ name: 'VAULT', page: { at: 'HOME' } })} className="arena-btn arena-btn-line w-full">خزنتك السرية</button>}
         {onSignOut && <button type="button" onClick={onSignOut} className="mx-auto block min-h-[44px] px-4 font-semibold text-[var(--muted)] cursor-pointer">خروج</button>}
       </>
     );
   } else {
     const context: ArenaContext = { state, busy, run, tick };
     const published = state.challenges.filter(c => c.status === 'APPROVED');
-    const invite = () => void share('اختار تحدي وابدأه معانا في مِرماح');
+    const invite = () => void share(state.invite?.limit ? `${LAW} معايا ${invitesLeft(state.invite.limit)} بس، واخترتك إنت.` : `${LAW} واخترتك إنت تدخل معايا.`);
+    const inviteTo = (c: ArenaChallenge) => {
+      const isIn = c.participants.some(p => p.userId === state.me);
+      // An invitation to worship does not say that you are in it.
+      void share(c.isWorship || !isIn ? `تحدي "${c.title}" في مِرماح. تيجي؟` : `أنا في تحدي "${c.title}" وناقصني إنت. ${LAW}`, c.id);
+    };
     const open = (id: string) => go({ name: 'CHALLENGE', id });
     const back = (label: string, to: View) => (
       <button type="button" onClick={() => up(to)} className="min-h-[44px] flex items-center gap-2 font-bold cursor-pointer">
@@ -299,7 +318,7 @@ export const ArenaPanel: React.FC<{
 
     switch (view.name) {
       case 'TODAY':
-        content = <TodayScreen {...context} onOpen={open} onChoose={() => go({ name: 'CHALLENGES' })} onProtect={() => go({ name: 'ME' })} />;
+        content = <TodayScreen {...context} onOpen={open} onChoose={() => go({ name: 'CHALLENGES' })} onProtect={() => go({ name: 'ME' })} onInvite={invite} onInviteTo={inviteTo} />;
         break;
       case 'CHALLENGES':
         content = (
@@ -318,7 +337,7 @@ export const ArenaPanel: React.FC<{
         break;
       case 'RANKING': {
         const ranked = published
-          .filter(c => !c.isWorship && c.participants.some(p => p.userId === state.me) && challengePhase(c, state) !== 'UPCOMING')
+          .filter(c => !c.isWorship && c.participants.some(p => p.userId === state.me && !p.waiting) && challengePhase(c, state) !== 'UPCOMING')
           .sort((a, b) => Number(challengePhase(a, state) === 'ENDED') - Number(challengePhase(b, state) === 'ENDED'));
         content = (
           <RankingScreen {...context} challenges={ranked} challenge={ranked.find(c => c.id === rankedId) ?? ranked[0]} onPick={setRankedId} onChoose={() => go({ name: 'CHALLENGES' })} />
@@ -330,6 +349,9 @@ export const ArenaPanel: React.FC<{
           <MeScreen
             {...context}
             onSignOut={onSignOut}
+            onInvite={invite}
+            // Inside MASAAR it would be a second vault, because a browser keeps each address apart.
+            onVault={fullPage ? () => go({ name: 'VAULT', page: { at: 'HOME' } }) : undefined}
             onAdmin={() => go({ name: 'ADMIN', page: 'HOME' })}
             onShareWeek={days => void share(days === 0 ? 'أنا في مِرماح. تيجي معايا؟' : `خلّصت ${countDays(days)} الأسبوع ده في مِرماح. تيجي معايا؟`)}
           />
@@ -402,7 +424,7 @@ export const ArenaPanel: React.FC<{
             onProposals={() => go({ name: 'CHALLENGES' })}
             onSeries={() => go({ name: 'CREATE_SERIES' })}
             onKit={() => go({ name: 'CREATE_KIT' })}
-            onInvite={invite}
+            onInvite={() => void share('اختار تحدي وابدأه معانا في مِرماح', undefined, state.entryCode ?? undefined)}
             onOpen={open}
           />
         );
@@ -453,8 +475,7 @@ export const ArenaPanel: React.FC<{
             {...context}
             challenge={challenge}
             onBack={() => up({ name: 'CHALLENGES' })}
-            // An invitation to worship does not say that you are in it.
-            onShare={() => void share(challenge.isWorship ? `تحدي "${challenge.title}" مفتوح للكل في مِرماح.` : `أنا في تحدي "${challenge.title}". تيجي معايا؟`, challenge.id)}
+            onShare={() => inviteTo(challenge)}
             onEdit={() => go({ name: 'EDIT', id: challenge.id })}
             onSeries={() => go({ name: 'SERIES', id: challenge.seriesId! })}
             onKit={() => go({ name: 'KIT', id: challenge.kitId! })}
@@ -473,7 +494,7 @@ export const ArenaPanel: React.FC<{
     }
   }
 
-  const tab: Tab = view.name === 'ADMIN' || view.name === 'CREATE_SERIES' || view.name === 'CREATE_KIT'
+  const tab: Tab = view.name === 'ADMIN' || view.name === 'VAULT' || view.name === 'CREATE_SERIES' || view.name === 'CREATE_KIT'
     ? 'ME'
     : view.name === 'CREATE' || view.name === 'EDIT' || view.name === 'CHALLENGE' || view.name === 'SERIES' || view.name === 'KIT'
       ? 'CHALLENGES'
@@ -502,6 +523,7 @@ export const ArenaPanel: React.FC<{
         {error && <p role="alert" className="rounded-[18px] p-3.5 font-bold bg-[var(--danger)] text-[var(--bg)]">{error}</p>}
         {offline && <p role="status" className="rounded-[18px] p-3.5 font-semibold bg-[var(--raise)]">مفيش نت. علاماتك محفوظة على الموبايل، وهتتبعت لوحدها أول ما النت يرجع.</p>}
         {notice && <p role="status" className="rounded-[18px] p-3.5 font-bold bg-[var(--accent)] text-[var(--on)] break-words select-text">{notice}</p>}
+        {state?.isMember && entryCode && <FriendOffer {...{ state, busy, run, tick }} code={entryCode} />}
         {content}
       </div>
       {fullPage && menu}

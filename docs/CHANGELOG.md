@@ -20,6 +20,7 @@ All notable changes to this project are documented in this file.
 - مِرماح has its own site, `mirmah.vercel.app`, from a second Vercel project on the same code and database.
 - Arena: a clear gap under every title, and long names shortened instead of cut with dots.
 - The story and origin of the name مِرماح, for videos: `design/mermah/story/`.
+- Arena, built locally and not uploaded: entry by a friend's link, 2 invitations each (the owner has no limit and can change the number), challenges that open when a friend joins, a secret vault with a PIN, a backup file, and a small library of Socratic prompts. Also two owner presets, «روتين 90» and «روتين 90، العبادة». Needs `20261230_arena_friends.sql`, which must run before this version goes live.
 
 ### Changed
 - Today is rebuilt around one next step and the day split between prayers, with a focus timer, and a four-item menu (Today, Plan, Study, Me) replaces the More menu. All sections, with search, are under Me.
