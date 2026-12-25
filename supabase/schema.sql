@@ -2,6 +2,8 @@
 -- MASAAR Life OS (مَسار) — Supabase PostgreSQL Schema & RLS Policies
 -- Complete Production Schema with Hardened RLS Policies (SEC-01 Resolved)
 -- Execute in Supabase SQL Editor (All-in-One Setup Script)
+-- FOR AN EMPTY PROJECT ONLY. On the live project it would add back policies that
+-- migrations/20261224_owner_only_lock.sql removed. After it, always run that file again.
 -- ============================================================
 
 -- Enable UUID extension

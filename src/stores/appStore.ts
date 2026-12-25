@@ -458,7 +458,8 @@ export const useAppStore = create<AppState>((set, get) => ({
     const pullRes = await pullAllFromSupabase();
     if (!pullRes.success) {
       set(state => ({ syncStatus: { ...state.syncStatus, isSyncing: false, error: pullRes.error || 'فشلت المزامنة' } }));
-      get().showToast(`تنبيه: ${pullRes.error}`);
+      console.warn('Sync download failed:', pullRes.error);
+      get().showToast('المزامنة ماكملتش. بياناتك محفوظة هنا، جرّب تاني كمان شوية.');
       return;
     }
 
@@ -472,7 +473,8 @@ export const useAppStore = create<AppState>((set, get) => ({
           error: pushRes.error || 'فشلت المزامنة'
         }
       }));
-      get().showToast(`تنبيه: ${pushRes.error}`);
+      console.warn('Sync upload failed:', pushRes.error);
+      get().showToast('المزامنة ماكملتش. بياناتك محفوظة هنا، جرّب تاني كمان شوية.');
       return;
     }
 

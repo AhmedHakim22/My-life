@@ -31,6 +31,9 @@ describe('Hijri date', () => {
       return [r.status, r.headers.get('cache-control'), (await r.json()).hijri];
     };
     expect(await ask(LINE, 200)).toEqual([200, 'public, max-age=0, s-maxage=1800', '16 رجب 1448']);
+    // Within the half hour their site is not asked again.
+    expect(await ask(LINE, 500)).toEqual([200, 'public, max-age=0, s-maxage=1800', '16 رجب 1448']);
+    vi.setSystemTime(new Date('2026-12-24T23:01:00Z'));
     expect(await ask(LINE, 500)).toEqual([502, 'no-store', null]);
     expect(await ask('<html>', 200)).toEqual([502, 'no-store', null]);
   });

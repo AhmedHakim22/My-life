@@ -20,14 +20,8 @@ export default defineConfig({
       input: { main: 'index.html', arena: 'arena/index.html' }
     }
   },
-  server: {
-    host: '0.0.0.0',
-    port: 5173,
-    fs: {
-      strict: false,
-      allow: ['..']
-    }
-  },
+  // This computer only. To open it on a phone for a while: npm run dev -- --host
+  server: { port: 5173 },
   plugins: [
     react(),
     tailwindcss(),

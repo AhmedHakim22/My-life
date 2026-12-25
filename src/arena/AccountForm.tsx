@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Loader2 } from 'lucide-react';
 import { describeAuthError } from '../lib/auth';
+import { isEasyPassword } from '../lib/password';
 import { supabase } from '../lib/supabase';
 import { arenaApi, ERROR_TEXT, parseEntryLink, type FriendLink } from './api';
 import { hasContact } from './contact';
@@ -71,6 +72,7 @@ export const AccountForm: React.FC<{ code: string; onDone: () => void }> = ({ co
       return null;
     }
     const credentials = { email: email.trim(), password };
+    if (step !== 'SIGN_IN' && isEasyPassword(password, credentials.email)) return ERROR_TEXT.EASY_PASSWORD;
     if (step === 'FORGOT') {
       const next = await arenaApi.recover(credentials.email, recovery, password);
       const { error: problem } = await supabase.auth.signInWithPassword(credentials);

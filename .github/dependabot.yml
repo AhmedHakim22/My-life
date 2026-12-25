@@ -1,0 +1,13 @@
+# One pull request a month with the small updates together. Security fixes come on their own.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: monthly
+    ignore:
+      - dependency-name: '*'
+        update-types: ['version-update:semver-major']
+    groups:
+      small-updates:
+        patterns: ['*']

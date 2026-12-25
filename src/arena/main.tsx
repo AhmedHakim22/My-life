@@ -2,6 +2,7 @@ import React from 'react';
 import ReactDOM from 'react-dom/client';
 import { ArenaApp } from './ArenaApp';
 import { arenaHome } from './api';
+import { ErrorBoundary } from '../components/ErrorBoundary';
 import '../index.css';
 
 // Friends' page. It must never import the store, the local database or the plan data.
@@ -12,7 +13,9 @@ if (import.meta.env.MODE !== 'mermah' && hostname.endsWith('.vercel.app')) {
 } else {
   ReactDOM.createRoot(document.getElementById('root')!).render(
     <React.StrictMode>
-      <ArenaApp />
+      <ErrorBoundary>
+        <ArenaApp />
+      </ErrorBoundary>
     </React.StrictMode>
   );
 }

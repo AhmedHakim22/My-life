@@ -20,6 +20,7 @@ All notable changes to this project are documented in this file.
 - مِرماح has its own site, `mirmah.vercel.app`, from a second Vercel project on the same code and database.
 - Arena: a clear gap under every title, and long names shortened instead of cut with dots.
 - The story and origin of the name مِرماح, for videos: `design/mermah/story/`.
+- Security: protection headers on both sites, a limit on wrong recovery codes, easy passwords refused, a calm page when something breaks, no server messages shown to people, the development server closed to the network, updated build tools, and security tests. Needs `20270101_arena_recovery_limit.sql`, which must run after this version of the site is live.
 - Copy and invite buttons copy straight away and never show the raw link.
 - Suggestions in MASAAR follow the closest exam, with its time and hall. The Hijri date is above the Gregorian one, and a one-week study challenge is ready to post.
 - A banner for morning, evening and Friday adhkar, and the Hijri date from دار الإفتاء. No database change.

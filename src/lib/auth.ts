@@ -53,7 +53,8 @@ export function describeAuthError(message: string): string {
   if (message.includes('not authorized')) return 'التسجيل واقف دلوقتي. كلّم صاحب الدعوة';
   if (message.includes('Password should')) return 'كلمة السر ضعيفة. اختار واحدة أطول';
   if (typeof navigator !== 'undefined' && navigator.onLine === false) return 'مفيش نت. اتصل وجرّب تاني';
-  return `تعذر الدخول: ${message}`;
+  console.warn('Sign-in failed:', message);
+  return 'ماعرفناش نكمّل دلوقتي. جرّب تاني كمان شوية';
 }
 
 export async function signIn(email: string, password: string): Promise<string | null> {

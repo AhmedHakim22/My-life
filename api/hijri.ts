@@ -17,12 +17,19 @@ export function readHijri(page: string, today: { day: number; year: number }): s
   return `${Number(found[3])} ${found[4]} ${found[5]}`;
 }
 
+// Kept between visits too, so nobody can use this address to flood theirs.
+let kept: { hijri: string; day: number; until: number } | null = null;
+const answerWith = (hijri: string) => Response.json({ hijri }, { headers: { 'cache-control': 'public, max-age=0, s-maxage=1800' } });
+
 export async function GET(): Promise<Response> {
+  const today = cairoToday();
+  if (kept && kept.day === today.day && kept.until > Date.now()) return answerWith(kept.hijri);
   try {
     const answer = await fetch(SOURCE, { signal: AbortSignal.timeout(8000) });
-    const hijri = answer.ok ? readHijri(await answer.text(), cairoToday()) : null;
+    const hijri = answer.ok ? readHijri(await answer.text(), today) : null;
     if (!hijri) throw new Error(`Unexpected answer (${answer.status})`);
-    return Response.json({ hijri }, { headers: { 'cache-control': 'public, max-age=0, s-maxage=1800' } });
+    kept = { hijri, day: today.day, until: Date.now() + 30 * 60_000 };
+    return answerWith(hijri);
   } catch (e) {
     console.error('Hijri date not available:', e);
     return Response.json({ hijri: null }, { status: 502, headers: { 'cache-control': 'no-store' } });

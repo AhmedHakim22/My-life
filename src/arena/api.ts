@@ -161,6 +161,8 @@ export const ERROR_TEXT: Record<string, string> = {
   NOT_FOUND: 'التحدي ده اتمسح',
   BAD_CODE: 'اللينك ده قديم أو ناقص. اطلب لينك جديد',
   BAD_RECOVERY: 'الإيميل أو الكود غلط. راجعهم وجرّب تاني',
+  TOO_MANY_TRIES: 'محاولات كتير غلط. استنى ربع ساعة وجرّب تاني',
+  EASY_PASSWORD: 'كلمة السر دي سهلة التخمين. اكتب جملة قصيرة تفتكرها',
   BAD_PASSWORD: 'كلمة السر لازم تكون 8 حروف أو أكتر',
   NO_CONTACT: 'ممنوع رقم تليفون أو لينك أو إيميل هنا. ده لأمان الناس',
   BAD_KIT: 'الطقم لازم يكون جولة وشوط ورحلة',
@@ -208,8 +210,11 @@ export const arenaApi = {
   /** These two work before signing in. */
   linkWorks: (code: string) => call<boolean>('arena_code_ok', { p_code: code }),
   /** Sets a new password and returns a new recovery code. */
-  recover: (email: string, code: string, password: string) =>
-    call<string>('arena_recover', { p_email: email, p_code: code, p_password: password }),
+  recover: async (email: string, code: string, password: string): Promise<string> => {
+    const next = await call<string | null>('arena_recover', { p_email: email, p_code: code, p_password: password });
+    if (!next) throw new Error(ERROR_TEXT.BAD_RECOVERY);
+    return next;
+  },
   newRecovery: () => call<string>('arena_new_recovery'),
   /** Enters the arena the first time; afterwards it updates your name and picture. */
   enter: (code: string, name: string, avatar: string) =>
