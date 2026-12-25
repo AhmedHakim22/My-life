@@ -7,6 +7,7 @@ import { ChallengeForm } from './ChallengeForm';
 import { ChallengeScreen } from './ChallengeScreen';
 import { ChallengesScreen } from './ChallengesScreen';
 import { challengePhase } from './compliance';
+import { copyText } from './clipboard';
 import { useLook } from './look';
 import { KitForm } from './KitForm';
 import { KitScreen } from './KitScreen';
@@ -208,6 +209,11 @@ export const ArenaPanel: React.FC<{
   );
   const [rankedId, setRankedId] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  useEffect(() => {
+    if (!notice) return;
+    const timer = setTimeout(() => setNotice(null), 3000);
+    return () => clearTimeout(timer);
+  }, [notice]);
   const look = useLook();
   const [tier, setTier] = useState<Tier>('SHORT');
   const top = useRef<HTMLDivElement>(null);
@@ -255,16 +261,10 @@ export const ArenaPanel: React.FC<{
   const share = async (text: string, challengeId?: string, code = state?.invite?.code) => {
     if (!code) return;
     const url = entryLink(code, challengeId);
-    try {
-      if (navigator.share) {
-        await navigator.share({ title: 'مِرماح', text, url });
-      } else {
-        await navigator.clipboard.writeText(`${text}\n${url}`);
-        setNotice('الكلام واللينك اتنسخوا. ابعتهم لصاحبك.');
-      }
-    } catch (e) {
-      if ((e as Error).name !== 'AbortError') setNotice(url);
-    }
+    // The copy comes first, so it is there even where the phone's share sheet does not open.
+    const copying = copyText(`${text}\n${url}`);
+    if (navigator.share && matchMedia('(pointer: coarse)').matches) navigator.share({ title: 'مِرماح', text, url }).catch(() => {});
+    setNotice((await copying) ? 'الدعوة اتنسخت. الصقها لصاحبك.' : 'الدعوة ماتنسختش. جرّب تاني.');
   };
 
   let content: React.ReactNode;
@@ -527,11 +527,13 @@ export const ArenaPanel: React.FC<{
         {!fullPage && menu}
         {error && <p role="alert" className="rounded-[18px] p-3.5 font-bold bg-[var(--danger)] text-[var(--bg)]">{error}</p>}
         {offline && <p role="status" className="rounded-[18px] p-3.5 font-semibold bg-[var(--raise)]">مفيش نت. علاماتك محفوظة على الموبايل، وهتتبعت لوحدها أول ما النت يرجع.</p>}
-        {notice && <p role="status" className="rounded-[18px] p-3.5 font-bold bg-[var(--accent)] text-[var(--on)] break-words select-text">{notice}</p>}
         {state?.isMember && entryCode && <FriendOffer {...{ state, busy, run, tick }} code={entryCode} />}
         {content}
       </div>
       {fullPage && menu}
+      <div role="status" className="fixed inset-x-4 bottom-24 z-30 pointer-events-none">
+        {notice && <p className="mx-auto max-w-sm rounded-[18px] p-3.5 text-center font-bold bg-[var(--accent)] text-[var(--on)] shadow-lg">{notice}</p>}
+      </div>
     </div>
   );
 };

@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { ArrowRight, Check, ChevronLeft, Copy, Download, Loader2, Lock, Phone, Plus, Trash2 } from 'lucide-react';
+import { ArrowRight, ChevronLeft, Download, Loader2, Lock, Phone, Plus, Trash2 } from 'lucide-react';
+import { CopyButton } from './CopyLine';
 import { buildPrompt, TOPICS, type Topic } from './prompts';
 import { shortDate } from './tiers';
 import { Field } from './ui';
@@ -335,10 +336,8 @@ const PromptPage: React.FC<{ topic: Topic; work: PromptWork | undefined; onChang
     const next = topic.questions.findIndex((_, i) => answers[i] === undefined);
     return next < 0 ? total : next;
   });
-  const [copied, setCopied] = useState(false);
   const show = (next: number) => {
     setStep(next);
-    setCopied(false);
     window.scrollTo(0, 0);
   };
   const answer = (text: string) => onChange({ reply: work?.reply ?? '', answers: Array.from({ length: Math.max(answers.length, step + 1) }, (_, i) => (i === step ? text : answers[i] ?? '')) });
@@ -386,14 +385,7 @@ const PromptPage: React.FC<{ topic: Topic; work: PromptWork | undefined; onChang
           </ul>
           <p className="mt-2 text-sm leading-relaxed text-[var(--muted)]">الأسماء ممكن تتغيّر شوية. ChatGPT وGemini من 13 سنة، وClaude من 18.</p>
         </details>
-        <button
-          type="button"
-          onClick={() => void navigator.clipboard.writeText(prompt).then(() => setCopied(true), () => window.prompt('انسخه من هنا', prompt))}
-          className="arena-btn arena-btn-main w-full"
-        >
-          {copied ? <Check className="w-5 h-5" aria-hidden="true" /> : <Copy className="w-5 h-5" aria-hidden="true" />}
-          <span>{copied ? 'اتنسخ' : 'انسخ البرومبت'}</span>
-        </button>
+        <CopyButton text={prompt} label="انسخ البرومبت" isMain />
         <div className="grid grid-cols-3 gap-2">
           {APPS.map(app => (
             <a key={app.name} href={app.url} target="_blank" rel="noopener noreferrer" className="arena-btn arena-btn-line !min-h-[46px] !px-1 !text-[15px]">{app.name}</a>

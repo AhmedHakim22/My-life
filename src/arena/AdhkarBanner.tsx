@@ -14,7 +14,7 @@ function setNow(): AdhkarSet | null {
 }
 
 const One: React.FC<{ dhikr: Dhikr }> = ({ dhikr }) => {
-  const { copied, copy } = useCopy(dhikr.text);
+  const { copied, label, copy } = useCopy(dhikr.text, 'دوس عليه يتنسخ');
   return (
     <>
       <p className="flex items-baseline justify-between gap-3">
@@ -25,7 +25,7 @@ const One: React.FC<{ dhikr: Dhikr }> = ({ dhikr }) => {
         <span lang="ar" className="block whitespace-pre-line text-[19px] leading-[2.1]">{dhikr.text}</span>
         <span aria-live="polite" className="mt-2 flex items-center gap-1.5 text-sm font-semibold text-[var(--muted)]">
           {copied ? <Check className="w-4 h-4 text-[var(--accent)]" aria-hidden="true" /> : <Copy className="w-4 h-4" aria-hidden="true" />}
-          {copied ? 'اتنسخ' : 'دوس عليه يتنسخ'}
+          {label}
         </span>
       </button>
       {dhikr.merit && <p className="text-[15px] leading-relaxed">{dhikr.merit}</p>}

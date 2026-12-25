@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Share2 } from 'lucide-react';
 import { arenaApi, entryLink, type ArenaChallenge, type FriendLink } from './api';
-import { CopyLink } from './CopyLine';
+import { CopyButton } from './CopyLine';
 import { shortName } from './names';
 import { Runner } from './Runner';
 import { count, Logo, type ArenaContext } from './ui';
@@ -39,7 +39,7 @@ export const InviteCard: React.FC<ArenaContext & { onInvite: () => void }> = ({ 
         <Share2 className="w-5 h-5" aria-hidden="true" />
         <span>{left === 0 ? 'ابعت لينكك لأصحابك' : 'اعزم صاحبك'}</span>
       </button>
-      <CopyLink url={entryLink(state.invite!.code)} label="انسخ لينك الدعوة" />
+      <CopyButton text={entryLink(state.invite!.code)} label="انسخ لينك الدعوة" />
       {friends.length > 0 && (
         <div className="pt-4 border-t border-[var(--line)]">
           <h3 className="mb-3 font-bold">أصحابك هنا</h3>

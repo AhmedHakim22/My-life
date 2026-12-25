@@ -1,27 +1,30 @@
 import React, { useEffect, useState } from 'react';
 import { Check, Copy } from 'lucide-react';
+import { copyText } from './clipboard';
 
-/** Copies on tap and says so for a moment. Some in-app browsers refuse, so then the text opens to copy by hand. */
-export function useCopy(text: string): { copied: boolean; copy: () => void } {
-  const [copied, setCopied] = useState(false);
+/** Copies on tap and says how it went for a moment. */
+export function useCopy(text: string, idle: string): { copied: boolean; label: string; copy: () => void } {
+  const [result, setResult] = useState<'COPIED' | 'FAILED' | null>(null);
   useEffect(() => {
-    if (!copied) return;
-    const timer = setTimeout(() => setCopied(false), 2500);
+    if (!result) return;
+    const timer = setTimeout(() => setResult(null), 2500);
     return () => clearTimeout(timer);
-  }, [copied]);
-  const copy = () => void navigator.clipboard.writeText(text).then(() => setCopied(true), () => window.prompt('انسخه من هنا', text));
-  return { copied, copy };
+  }, [result]);
+  return {
+    copied: result === 'COPIED',
+    label: result === 'COPIED' ? 'اتنسخ' : result === 'FAILED' ? 'ماتنسخش. جرّب تاني' : idle,
+    copy: () => void copyText(text).then(ok => setResult(ok ? 'COPIED' : 'FAILED'))
+  };
 }
 
-/** A link you copy by tapping it anywhere. */
-export const CopyLink: React.FC<{ url: string; label: string }> = ({ url, label }) => {
-  const { copied, copy } = useCopy(url);
+/** A button that copies. What it copies is not shown, because links look strange. */
+export const CopyButton: React.FC<{ text: string; label: string; isMain?: boolean }> = ({ text, label: idle, isMain }) => {
+  const { copied, label, copy } = useCopy(text, idle);
+  const Icon = copied ? Check : Copy;
   return (
-    <button type="button" onClick={copy} aria-label={copied ? 'اتنسخ' : label} className="w-full min-h-[54px] px-4 rounded-[18px] bg-[var(--raise)] flex items-center gap-3 cursor-pointer">
-      {copied ? <Check className="w-5 h-5 shrink-0 text-[var(--accent)]" aria-hidden="true" /> : <Copy className="w-5 h-5 shrink-0 text-[var(--muted)]" aria-hidden="true" />}
-      <span aria-live="polite" className="flex-1 min-w-0 text-[15px] font-semibold">
-        {copied ? 'اتنسخ' : <bdi dir="ltr" className="block break-all text-[13px] leading-snug">{url.replace(/^https?:\/\//, '')}</bdi>}
-      </span>
+    <button type="button" onClick={copy} className={`arena-btn ${isMain ? 'arena-btn-main' : 'arena-btn-line'} w-full`}>
+      <Icon className="w-5 h-5" aria-hidden="true" />
+      <span aria-live="polite">{label}</span>
     </button>
   );
 };
