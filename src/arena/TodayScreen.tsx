@@ -6,6 +6,8 @@ import { isFullDay } from './tiers';
 import { LAW } from './Friends';
 import { addDays, challengePhase, dayState, isDayOpen, weekStart, type RingDay } from './compliance';
 import { Runner } from './Runner';
+import { AdhkarBanner } from './AdhkarBanner';
+import { useHijri } from './hijri';
 import { shortName } from './names';
 import { countedTasks } from './outbox';
 import { count, describeTiming, PrivateHeading, TaskButton, type ArenaContext } from './ui';
@@ -86,6 +88,7 @@ export const TodayScreen: React.FC<ArenaContext & { onOpen: (id: string) => void
   const left = total - done;
   const fullDay = left === 0 && isFullDay(day, state);
   const me = state.people[state.me];
+  const hijri = useHijri(state.today);
   const fans = [...new Set(published.flatMap(c => c.cheersToday.filter(x => x.to === state.me).map(x => state.people[x.from])))].filter(Boolean).map(p => shortName(p.name));
 
   return (
@@ -94,13 +97,18 @@ export const TodayScreen: React.FC<ArenaContext & { onOpen: (id: string) => void
         <Runner avatar={me.avatar} days={me.days} size={52} ring={myWeek(state)} />
         <div className="flex-1 min-w-0">
           <h1 className="text-lg font-bold leading-snug break-words">أهلًا يا {shortName(me.name)}</h1>
-          <p className="mt-1 text-[13px] text-[var(--muted)]">{longDate(state.today)}</p>
+          <p className="mt-1 min-h-10 text-[13px] leading-5 text-[var(--muted)]">
+            <span className="block">{longDate(state.today)}</span>
+            {hijri && <span className="block">{hijri.replace(/ (?=\d{4}$)/, '\u00a0')}{'\u00a0'}هـ</span>}
+          </p>
         </div>
         <p className="shrink-0 h-10 px-3 rounded-full bg-[var(--panel)] flex items-center gap-1.5 text-[15px] font-bold">
           <Zap className="w-[18px] h-[18px] text-[var(--accent)] fill-current" aria-hidden="true" />
           {state.points} نقطة
         </p>
       </header>
+
+      <AdhkarBanner today={state.today} />
 
       <section className="arena-hero" aria-label="يومك">
         <p className="arena-title text-[32px]">

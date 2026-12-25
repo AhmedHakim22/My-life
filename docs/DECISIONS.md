@@ -53,3 +53,5 @@
 - **DEC-051 [One Place for Privacy]:** Who sees what is written on the «الخصوصية والسياسات» page only, linked at sign-up and from «أنا». Screens carry no wording that feels like monitoring.
 - **DEC-052 [Frames]:** A character's frame rises with the number of days on which the person finished a non-worship challenge: 7, 21, 45, 75, 120 and 180 days. It never goes back.
 - **DEC-053 [Two Rankings]:** One ranking inside each challenge, and one weekly ranking of points from daily tasks and challenges together, starting again every Saturday. Worship is in neither. Others see only the number.
+- **DEC-054 [Adhkar Banner]:** One line at the top of Today: morning from Fajr until before Dhuhr, evening from Asr to Isha, and salawat on Friday, by Cairo prayer times. Tapping a dhikr copies it. Every text comes from `docs/research/ADHKAR.md` and a test compares the two.
+- **DEC-055 [Hijri Date]:** Shown under the Gregorian date, from دار الإفتاء المصرية through `api/hijri.ts`. The Umm al-Qura calculation stands in when the service cannot be reached.
